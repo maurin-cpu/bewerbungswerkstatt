@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { kosten, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
+import { kosten, MODELL, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
 import type { Testschueler } from "./daten";
 import type { Pruefung } from "./profil";
 import type { Profil } from "./schema";
@@ -11,6 +11,11 @@ import type { Profil } from "./schema";
 export const BRIEF_MODELL = process.env.BRIEF_MODEL || "claude-opus-5-5";
 /** Denktiefe fürs Schreiben (low, medium, high). Standard medium, die Voreinstellung von Opus 5.5. */
 const BRIEF_EFFORT = (["low", "medium", "high"] as const).find((e) => e === process.env.BRIEF_EFFORT) ?? "medium";
+/**
+ * Zweiter Schritt: «redaktion» (Standard) = kurzer Prompt ohne Regelwerk, freier Text, hohe Denktiefe,
+ * danach ordnet ein kleiner Abgleich Belege und Aussagen zu. «lektorat» = alte Prüfliste mit allen Regeln.
+ */
+export const BRIEF_ABLAUF = process.env.BRIEF_ABLAUF === "lektorat" ? "lektorat" : "redaktion";
 
 const satz = z.string().min(1).max(1500);
 
@@ -244,30 +249,145 @@ export function lektoratAnfrage(a: Auftrag, entwurf: BriefAntwort, check: { woer
   };
 }
 
-/** Schreibt (oder ändert) den Brief und lässt ihn danach in einem zweiten Durchgang prüfen und überarbeiten. */
+type Zaehler = { input: number; cacheWrite: number; cacheRead: number; output: number };
+const addieren = (a: Zaehler, b: Zaehler) => {
+  for (const k of Object.keys(a) as (keyof Zaehler)[]) a[k] += b[k];
+};
+
+/** Redaktion: der Brief als Text, ein kurzer Prompt ohne Regelwerk, Antwort als freier Text. */
+export function redaktionAnfrage(absaetze: string[]): Anthropic.MessageCreateParamsNonStreaming {
+  return {
+    model: BRIEF_MODELL,
+    max_tokens: 16000,
+    output_config: { effort: "high" },
+    system: promptDatei("redaktion.md"),
+    messages: [{ role: "user", content: absaetze.join("\n\n") }],
+  } as Anthropic.MessageCreateParamsNonStreaming;
+}
+
+/** Abgleich nach der Redaktion: welche Belege gehören zu welchem neuen Absatz, welche Aussagen bestätigt der Schüler. */
+const Abgleich = z.object({
+  belege: z.array(z.array(z.string().max(60)).max(8)).describe("pro neuem Absatz, in derselben Reihenfolge, die Beleg-IDs aus dem Entwurf"),
+  umformuliert: z
+    .array(z.object({ schueler: z.string().max(300), brief: z.string().max(400) }))
+    .max(6)
+    .describe("Aussagen über den Schüler: was er gesagt hat (aus dem Entwurf) und wie es jetzt im neuen Brief steht"),
+});
+
+function abgleichAnfrage(entwurf: BriefInhalt, neu: string[]): Anthropic.MessageCreateParamsNonStreaming {
+  return {
+    model: MODELL,
+    max_tokens: 4000,
+    tools: [
+      {
+        name: "abgleich",
+        description: "Ordnet die überarbeiteten Absätze den Belegen zu und listet die Aussagen über den Schüler.",
+        input_schema: z.toJSONSchema(Abgleich) as Anthropic.Tool.InputSchema,
+      },
+    ],
+    tool_choice: { type: "auto" },
+    messages: [
+      {
+        role: "user",
+        content:
+          `ENTWURF (Absätze mit Beleg-IDs): ${JSON.stringify(entwurf.absaetze)}\n\n` +
+          `BISHERIGE LISTE «umformuliert»: ${JSON.stringify(entwurf.umformuliert)}\n\n` +
+          `ÜBERARBEITETE ABSÄTZE: ${JSON.stringify(neu)}\n\n` +
+          "Ordne jedem überarbeiteten Absatz die Beleg-IDs der Entwurfsabsätze zu, deren Inhalt er enthält. " +
+          "Pass die Liste «umformuliert» an den neuen Text an: Feld «brief» = der Satz, wie er jetzt dasteht. " +
+          "Antworte nur mit einem Aufruf des Werkzeugs «abgleich».",
+      },
+    ],
+  };
+}
+
+const zaehlen = (u: Anthropic.Usage): Zaehler => ({
+  input: u.input_tokens,
+  cacheWrite: u.cache_creation_input_tokens ?? 0,
+  cacheRead: u.cache_read_input_tokens ?? 0,
+  output: u.output_tokens,
+});
+
+/** Schritt 2 und 3 im Ablauf «redaktion». Wirft nichts: Bei Problemen bleibt der Entwurf. */
+async function redigieren(
+  entwurf: BriefAntwort,
+  client: Anthropic,
+): Promise<{ antwort: BriefAntwort; opus: Zaehler; sonnet: Zaehler; hinweis?: string }> {
+  const opus: Zaehler = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
+  const sonnet: Zaehler = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
+  try {
+    const r = await client.messages.create(redaktionAnfrage(entwurf.brief.absaetze.map((x) => x.text)));
+    addieren(opus, zaehlen(r.usage));
+    const text = r.content
+      .filter((b): b is Anthropic.TextBlock => b.type === "text")
+      .map((b) => b.text)
+      .join("\n")
+      .trim();
+    const neu = text
+      .split(/\n\s*\n/)
+      .map((t) => t.replace(/\s+/g, " ").trim())
+      .filter(Boolean);
+    if (neu.length < 3 || neu.length > 6) return { antwort: entwurf, opus, sonnet, hinweis: "(Redaktion unbrauchbar, Entwurf ohne Redaktion.)" };
+
+    // Belege und Aussagen neu zuordnen; gleiche Anzahl Absätze ist der einfache Fall.
+    let belege = neu.length === entwurf.brief.absaetze.length ? entwurf.brief.absaetze.map((x) => x.belege) : null;
+    let umformuliert = entwurf.brief.umformuliert;
+    try {
+      const g = await client.messages.create(abgleichAnfrage(entwurf.brief, neu));
+      addieren(sonnet, zaehlen(g.usage));
+      const block = g.content.find((b) => b.type === "tool_use");
+      const ok = Abgleich.safeParse(block && "input" in block ? block.input : null);
+      if (ok.success) {
+        if (ok.data.belege.length === neu.length) belege = ok.data.belege;
+        umformuliert = ok.data.umformuliert;
+      }
+    } catch {
+      // Abgleich ist nur eine Hilfe; ohne ihn bleiben die Belege nach Reihenfolge.
+    }
+    const absaetze = neu.map((t, i) => ({ text: t, belege: belege?.[i] ?? [] }));
+    return { antwort: { ...entwurf, brief: { ...entwurf.brief, absaetze, umformuliert } }, opus, sonnet };
+  } catch (err) {
+    if (err instanceof Anthropic.APIError) return { antwort: entwurf, opus, sonnet, hinweis: "(Redaktion fehlgeschlagen, Entwurf ohne Redaktion.)" };
+    throw err;
+  }
+}
+
+/** Schreibt (oder ändert) den Brief, danach Redaktion (Standard) oder Lektorat (BRIEF_ABLAUF=lektorat). */
 export async function briefSchreiben(
   a: Auftrag,
   client = new Anthropic(),
 ): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch }> {
   const e = await rufen(briefAnfrage(a), client);
-  const u = { ...e.u };
+  const opus = { ...e.u };
+  const sonnet: Zaehler = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
   let versuche = e.versuche;
   let antwort = e.antwort;
-  try {
-    const check = briefPruefen(e.antwort.brief, a.profil, {});
-    const l = await rufen(lektoratAnfrage(a, e.antwort, check), client);
-    for (const k of Object.keys(u) as (keyof typeof u)[]) u[k] += l.u[k];
-    versuche += l.versuche;
-    antwort = l.antwort;
-  } catch (err) {
-    // Scheitert die Prüfung, bekommt der Schüler den Entwurf. Ein Hinweis zeigt das in der Testansicht.
-    if (!(err instanceof UngueltigeAntwort)) throw err;
-    antwort = { ...e.antwort, brief: { ...e.antwort.brief, hinweise: [...e.antwort.brief.hinweise, "(Zweite Prüfung fehlgeschlagen, Entwurf ungeprüft.)"].slice(0, 6) } };
+  let hinweis: string | undefined;
+  if (BRIEF_ABLAUF === "redaktion") {
+    const r = await redigieren(e.antwort, client);
+    addieren(opus, r.opus);
+    addieren(sonnet, r.sonnet);
+    antwort = r.antwort;
+    hinweis = r.hinweis;
+  } else {
+    try {
+      const check = briefPruefen(e.antwort.brief, a.profil, {});
+      const l = await rufen(lektoratAnfrage(a, e.antwort, check), client);
+      addieren(opus, l.u);
+      versuche += l.versuche;
+      antwort = l.antwort;
+    } catch (err) {
+      if (!(err instanceof UngueltigeAntwort)) throw err;
+      hinweis = "(Zweite Prüfung fehlgeschlagen, Entwurf ungeprüft.)";
+    }
   }
+  if (hinweis) antwort = { ...antwort, brief: { ...antwort.brief, hinweise: [...antwort.brief.hinweise, hinweis].slice(0, 6) } };
+  const summe: Zaehler = { ...opus };
+  addieren(summe, sonnet);
   return {
     antwort,
     entwurf: e.antwort.brief.absaetze.map((x) => x.text),
-    verbrauch: { ...u, kostenUsd: kosten(u, BRIEF_MODELL), versuche },
+    verbrauch: { ...summe, kostenUsd: kosten(opus, BRIEF_MODELL) + kosten(sonnet, MODELL), versuche },
   };
 }
 

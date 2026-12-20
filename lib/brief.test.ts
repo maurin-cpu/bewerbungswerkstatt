@@ -80,7 +80,7 @@ test("Beleg «chat» zählt als aus dem Chat, nicht als fehlend", () => {
   assert.ok(!p.ausserhalbAuswahl.includes("chat"));
 });
 
-test("Zweiter Durchgang: Lektorat bekommt Entwurf und Code-Prüfung, Ergebnis ersetzt den Entwurf", async () => {
+test("Lektorat-Anfrage enthält Entwurf und Code-Prüfung; Redaktion ersetzt den Entwurf", async () => {
   const entwurf = { nachricht: "x", brief: inhalt, vorschlaege: [] };
   const a = lektoratAnfrage({ schueler: luca, profil, inserat: "Bäckerei Keller" }, entwurf, { woerter: 242, floskeln: ["fällt mir leicht"] });
   const sys = a.system as Array<{ text: string }>;
@@ -89,22 +89,27 @@ test("Zweiter Durchgang: Lektorat bekommt Entwurf und Code-Prüfung, Ergebnis er
   const t = (a.messages[0].content as Array<{ text: string }>).at(-1)!.text;
   assert.ok(t.includes("ENTWURF") && t.includes("242 Wörter") && t.includes("fällt mir leicht"));
 
-  const geprueft = { ...inhalt, betreff: "Geprüft", umformuliert: [{ schueler: "mega fein", brief: "sehr gut" }] };
-  const antworten = [inhalt, geprueft];
-  let aufrufe = 0;
-  const client = {
-    messages: {
-      create: async () => ({
-        content: [{ type: "tool_use", id: "t", name: "bewerbung", input: { nachricht: "ok", brief: antworten[aufrufe++] } }],
-        usage: { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
-      }),
+  const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const neu = ["Erster neuer Absatz.", "Zweiter neuer Absatz.", "Dritter neuer Absatz."];
+  const antworten = [
+    { content: [{ type: "tool_use", id: "t", name: "bewerbung", input: { nachricht: "ok", brief: inhalt } }], usage },
+    { content: [{ type: "text", text: neu.join("\n\n") }], usage },
+    {
+      content: [{ type: "tool_use", id: "g", name: "abgleich", input: { belege: [["staerken:s1"], [], []], umformuliert: [{ schueler: "mega fein", brief: "sehr gut" }] } }],
+      usage,
     },
-  };
+  ];
+  const anfragen: Array<Record<string, unknown>> = [];
+  const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
   const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Keller" }, client as never);
-  assert.equal(aufrufe, 2);
-  assert.equal(r.antwort.brief.betreff, "Geprüft");
+  assert.equal(anfragen.length, 3);
+  assert.equal(typeof anfragen[1].system, "string", "Redaktion mit kurzem Prompt ohne Regelwerk");
+  assert.ok(!("tools" in anfragen[1]), "Redaktion schreibt freien Text");
+  assert.deepEqual(r.antwort.brief.absaetze.map((x) => x.text), neu);
+  assert.deepEqual(r.antwort.brief.absaetze[0].belege, ["staerken:s1"]);
+  assert.equal(r.antwort.brief.umformuliert[0].brief, "sehr gut");
   assert.equal(r.entwurf[0], inhalt.absaetze[0].text);
-  assert.equal(r.verbrauch.input, 20);
+  assert.equal(r.verbrauch.input, 30);
 });
 
 test("Musterbriefe werden an den Schreib-Prompt angehängt, LIESMICH nicht", () => {

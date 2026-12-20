@@ -317,7 +317,7 @@ export function Testansicht(p: Props) {
             )}
             {z.brief.entwurf?.length ? (
               <details className="item">
-                <summary>Erster Entwurf vor der zweiten Prüfung</summary>
+                <summary>Erster Entwurf vor der Überarbeitung</summary>
                 {z.brief.entwurf.map((t, i) => (
                   <div key={i} className="q">
                     {t}
