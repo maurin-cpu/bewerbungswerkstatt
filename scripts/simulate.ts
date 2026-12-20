@@ -3,8 +3,8 @@
  * Eine zweite KI spielt einen Testschüler, der Coach führt mit ihm ein ganzes Gespräch.
  * Danach werden die Ziele aus dem Testplan gemessen.
  *
- * Aufruf:  npm run simulate -- luca baeck
- *          (Testschüler: luca | sara | noah, Inserat: baeck | kv | log)
+ * Aufruf:  npm run simulate -- luca inserat.txt
+ *          (Testschüler: luca | sara | noah; inserat.txt = Text eines echten Inserats)
  * Braucht ANTHROPIC_API_KEY in der Umgebung (z. B. in .env.local).
  */
 import Anthropic from "@anthropic-ai/sdk";
@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { runde, MODELL } from "../lib/coach";
 import { briefPruefen, briefSchreiben, briefZusammensetzen } from "../lib/brief";
 import { briefAlsText } from "../lib/briefText";
-import { findeSchueler, INSERATE } from "../lib/daten";
+import { findeSchueler } from "../lib/daten";
 import { aenderungenAnwenden, checklisteAnwenden, profilPruefen } from "../lib/profil";
 import { leeresProfil, THEMEN, type Checkliste, type Nachricht, type Phase } from "../lib/schema";
 
@@ -24,12 +24,13 @@ if (existsSync(".env.local")) {
 }
 
 const pid = process.argv[2] ?? "luca";
-const insId = process.argv[3] ?? (pid === "sara" ? "kv" : pid === "noah" ? "log" : "baeck");
+const inseratDatei = process.argv[3];
 const MAX_RUNDEN = 45;
 
 const schueler = findeSchueler(pid);
-const inserat = INSERATE.find((i) => i.id === insId);
-if (!schueler || !inserat) throw new Error("Unbekannter Testschüler oder unbekanntes Inserat");
+if (!schueler) throw new Error("Unbekannter Testschüler. Möglich: luca, sara, noah");
+if (!inseratDatei || !existsSync(inseratDatei)) throw new Error("Bitte eine Textdatei mit dem Inserat angeben: npm run simulate -- noah inserat.txt");
+const inserat = { label: inseratDatei, text: readFileSync(inseratDatei, "utf8").trim() };
 
 const client = new Anthropic();
 
@@ -142,7 +143,7 @@ async function main() {
     },
   };
   console.log("\n=== Bericht ===\n" + JSON.stringify(bericht, null, 2));
-  const datei = `simulation-${pid}-${insId}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`;
+  const datei = `simulation-${pid}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`;
   writeFileSync(datei, JSON.stringify({ bericht, profil, check, msgs, briefText }, null, 2));
   console.log(`Gespeichert: ${datei}`);
 }

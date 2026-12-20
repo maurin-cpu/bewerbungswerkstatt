@@ -361,10 +361,6 @@ export default function Seite() {
           schliessen={() => setTestOffen(false)}
           schuelerWechseln={(pid) => setZ(neuerZustand(pid))}
           neuStarten={() => setZ(neuerZustand(z.pid))}
-          inseratVorlegen={(text) => {
-            setZ({ ...z, insDraft: text, started: true, phase: z.phase === "B" ? "B" : "inserat" });
-            if (window.innerWidth <= 1000) setTestOffen(false);
-          }}
           phaseB={() => {
             setZ({
               ...z,

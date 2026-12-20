@@ -30,7 +30,7 @@ Bei Anthropic unter «Limits» ein Monatslimit setzen, zum Beispiel 20 Dollar.
 ## Automatischer Test
 
 ```bash
-npm run simulate -- luca baeck   # Testschüler: luca | sara | noah, Inserat: baeck | kv | log
+npm run simulate -- luca inserat.txt   # Testschüler: luca | sara | noah; inserat.txt mit dem Text eines echten Inserats
 ```
 
 Eine zweite KI spielt den Testschüler. Am Ende steht ein Bericht: Runden, belegte

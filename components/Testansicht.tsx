@@ -1,5 +1,5 @@
 "use client";
-import { INSERATE, TESTSCHUELER } from "@/lib/daten";
+import { TESTSCHUELER } from "@/lib/daten";
 import type { Pruefung } from "@/lib/profil";
 import { THEMEN, type Profil } from "@/lib/schema";
 import type { Zustand } from "@/lib/zustand";
@@ -9,7 +9,6 @@ type Props = {
   schliessen: () => void;
   schuelerWechseln: (pid: string) => void;
   neuStarten: () => void;
-  inseratVorlegen: (text: string) => void;
   phaseB: () => void;
   zeigeUnterlage: (art: "lebenslauf" | "zeugnis") => void;
   zeigeNachricht: (n: string) => void;
@@ -97,14 +96,6 @@ export function Testansicht(p: Props) {
           </button>
         </div>
         <div className="ctrl">
-          <span>Beispiel-Inserat ins Feld legen:</span>
-          {INSERATE.map((i) => (
-            <button key={i.id} className="sbtn" onClick={() => p.inseratVorlegen(i.text)}>
-              {i.label}
-            </button>
-          ))}
-        </div>
-        <div className="ctrl">
           <button className="sbtn" onClick={p.phaseB}>
             Phase B jetzt
           </button>
@@ -112,7 +103,7 @@ export function Testansicht(p: Props) {
             Bewerbung jetzt schreiben
           </button>
         </div>
-        <p className="legend">Das Inserat-Feld erscheint im Chat, sobald der Coach danach fragt. «Phase B jetzt» springt direkt dorthin.</p>
+        <p className="legend">Das Inserat-Feld erscheint im Chat, sobald der Coach danach fragt. «Phase B jetzt» springt direkt dorthin. Füge dort ein echtes Inserat ein, z. B. von Yousty oder LENA.</p>
       </div>
 
       <div className="card">

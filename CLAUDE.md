@@ -13,7 +13,7 @@ wie baut sie das Profil des Schülers auf?) und **das Bewerbungsschreiben** dara
 (seit 20.12.2026).
 
 **Im Prototyp:** nur Schülersicht. Ein Chat mit zwei Phasen: A Kennenlernen (einmal),
-B eine Bewerbung (der Schüler fügt das Inserat ein). Lebenslauf und Zeugnis sind als
+B eine Bewerbung (der Schüler fügt ein echtes Inserat ein, es gibt keine Testinserate). Lebenslauf und Zeugnis sind als
 erfundene Testdaten hinterlegt und jederzeit einsehbar. Ist das Profil fertig, schreibt
 der Coach das Bewerbungsschreiben. Der Schüler sieht es als A4-Seite (Fehlendes rot) und
 lässt es im Chat ändern («mach es kürzer»). Eine Testansicht nur fürs Team zeigt live
@@ -67,7 +67,6 @@ Person, Datenbank.
 | `prompts/guideline.md` | Systemprompt des Interviews: Rolle, 12 Regeln, Ablauf. Ohne Programmieren änderbar. |
 | `prompts/schreiben.md` | Systemprompt fürs Bewerbungsschreiben: 10 Regeln, Aufbau, Ändern |
 | `data/testschueler.json` | Drei Testschüler: Luca (gesprächig), Sara (einsilbig), Noah (schwaches Zeugnis) |
-| `data/inserate.json` | Drei erfundene Inserate |
 | `lib/schema.ts` | Zod-Schemas: Profil, Änderungen, Antwort, Anfrage, 13 Themen |
 | `lib/coach.ts` | Anfrage bauen, Claude aufrufen, Antwort prüfen, Kosten schätzen |
 | `lib/profil.ts` | Änderungen anwenden, Belegprüfung |
@@ -85,7 +84,7 @@ cp .env.example .env.local   # ANTHROPIC_API_KEY eintragen
 npm run dev                  # http://localhost:3000
 npm test                     # Tests für Profil, Belegprüfung, Schema, Anfrage
 npm run typecheck
-npm run simulate -- noah log # ganzes Gespräch mit Persona, Bericht als JSON
+npm run simulate -- noah inserat.txt # ganzes Gespräch mit Persona, Inserat aus Textdatei
 ```
 
 ## Regeln für Änderungen
