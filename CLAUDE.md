@@ -65,7 +65,7 @@ Person, Datenbank.
 
 | Pfad | Inhalt |
 | --- | --- |
-| `prompts/guideline.md` | Systemprompt des Interviews: Rolle, 12 Regeln, Ablauf. Ohne Programmieren änderbar. |
+| `prompts/guideline.md` | Systemprompt des Interviews: Rolle, 13 Regeln, Ablauf. Ohne Programmieren änderbar. |
 | `prompts/schreiben.md` | Systemprompt fürs Bewerbungsschreiben: 22 Regeln nach Merkblättern der Berufsberatungen, Aufbau, Ändern |
 | `data/testschueler.json` | Drei Testschüler: Luca (gesprächig), Sara (einsilbig), Noah (schwaches Zeugnis) |
 | `lib/schema.ts` | Zod-Schemas: Profil, Änderungen, Antwort, Anfrage, 13 Themen |
