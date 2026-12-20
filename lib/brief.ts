@@ -320,6 +320,9 @@ const FLOSKELN = [
   "fällt mir leicht",
   "schön aussah",
   "schön aussieht",
+  "schön aussehen",
+  "wie schön",
+  "wie ihr inserat beschreibt",
   "trotz moderner",
 ];
 

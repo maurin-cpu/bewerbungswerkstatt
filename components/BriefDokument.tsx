@@ -58,7 +58,10 @@ export function BriefDokument({ brief, schliessen }: { brief: Brief; schliessen:
           <div className="bet">{brief.betreff}</div>
           <p>{brief.anrede}</p>
           {brief.absaetze.map((a, i) => (
-            <p key={i}>{a.text}</p>
+            <p key={i}>
+              {/* Lücken in eckigen Klammern («[Was dich an … anspricht]») erscheinen rot. */}
+              {a.text.split(/(\[[^\]]+\])/).map((t, k) => (t.startsWith("[") && t.endsWith("]") ? <span key={k}>{fehlt(t.slice(1, -1))}</span> : t))}
+            </p>
           ))}
           <p>{brief.gruss}</p>
           <p className="unt">{brief.absender.name}</p>

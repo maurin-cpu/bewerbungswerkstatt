@@ -132,8 +132,10 @@ aufgreift. Die Absätze bauen aufeinander auf und gehen flüssig ineinander übe
    Brot, Patisserie und Confiserie sind der Beruf selbst. Zähl kein Sortiment
    und keine Tätigkeiten aus dem Inserat auf. Der Bezug besteht aus etwas
    Besonderem an diesem Betrieb und dem Grund, warum es den Schüler anspricht.
-   Gibt es dazu nichts aus dem Gespräch, halte den Satz kurz und schreib unter
-   «hinweise», was fehlt.
+   Gibt es dazu nichts aus dem Gespräch, schreib statt eines allgemeinen Satzes
+   eine Lücke in eckigen Klammern, z. B. «[Was dich an der Bäckerei Hügli
+   anspricht]». Sie erscheint im Brief rot, und du fragst in der «nachricht»
+   danach.
 10. **Warum dieser Beruf:** Schnupperlehre konkret (Tätigkeit, was gepackt hat,
     was er gelernt hat).
 11. **Was ich mitbringe:** die ausgewählten Belege, ein Absatz pro Gedanke, dazu

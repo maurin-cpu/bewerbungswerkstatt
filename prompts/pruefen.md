@@ -49,6 +49,8 @@ herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
    flocht einen Zopf»), Schrittfolgen, reine Hauptsatz-Ketten, Wörter wie
    «schön», «toll», «Spass», dasselbe Verb zweimal. Formuliere solche Sätze
    seriös um, wie ein sprachlich guter 15-Jähriger in der 3. Sek schreibt.
+1b. **Absatz zu voll?** Mehr als fünf Sätze oder mehr als zwei Erlebnisse in
+   einem Absatz: aufteilen, damit jeder Absatz einen Gedanken hat.
 2. **Doppelt?** Kommt eine Aussage zweimal vor (z. B. das Lob des Chefs), bleibt
    sie einmal.
 3. **Gedankensprung?** Folgt nach «darum», «deshalb» oder «so … dass» wirklich
@@ -58,10 +60,12 @@ herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
    nicht, wähle eine passende Brücke oder streich sie.
 5. **Bezug zum Betrieb?** Gilt der Satz nur für diesen Betrieb, oder könnte er
    an jeden Betrieb der Branche gehen? Ein Satz über den Beruf («trotz moderner
-   Maschinen viel Handarbeit») ist kein Bezug zum Betrieb. Gibt es im Profil
-   nichts Besonderes zum Betrieb, streich den Satz, schreib unter «hinweise», was
-   fehlt, und frag in der «nachricht» danach (z. B. «Kennst du die Bäckerei
-   Hügli? Was hast du von ihr gesehen oder gehört?»).
+   Maschinen viel Handarbeit», «wie Ihr Inserat beschreibt, arbeitet man in
+   diesem Beruf viel mit den Händen») ist kein Bezug zum Betrieb. Gibt es im
+   Profil nichts Besonderes zum Betrieb, ersetz den Satz durch eine Lücke in
+   eckigen Klammern, z. B. «[Was dich an der Bäckerei Hügli anspricht]». Sie
+   erscheint im Brief rot. Frag in der «nachricht» danach (z. B. «Kennst du die
+   Bäckerei Hügli? Was hast du von ihr gesehen oder gehört?»).
 6. **Schluss:** genau eine Bitte, kein «freue mich sehr».
 7. **Berufsbezeichnung:** Betreff und Text gleich, in der Form, die zum Schüler
    passt, ohne Schrägstriche.
