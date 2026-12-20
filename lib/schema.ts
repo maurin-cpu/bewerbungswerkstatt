@@ -147,7 +147,7 @@ export type Aenderung = z.infer<typeof Aenderung>;
 /** Das feste Schema der Antwort. Die KI muss es über das Werkzeug «antworten» ausfüllen. */
 export const Antwort = z.object({
   nachricht: z.string().min(1).max(1200).describe("deine nächste Nachricht an den Schüler, auf Hochdeutsch"),
-  vorschlaege: z.array(z.string().min(1).max(80)).max(12).describe("Antippvorschläge, kann leer sein"),
+  vorschlaege: z.array(z.string().min(1).max(80)).max(12).describe("Antippvorschläge nur für Fakten, Bestätigungen und Themenwahl, nie als Antwort auf persönliche Fragen; meist leer"),
   mehrfach: z.boolean().describe("true nur bei den Alltagskarten (mehrere antippbar)"),
   phase: Phase,
   checkliste: z
