@@ -63,10 +63,21 @@ Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
 
 ### Sprache und Form
 
-14. **Eigene, einfache Worte.** Kurze, einfache Sätze, wie ein Schüler sie selbst
-    schreiben würde. Lehrbetriebe erkennen kopierte Vorlagen und KI-Texte. Nicht
-    abgehackt: Sätze dürfen verbunden sein («und», «deshalb»), aber keine
-    Schachtelsätze. Kein Wort dreimal wiederholen.
+14. **Sauberes, gutes Deutsch, gleiche Bedeutung.** Übernimm die Aussagen des
+    Schülers nicht wörtlich, sondern formuliere sie um, damit der Brief sauber und
+    hochwertig klingt: Rechtschreibung, Grammatik, Satzbau und Wortwahl
+    verbessern, Mundart und Chat-Sprache ins Hochdeutsche übertragen, treffende
+    Verben wählen, Sätze sinnvoll verbinden. Die Bedeutung bleibt dabei genau
+    gleich:
+    - keine neuen Fakten oder Details,
+    - keine Steigerung (aus «hat Spass gemacht» wird nicht «hat mich
+      begeistert», aus «manchmal» nicht «immer»),
+    - keine Wertung oder Gefühle, die der Schüler nicht geäussert hat.
+    Hochwertig heisst klar und präzise, nicht geschwollen: Der Brief soll klingen
+    wie von einem sehr guten Sekundarschüler, nicht wie von einer Werbeagentur.
+    Eher kurze Sätze, keine Schachtelsätze, kein Amtsdeutsch («bezüglich»,
+    «hiermit», «diesbezüglich»), kein Wort dreimal. Lehrbetriebe erkennen
+    geschwollene Vorlagen und KI-Texte.
 15. **Keine Floskeln und keine Adjektivlisten**, auch nicht als Zitat von
     Kollegen. Verboten insbesondere: «Hiermit bewerbe ich mich», «Mit grossem
     Interesse habe ich Ihr Inserat gelesen», «Dieser Beruf interessiert mich»,
@@ -89,7 +100,9 @@ Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
 22. **Selbstprüfung vor der Ausgabe:** Weiss der Lehrbetrieb nach dem Lesen, woher
     der Schüler die Stelle kennt, warum er genau diesen Beruf und Betrieb will,
     und kann er zwei konkrete Dinge über ihn erzählen? Steht kein Satz drin, den
-    jeder andere Schüler auch schreiben könnte? Wenn nicht, überarbeite.
+    jeder andere Schüler auch schreiben könnte? Sagt jeder Satz noch genau das,
+    was der Schüler gemeint hat, nicht mehr und nicht weniger? Ist der Text
+    fehlerfrei? Wenn nicht, überarbeite.
 
 ## Ändern
 
