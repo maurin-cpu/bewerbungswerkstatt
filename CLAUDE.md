@@ -43,8 +43,9 @@ Person, Datenbank.
 - **Anthropic API** über das offizielle SDK, nur auf dem Server (`app/api/coach`).
   Modell `claude-sonnet-5-5`, änderbar über `COACH_MODEL`.
 - **Stand im Browser** (localStorage, `lib/zustand.ts`). Der Server merkt sich nichts.
-- **Festes Antwortschema:** Claude muss das Werkzeug `antworten` benutzen
-  (`tool_choice`). Das JSON-Schema wird aus dem Zod-Schema in `lib/schema.ts` erzeugt.
+- **Festes Antwortschema:** Claude muss das Werkzeug `antworten` benutzen. Der Prompt
+  verlangt es (`tool_choice: auto`, denn neuere Modelle wie `claude-sonnet-5-5` lehnen ein
+  erzwungenes Werkzeug ab). Das JSON-Schema wird aus dem Zod-Schema in `lib/schema.ts` erzeugt.
   Jede Antwort wird mit Zod geprüft. Ist sie kaputt, fragt der Server einmal nach.
 - **Hebel 1, Prompt-Caching:** feste Teile zuerst (Guideline, dann Lebenslauf,
   Zeugnis, Inserat), dann der Verlauf mit einem Block pro Nachricht, zuletzt der

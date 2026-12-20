@@ -46,7 +46,7 @@ test("Anfrage: Schreib-Guideline zuerst, Caching, Werkzeug erzwungen, Wunsch am 
   const sys = a.system as Array<{ text: string; cache_control?: unknown }>;
   assert.ok(sys[0].text.includes("Bewerbungsschreiben") && sys[0].cache_control);
   assert.ok(sys[1].text.includes("INSERAT") && sys[1].cache_control);
-  assert.deepEqual(a.tool_choice, { type: "tool", name: "bewerbung" });
+  assert.deepEqual(a.tool_choice, { type: "auto" });
   const blocks = a.messages[0].content as Array<{ text: string }>;
   assert.ok(blocks.at(-1)!.text.includes("ÄNDERUNGSWUNSCH DES SCHÜLERS: kürzer"));
   assert.ok(JSON.stringify(profilFuerBrief(profil)).includes('"staerken:s1"'));
