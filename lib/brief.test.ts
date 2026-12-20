@@ -51,6 +51,7 @@ test("Anfrage: Schreib-Guideline zuerst, Caching, Werkzeug erzwungen, Wunsch am 
   assert.ok(sys[0].text.includes("Bewerbungsschreiben") && sys[0].cache_control);
   assert.ok(sys[1].text.includes("INSERAT") && sys[1].cache_control);
   assert.deepEqual(a.tool_choice, { type: "auto" });
+  if (!process.env.BRIEF_MODEL) assert.equal(a.model, "claude-opus-5-5");
   const blocks = a.messages[0].content as Array<{ text: string }>;
   assert.ok(blocks.at(-1)!.text.includes("(Änderungswunsch oder neue Information): kürzer"));
   assert.ok(JSON.stringify(profilFuerBrief(profil)).includes('"staerken:s1"'));

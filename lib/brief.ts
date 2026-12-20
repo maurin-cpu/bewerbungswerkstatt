@@ -1,12 +1,14 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { kosten, MODELL, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
+import { kosten, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
 import type { Testschueler } from "./daten";
 import type { Pruefung } from "./profil";
 import type { Profil } from "./schema";
 
-/** Modell fürs Schreiben. Standard: dasselbe wie der Coach. */
-export const BRIEF_MODELL = process.env.BRIEF_MODEL || MODELL;
+/** Modell fürs Schreiben. Standard: Opus 5.5, weil hier Sprache und Auswahl am meisten zählen. Der Chat bleibt bei COACH_MODEL. */
+export const BRIEF_MODELL = process.env.BRIEF_MODEL || "claude-opus-5-5";
+/** Denktiefe fürs Schreiben (low, medium, high). Standard medium, die Voreinstellung von Opus 5.5. */
+const BRIEF_EFFORT = (["low", "medium", "high"] as const).find((e) => e === process.env.BRIEF_EFFORT) ?? "medium";
 
 const satz = z.string().min(1).max(1500);
 
@@ -118,9 +120,9 @@ export function briefAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStream
     : "Schreib jetzt das Bewerbungsschreiben.";
   return {
     model: BRIEF_MODELL,
-    max_tokens: 8000,
-    // Neuere Modelle denken immer mit. «low» reicht für ein Gespräch und hält Kosten und Wartezeit tief.
-    output_config: { effort: "low" },
+    // max_tokens zählt Denken und Antwort zusammen.
+    max_tokens: 16000,
+    output_config: { effort: BRIEF_EFFORT },
     system: [
       { type: "text", text: promptDatei("schreiben.md"), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
@@ -176,7 +178,7 @@ export async function briefSchreiben(a: Auftrag, client = new Anthropic()): Prom
     u.output += res.usage.output_tokens;
     const block = res.content.find((b) => b.type === "tool_use");
     const ok = BriefAntwort.safeParse(block && "input" in block ? block.input : null);
-    if (ok.success) return { antwort: ok.data, verbrauch: { ...u, kostenUsd: kosten(u), versuche: versuch } };
+    if (ok.success) return { antwort: ok.data, verbrauch: { ...u, kostenUsd: kosten(u, BRIEF_MODELL), versuche: versuch } };
     fehler = !block
       ? `Du hast das Werkzeug «${WERKZEUG}» nicht benutzt. Antworte nur mit dem Werkzeug`
       : ok.error.issues

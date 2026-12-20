@@ -58,7 +58,9 @@ Person, Datenbank.
   `prompts/schreiben.md`, Werkzeug `bewerbung`, festes Schema mit Absätzen. Jeder Absatz
   nennt die Profil-IDs, auf die er sich stützt. Der Code prüft: gibt es die IDs, sind die
   Belege geprüft, stehen vermutete Stärken oder Floskeln drin, wie viele Wörter.
-  Absender, Ort und Datum setzt der Code. Modell über `BRIEF_MODEL` änderbar.
+  Absender, Ort und Datum setzt der Code. Modell `claude-opus-5-5` (nur fürs
+  Schreiben, der Chat bleibt bei Sonnet), änderbar über `BRIEF_MODEL`, Denktiefe über
+  `BRIEF_EFFORT` (Standard `medium`).
 - **Passwort:** `APP_PASSWORT` (Cookie, `lib/auth.ts`). Ohne Wert kein Schutz.
 
 ## Dateien

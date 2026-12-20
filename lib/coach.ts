@@ -7,8 +7,12 @@ import type { Testschueler } from "./daten";
 export const MODELL = process.env.COACH_MODEL || "claude-sonnet-5-5";
 export const TTL: "5m" | "1h" = process.env.CACHE_TTL === "1h" ? "1h" : "5m";
 
-/** Preise in USD pro Million Tokens (Claude Sonnet 5.5, Stand Dezember 2026). Nur für die Schätzung in der Testansicht. */
-const PREIS = { input: 2, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.2, output: 10 };
+/** Preise in USD pro Million Tokens (Stand Dezember 2026, platform.claude.com/docs/en/about-claude/pricing). Nur für die Schätzung in der Testansicht. */
+type Preis = { input: number; cacheWrite5m: number; cacheWrite1h: number; cacheRead: number; output: number };
+const PREISE: Record<string, Preis> = {
+  "claude-sonnet-5-5": { input: 2, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.2, output: 10 },
+  "claude-opus-5-5": { input: 4, cacheWrite5m: 5, cacheWrite1h: 8, cacheRead: 0.2, output: 20 },
+};
 
 const promptCache = new Map<string, string>();
 /** Liest eine Datei aus prompts/ (einmal pro Serverstart). */
@@ -94,7 +98,9 @@ export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreamin
   };
 }
 
-export function kosten(u: Omit<Verbrauch, "kostenUsd" | "versuche">): number {
+/** Unbekannte Modelle werden mit den Preisen von Sonnet 5.5 geschätzt. */
+export function kosten(u: Omit<Verbrauch, "kostenUsd" | "versuche">, modell: string = MODELL): number {
+  const PREIS = PREISE[modell] ?? PREISE["claude-sonnet-5-5"];
   const w = TTL === "1h" ? PREIS.cacheWrite1h : PREIS.cacheWrite5m;
   return (u.input * PREIS.input + u.cacheWrite * w + u.cacheRead * PREIS.cacheRead + u.output * PREIS.output) / 1e6;
 }
