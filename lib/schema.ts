@@ -73,7 +73,14 @@ export const LISTEN_NAMEN = Object.keys(LISTEN) as [ListenName, ...ListenName[]]
 type Mit<T> = T & { id: string };
 export type Profil = {
   basis: { vorname?: string; klasse?: string; wunschberuf?: string };
-  bewerbung: { betrieb?: string; beruf?: string; motivation_beruf?: string; bezug_betrieb?: string };
+  bewerbung: {
+    betrieb?: string;
+    beruf?: string;
+    adresse_betrieb?: string;
+    kontaktperson?: string;
+    motivation_beruf?: string;
+    bezug_betrieb?: string;
+  };
 } & { [K in ListenName]: Mit<z.infer<(typeof LISTEN)[K]>>[] };
 
 export function leeresProfil(): Profil {
@@ -113,6 +120,8 @@ export const Aenderung = z.discriminatedUnion("bereich", [
     felder: z.object({
       betrieb: kurz.optional(),
       beruf: kurz.optional(),
+      adresse_betrieb: kurz.optional().describe("Strasse, PLZ und Ort des Betriebs, aus dem Inserat oder vom Schüler"),
+      kontaktperson: kurz.optional().describe("Name der Kontaktperson, aus dem Inserat oder vom Schüler"),
       motivation_beruf: kurz.optional(),
       bezug_betrieb: kurz.optional(),
     }),

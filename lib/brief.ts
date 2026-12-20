@@ -15,10 +15,11 @@ export const BriefInhalt = z.object({
   empfaenger: z
     .object({
       firma: z.string().min(1).max(120),
-      kontakt: z.string().max(120).describe("Kontaktperson aus dem Inserat, sonst leer"),
-      ort: z.string().max(120).describe("Ort aus dem Inserat"),
+      kontakt: z.string().max(120).describe("Kontaktperson, z. B. «Frau Sandra Keller», sonst leer"),
+      strasse: z.string().max(120).describe("Strasse und Hausnummer, sonst leer"),
+      ort: z.string().max(120).describe("PLZ und Ort, z. B. «8212 Neuhausen am Rheinfall», sonst leer"),
     })
-    .describe("Nur, was im Inserat steht. Strasse kennt die KI nicht."),
+    .describe("Aus dem Inserat oder aus dem Profil (bewerbung.adresse_betrieb, bewerbung.kontaktperson). Nie erfinden."),
   betreff: z.string().min(1).max(160),
   anrede: z.string().min(1).max(120),
   absaetze: z

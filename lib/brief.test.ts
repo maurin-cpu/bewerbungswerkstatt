@@ -12,7 +12,7 @@ const { profil } = aenderungenAnwenden(leeresProfil(), [
   { bereich: "staerken", id: "s2", eintrag: { eigenschaft: "kreativ", beleg: "zeichnet gern", quelle: "3", stand: "vermutet" } },
 ]);
 const inhalt: BriefInhalt = {
-  empfaenger: { firma: "Bäckerei Keller", kontakt: "", ort: "Neuhausen am Rheinfall" },
+  empfaenger: { firma: "Bäckerei Keller AG", kontakt: "", strasse: "", ort: "8212 Neuhausen am Rheinfall" },
   betreff: "Bewerbung als Bäcker-Konditor-Confiseur EFZ",
   anrede: "Sehr geehrte Damen und Herren",
   absaetze: [
@@ -58,6 +58,7 @@ test("Zusammensetzen und Text: Absender aus dem Lebenslauf, fehlende Strasse mar
   const t = briefAlsText(b);
   assert.ok(t.startsWith("Luca Meier\n[Strasse und Hausnummer]\nNeuhausen am Rheinfall"));
   assert.ok(t.includes("Freundliche Grüsse"));
+  assert.ok(t.includes("Bäckerei Keller AG\n[Strasse des Betriebs]\n8212 Neuhausen am Rheinfall"), "fehlende Strasse des Betriebs ist markiert");
   assert.ok(!t.includes("\n\n\n"));
 });
 

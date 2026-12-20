@@ -193,6 +193,11 @@ export function Testansicht(p: Props) {
           ) : (
             <p className="empty">Erscheint in Phase B, sobald ein Inserat eingefügt ist.</p>
           )}
+          {(pr.bewerbung.adresse_betrieb || pr.bewerbung.kontaktperson) && (
+            <p className="kv">
+              <b>Empfänger:</b> {[pr.bewerbung.kontaktperson, pr.bewerbung.adresse_betrieb].filter(Boolean).join(", ")}
+            </p>
+          )}
           {pr.bewerbung.motivation_beruf && (
             <p className="kv">
               <b>Motivation Beruf:</b> {pr.bewerbung.motivation_beruf}

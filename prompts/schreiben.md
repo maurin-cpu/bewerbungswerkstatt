@@ -39,8 +39,11 @@ Inserat.
    - Optional: eine Schwäche ehrlich und mit dem, was er dagegen tut, wenn das
      Profil das hergibt und es zur Stelle passt.
    - Schluss: kurz, freundlich, mit Bitte um Schnupperlehre oder Gespräch.
-9. **Anrede:** Ist im Inserat eine Kontaktperson genannt, sprich sie mit Namen
-   an. Sonst «Sehr geehrte Damen und Herren».
+9. **Empfänger und Anrede:** Firma, Strasse, PLZ und Ort sowie die Kontaktperson
+   nimmst du aus dem Inserat oder aus dem Profil (bewerbung.adresse_betrieb,
+   bewerbung.kontaktperson). Fehlt etwas, lass das Feld leer, der Code markiert
+   es rot. Mit Kontaktperson: «Sehr geehrte Frau Keller» oder «Sehr geehrter
+   Herr Brändli». Ohne: «Sehr geehrte Damen und Herren».
 10. **Belege angeben:** Gib bei jedem Absatz die IDs der Profileinträge an, auf
     die er sich stützt (z. B. «staerken:s1», «schnuppern:sn1»). Einstieg und
     Schluss dürfen ohne Profileintrag sein, wenn sie nur auf dem Inserat beruhen.

@@ -51,7 +51,7 @@ export function BriefDokument({ brief, schliessen }: { brief: Brief; schliessen:
           <div className="emp">
             <div>{brief.empfaenger.firma}</div>
             {brief.empfaenger.kontakt && <div>{brief.empfaenger.kontakt}</div>}
-            <div>{fehlt("Strasse fehlt")}</div>
+            <div>{brief.empfaenger.strasse || fehlt("Strasse fehlt")}</div>
             <div>{brief.empfaenger.ort || fehlt("PLZ und Ort fehlen")}</div>
           </div>
           <div className="dat">{brief.datumZeile}</div>
