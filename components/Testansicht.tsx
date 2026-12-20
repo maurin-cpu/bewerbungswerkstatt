@@ -121,6 +121,12 @@ export function Testansicht(p: Props) {
           ))}
         </div>
         <p className="legend">Grün belegt, gelb teilweise, grau offen. Die 13 Fragen der Lehrbetriebe (Berufsberatung St. Gallen).</p>
+        {(z.phase === "B" || z.phase === "fertig") && (
+          <p className="kv">
+            <b>Für einen guten Brief fehlt:</b>{" "}
+            {z.fehlt?.length ? z.fehlt.join(" · ") : "nichts, laut Coach ist alles da"}
+          </p>
+        )}
       </div>
 
       <div className="grid">

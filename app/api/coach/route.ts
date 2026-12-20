@@ -30,6 +30,7 @@ export async function POST(req: Request) {
       mehrfach: antwort.mehrfach,
       phase: antwort.phase,
       verlauf: antwort.verlauf,
+      fehlt: antwort.fuer_brief_fehlt,
       profil: neuesProfil,
       check,
       neu,

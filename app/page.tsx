@@ -95,6 +95,7 @@ export default function Seite() {
         multi: d.mehrfach,
         neu: d.neu,
         pruefung: d.pruefung,
+        fehlt: d.fehlt ?? [],
         verbrauch: [...alt.verbrauch, d.verbrauch],
         log: d.verlauf ? [`Runde ${stand.msgs.filter((m) => m.r === "s").length}: ${d.verlauf}`, ...alt.log] : alt.log,
       }));

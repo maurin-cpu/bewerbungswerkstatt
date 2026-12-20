@@ -30,6 +30,8 @@ export type Zustand = {
   /** Das Bewerbungsschreiben, sobald es geschrieben ist. Dann gehen Nachrichten an /api/brief. */
   brief: Brief | null;
   briefPruefung: BriefPruefung | null;
+  /** Was laut Coach für einen guten Brief noch fehlt (ab Phase B). */
+  fehlt?: string[];
 };
 
 export function neuerZustand(pid: string): Zustand {

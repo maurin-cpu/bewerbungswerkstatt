@@ -155,6 +155,11 @@ export const Antwort = z.object({
     .describe("nur Themen, deren Status sich in dieser Runde geändert hat"),
   aenderungen: z.array(Aenderung).describe("nur neue, geänderte oder gelöschte Einträge des Profils"),
   verlauf: z.string().max(200).describe("ein kurzer Satz, was du in dieser Runde am Profil geändert hast"),
+  fuer_brief_fehlt: z
+    .array(z.string().max(120))
+    .max(6)
+    .default([])
+    .describe("ab Phase B: vollständige Liste, was für einen guten Brief noch fehlt oder zu dünn ist; leer, wenn alles da ist"),
 });
 export type Antwort = z.infer<typeof Antwort>;
 
