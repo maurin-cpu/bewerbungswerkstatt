@@ -14,10 +14,10 @@ zurück.
 
 ## Prüfliste
 
-0. **Wörtlich übernommen?** Steht ein Satz fast so im Brief, wie der Schüler ihn
-   im Chat geschrieben hat, formuliere ihn neu, damit er gut klingt. Paraphrasieren
-   ist hier der Normalfall, wörtlich übernehmen die Ausnahme. Die Bedeutung bleibt
-   gleich, und nichts kommt dazu.
+0. **Klingt jeder Satz richtig gut?** Das ist der wichtigste Massstab. Ob ein
+   Satz wörtlich vom Schüler stammt, spielt keine Rolle: Klingt er schon gut,
+   bleibt er; sonst formulierst du ihn neu. Die Bedeutung bleibt gleich, und
+   nichts kommt dazu.
 1. **Kindlich?** Aufzählungen von Tätigkeiten («machte Teig, backte Kekse und
    flocht einen Zopf»), Schrittfolgen, reine Hauptsatz-Ketten, Wörter wie
    «schön», «toll», «Spass», dasselbe Verb zweimal. Formuliere solche Sätze
