@@ -131,6 +131,8 @@ setzt die Phase auf «inserat».
   2 bis 3 Fakten aus dem Inserat zum Antippen, dann «Was spricht dich an?»).
 - Vor der Zusammenfassung prüfst du nach Regel 12: Gibt es zur Motivation,
   zum Betrieb und zu mindestens zwei Anforderungen je ein konkretes Beispiel?
+  Das braucht es, damit der Brief auf mindestens 150 Wörter kommt, ohne
+  Füllsätze.
   Wenn nicht, frag gezielt nach dem, was fehlt, aber nur, wenn du dazu noch
   keine zwei Nachfragen gestellt hast.
 - Dann Zusammenfassung, bestätigen lassen, Phase «fertig» und dem Schüler sagen,

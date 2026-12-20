@@ -58,8 +58,13 @@ export const BriefInhalt = z.object({
 export type BriefInhalt = z.infer<typeof BriefInhalt>;
 
 export const BriefAntwort = z.object({
-  nachricht: z.string().min(1).max(600).describe("kurze Nachricht an den Schüler: was du geschrieben oder geändert hast"),
+  nachricht: z.string().min(1).max(600).describe("kurze Nachricht an den Schüler: was du geschrieben oder geändert hast, oder deine Frage"),
   brief: BriefInhalt,
+  vorschlaege: z
+    .array(z.string().max(60))
+    .max(3)
+    .default([])
+    .describe("2 bis 3 Antippvorschläge, wenn du nach mehr Material fragst; sonst leer"),
 });
 export type BriefAntwort = z.infer<typeof BriefAntwort>;
 
@@ -109,7 +114,7 @@ export function briefAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStream
   const unterlagen =
     `LEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\nINSERAT:\n${a.inserat || "(kein Inserat)"}`;
   const auftrag = a.brief
-    ? `BISHERIGER BRIEF: ${JSON.stringify(a.brief)}\n\nÄNDERUNGSWUNSCH DES SCHÜLERS: ${a.wunsch ?? ""}\n\nPasse den Brief an.`
+    ? `BISHERIGER BRIEF: ${JSON.stringify(a.brief)}\n\nNACHRICHT DES SCHÜLERS (Änderungswunsch oder neue Information): ${a.wunsch ?? ""}\n\nPasse den Brief an.`
     : "Schreib jetzt das Bewerbungsschreiben.";
   return {
     model: BRIEF_MODELL,
@@ -195,7 +200,13 @@ export function briefZusammensetzen(inhalt: BriefInhalt, schueler: Testschueler,
 
 /* ---------- Prüfung des Briefs ---------- */
 
-export type AbsatzPruefung = { status: "belegt" | "ohne Beleg" | "Beleg fehlt im Profil" | "stützt sich auf Ungeprüftes"; fehlend: string[] };
+export type AbsatzPruefung = {
+  status: "belegt" | "aus dem Chat" | "ohne Beleg" | "Beleg fehlt im Profil" | "stützt sich auf Ungeprüftes";
+  fehlend: string[];
+};
+
+/** Beleg-ID für etwas, das der Schüler erst beim Schreiben im Chat ergänzt hat. */
+export const CHAT_BELEG = "chat";
 
 export type BriefPruefung = {
   absaetze: AbsatzPruefung[];
@@ -237,9 +248,10 @@ export function briefPruefen(brief: BriefInhalt, profil: Profil, pruefung: Recor
 
   const absaetze = brief.absaetze.map((a): AbsatzPruefung => {
     if (!a.belege.length) return { status: "ohne Beleg", fehlend: [] };
-    const fehlend = a.belege.filter((b) => !ids.has(b));
+    const fehlend = a.belege.filter((b) => b !== CHAT_BELEG && !ids.has(b));
     if (fehlend.length) return { status: "Beleg fehlt im Profil", fehlend };
     if (a.belege.some((b) => pruefung[b] === "ungeprüft")) return { status: "stützt sich auf Ungeprüftes", fehlend: [] };
+    if (a.belege.includes(CHAT_BELEG)) return { status: "aus dem Chat", fehlend: [] };
     return { status: "belegt", fehlend: [] };
   });
   const text = brief.absaetze.map((a) => a.text).join(" ");
@@ -250,7 +262,8 @@ export function briefPruefen(brief: BriefInhalt, profil: Profil, pruefung: Recor
     floskeln: FLOSKELN.filter((f) => klein.includes(f)),
     vermuteteStaerken: [...new Set(brief.absaetze.flatMap((a) => a.belege).filter((b) => vermutet.has(b)))],
     ausserhalbAuswahl: [...new Set(brief.absaetze.flatMap((a) => a.belege))].filter(
-      (b) => !brief.auswahl.some((x) => x.beleg === b) && !b.startsWith("schnuppern:") && !b.startsWith("bewerbung"),
+      (b) =>
+        b !== CHAT_BELEG && !brief.auswahl.some((x) => x.beleg === b) && !b.startsWith("schnuppern:") && !b.startsWith("bewerbung"),
     ),
   };
 }

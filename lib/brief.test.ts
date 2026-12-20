@@ -52,7 +52,7 @@ test("Anfrage: Schreib-Guideline zuerst, Caching, Werkzeug erzwungen, Wunsch am 
   assert.ok(sys[1].text.includes("INSERAT") && sys[1].cache_control);
   assert.deepEqual(a.tool_choice, { type: "auto" });
   const blocks = a.messages[0].content as Array<{ text: string }>;
-  assert.ok(blocks.at(-1)!.text.includes("ÄNDERUNGSWUNSCH DES SCHÜLERS: kürzer"));
+  assert.ok(blocks.at(-1)!.text.includes("(Änderungswunsch oder neue Information): kürzer"));
   assert.ok(JSON.stringify(profilFuerBrief(profil)).includes('"staerken:s1"'));
 });
 
@@ -70,4 +70,11 @@ test("Zusammensetzen und Text: Absender aus dem Lebenslauf, fehlende Strasse mar
 test("Schema lehnt Brief mit zu wenig Absätzen ab", () => {
   assert.equal(BriefAntwort.safeParse({ nachricht: "x", brief: { ...inhalt, absaetze: inhalt.absaetze.slice(0, 2) } }).success, false);
   assert.equal(BriefAntwort.safeParse({ nachricht: "x", brief: inhalt }).success, true);
+});
+
+test("Beleg «chat» zählt als aus dem Chat, nicht als fehlend", () => {
+  const b = { ...inhalt, absaetze: inhalt.absaetze.map((a, i) => (i === 1 ? { ...a, belege: ["chat"] } : a)) };
+  const p = briefPruefen(b, profil, {});
+  assert.equal(p.absaetze[1].status, "aus dem Chat");
+  assert.ok(!p.ausserhalbAuswahl.includes("chat"));
 });

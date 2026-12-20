@@ -131,7 +131,7 @@ export default function Seite() {
         msgs: [...stand.msgs, { r: "c", t: d.nachricht, b: d.brief.version }],
         brief: d.brief,
         briefPruefung: d.pruefung,
-        sugg: d.brief.umformuliert?.length ? BESTAETIGEN : BRIEF_VORSCHLAEGE,
+        sugg: d.vorschlaege?.length ? d.vorschlaege : d.brief.umformuliert?.length ? BESTAETIGEN : BRIEF_VORSCHLAEGE,
         multi: false,
         verbrauch: [...alt.verbrauch, d.verbrauch],
         log: [`Bewerbung Version ${d.brief.version}${wunsch ? `: ${wunsch}` : " geschrieben"}`, ...alt.log],

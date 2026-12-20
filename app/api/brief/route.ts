@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     });
     const brief = briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1);
     const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, a.data.msgs, schueler));
-    return Response.json({ nachricht: antwort.nachricht, brief, pruefung, verbrauch });
+    return Response.json({ nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch });
   } catch (e) {
     if (e instanceof UngueltigeAntwort) return Response.json({ fehler: "antwort_ungueltig" }, { status: 502 });
     if (e instanceof Anthropic.RateLimitError) return Response.json({ fehler: "zu_viele_anfragen" }, { status: 429 });

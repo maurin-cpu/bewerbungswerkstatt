@@ -324,7 +324,7 @@ export function Testansicht(p: Props) {
             )}
             {z.brief.absaetze.map((a, i) => {
               const pr = z.briefPruefung!.absaetze[i];
-              const k = pr?.status === "belegt" ? "ok" : pr?.status === "ohne Beleg" ? "warn" : "bad";
+              const k = pr?.status === "belegt" ? "ok" : pr?.status === "ohne Beleg" || pr?.status === "aus dem Chat" ? "warn" : "bad";
               return (
                 <div key={i} className={`item${k === "bad" ? " bad" : ""}`}>
                   <span className={`b ${k}`}>{pr?.status}</span>
