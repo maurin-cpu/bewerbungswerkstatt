@@ -124,7 +124,7 @@ export default function Seite() {
         }),
       });
       const d = await r.json();
-      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? "Etwas ist schiefgelaufen. Bitte nochmals versuchen.");
+      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
       setZ((alt) => ({
         ...alt,
         msgs: [...stand.msgs, { r: "c", t: d.nachricht, b: d.brief.version }],
