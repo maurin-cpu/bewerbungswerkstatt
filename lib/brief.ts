@@ -212,6 +212,7 @@ const FLOSKELN = [
   "das hat mir gezeigt, dass",
   ", zeigt mein",
   "danach habe ich",
+  "fällt mir leicht",
 ];
 
 /**

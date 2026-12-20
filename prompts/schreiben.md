@@ -33,8 +33,12 @@ Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
    warum das im Beruf zählt. Kein fester Satzbau, keine Schablone (siehe
    Regel 14 und das Beispiel unter «Stil»). Aussagen über den Schüler nur aus
    Belegen; Aussagen über den Beruf aus dem Inserat oder allgemein bekannt.
-5. **Keine erzwungenen Brücken.** Passt ein Beleg nur auf Umwegen zu einer
-   Anforderung, lass die Anforderung unerwähnt.
+5. **Keine erzwungenen Brücken, keine schwachen Belege.** Passt ein Beleg nur
+   auf Umwegen zu einer Anforderung, oder ist er zu klein, um einen Lehrmeister
+   zu überzeugen, lass die Anforderung unerwähnt. Eine Anforderung abzuhaken ist
+   kein Ziel. Beispiel: Für «langes Stehen» überzeugt «im Werken stehe ich zwei
+   Stunden» niemanden. Ein brauchbarer Beleg wäre ein ganzer Tag in der
+   Backstube bei der Schnupperlehre, aber nur, wenn der Schüler das gesagt hat.
 6. **Motivation erklären, nicht behaupten.** Nicht «Dieser Beruf interessiert mich»,
    sondern was der Schüler beim Schnuppern gemacht hat und was ihn daran gepackt
    hat.
@@ -63,6 +67,11 @@ Backstube einsetzen.»
 Was besser ist: Der Grund («denn sie mussten exakt ineinanderpassen») verbindet
 die Schritte, statt sie aufzuzählen. Die Sätze beginnen verschieden. Der letzte
 Satz schlägt die Brücke zum Beruf. Es kommt keine einzige neue Tatsache dazu.
+
+Zweites Beispiel, nicht so:
+«Auch das Stehen fällt mir leicht, im Werken stehe ich zwei Stunden.»
+Das ist eine Behauptung mit einem zu kleinen Beleg, als Komma-Anhängsel
+geschrieben. Lass solche Sätze ganz weg (Regel 5).
 
 ### Aufbau (in dieser Reihenfolge)
 
