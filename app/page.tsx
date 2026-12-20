@@ -14,6 +14,19 @@ const FEHLER: Record<string, string> = {
   antwort_ungueltig: "Die Antwort der KI war unvollständig. Bitte nochmals senden.",
 };
 
+/** Genauer Grund für die Testphase, damit das Team Fehler auf Vercel findet. */
+function kiFehlerText(d: { fehler?: string; status?: number | null; detail?: string | null }): string {
+  const grund =
+    d.status === 401 ? "Der API-Schlüssel ist ungültig." :
+    d.status === 403 ? "Der API-Schlüssel darf dieses Modell nicht benutzen." :
+    d.status === 404 ? "Das Modell wurde nicht gefunden (COACH_MODEL prüfen)." :
+    d.status === 400 && d.detail?.includes("credit") ? "Auf dem Anthropic-Konto ist kein Guthaben." :
+    d.status == null && d.fehler === "ki_fehler" ? "Der Server erreicht die Anthropic API nicht." :
+    "";
+  const technisch = [d.fehler, d.status, d.detail].filter((x) => x != null && x !== "").join(" · ");
+  return `Etwas ist schiefgelaufen. ${grund} (${technisch || "ohne Angabe"})`.replace(/\s+\(/, " (");
+}
+
 type Doc = { titel: string; hinweis: string; text: string } | null;
 
 // Spracherkennung des Browsers (Chrome, Edge, Safari). Typen sind nicht überall vorhanden.
@@ -67,7 +80,7 @@ export default function Seite() {
         body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis }),
       });
       const d = await r.json();
-      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? "Etwas ist schiefgelaufen. Bitte nochmals senden.");
+      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
       setZ((alt) => ({
         ...alt,
         msgs: [...stand.msgs, { r: "c", t: d.nachricht }],
