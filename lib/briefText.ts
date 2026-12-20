@@ -22,6 +22,7 @@ export function briefAlsText(b: Brief): string {
     b.gruss,
     "",
     b.absender.name,
+    ...(b.beilagen?.length ? ["", "Beilagen", ...b.beilagen.map((x) => `- ${x}`)] : []),
   ];
   return zeilen.filter((z): z is string => z !== null).join("\n");
 }

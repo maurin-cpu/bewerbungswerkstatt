@@ -78,6 +78,9 @@ export type Profil = {
     beruf?: string;
     adresse_betrieb?: string;
     kontaktperson?: string;
+    fundort?: string;
+    bisheriger_kontakt?: string;
+    lehrbeginn?: string;
     motivation_beruf?: string;
     bezug_betrieb?: string;
   };
@@ -122,6 +125,9 @@ export const Aenderung = z.discriminatedUnion("bereich", [
       beruf: kurz.optional(),
       adresse_betrieb: kurz.optional().describe("Strasse, PLZ und Ort des Betriebs, aus dem Inserat oder vom Schüler"),
       kontaktperson: kurz.optional().describe("Name der Kontaktperson, aus dem Inserat oder vom Schüler"),
+      fundort: kurz.optional().describe("wo der Schüler die Lehrstelle gefunden hat, z. B. Yousty"),
+      bisheriger_kontakt: kurz.optional().describe("bisheriger Kontakt mit dem Betrieb, z. B. Schnupperlehre, Telefonat"),
+      lehrbeginn: kurz.optional().describe("Lehrbeginn laut Inserat, z. B. August 2027"),
       motivation_beruf: kurz.optional(),
       bezug_betrieb: kurz.optional(),
     }),

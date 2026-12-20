@@ -43,6 +43,7 @@ export const BriefInhalt = z.object({
     .min(3)
     .max(6),
   gruss: z.string().min(1).max(80).describe('z. B. "Freundliche Grüsse"'),
+  beilagen: z.array(z.string().max(80)).max(6).describe("z. B. Lebenslauf, Zeugnisse, Schnupperberichte"),
   hinweise: z.array(z.string().max(200)).max(6).describe("was fehlt oder unsicher ist, für den Schüler"),
 });
 export type BriefInhalt = z.infer<typeof BriefInhalt>;
@@ -205,6 +206,8 @@ const FLOSKELN = [
   "zuverlässig, schnell",
   "motiviert, zuverlässig",
   "gefällt mir, und ich mache gerne",
+  "dieser beruf interessiert mich",
+  "bei jedem wetter",
 ];
 
 /**

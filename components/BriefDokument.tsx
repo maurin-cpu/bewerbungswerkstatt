@@ -62,6 +62,16 @@ export function BriefDokument({ brief, schliessen }: { brief: Brief; schliessen:
           ))}
           <p>{brief.gruss}</p>
           <p className="unt">{brief.absender.name}</p>
+          {brief.beilagen?.length > 0 && (
+            <div className="beil">
+              <div>Beilagen</div>
+              <ul>
+                {brief.beilagen.map((x, i) => (
+                  <li key={i}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </article>
 
         {brief.hinweise.length > 0 && (

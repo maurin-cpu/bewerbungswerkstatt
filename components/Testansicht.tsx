@@ -184,6 +184,11 @@ export function Testansicht(p: Props) {
           ) : (
             <p className="empty">Erscheint in Phase B, sobald ein Inserat eingefügt ist.</p>
           )}
+          {(pr.bewerbung.fundort || pr.bewerbung.bisheriger_kontakt || pr.bewerbung.lehrbeginn) && (
+            <p className="kv">
+              <b>Bezug:</b> {[pr.bewerbung.fundort && `gefunden: ${pr.bewerbung.fundort}`, pr.bewerbung.bisheriger_kontakt && `Kontakt: ${pr.bewerbung.bisheriger_kontakt}`, pr.bewerbung.lehrbeginn && `Beginn: ${pr.bewerbung.lehrbeginn}`].filter(Boolean).join(" · ")}
+            </p>
+          )}
           {(pr.bewerbung.adresse_betrieb || pr.bewerbung.kontaktperson) && (
             <p className="kv">
               <b>Empfänger:</b> {[pr.bewerbung.kontaktperson, pr.bewerbung.adresse_betrieb].filter(Boolean).join(", ")}

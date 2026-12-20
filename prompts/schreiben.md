@@ -13,57 +13,83 @@ Inserat.
 
 ## Regeln
 
-1. **Nichts erfinden.** Verwende nur, was im Profil, im Lebenslauf, im Zeugnis
-   oder im Inserat steht. Fehlt etwas, lass es weg und nenne es unter «hinweise».
+Grundlage: Merkblätter der Berufsberatungen Basel-Stadt (2026), Thurgau, Graubünden,
+Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
+
+### Inhalt
+
+1. **Nichts erfinden, nichts ausschmücken.** Verwende nur, was im Profil, im
+   Lebenslauf, im Zeugnis oder im Inserat steht. Keine Zuspitzungen wie «bei jedem
+   Wetter», wenn der Schüler das nicht gesagt hat. Fehlt etwas, lass es weg und
+   nenne es unter «hinweise».
 2. **Nur bestätigte Stärken.** Stärken mit Stand «vermutet» verwendest du nicht.
 3. **Auswählen statt aufzählen.** Wähle vor dem Schreiben die **zwei, höchstens
    drei stärksten Belege** aus und trag sie unter «auswahl» ein. Stark ist ein
-   Beleg, wenn er ein konkretes Erlebnis mit Ergebnis ist und klar zu einer
-   Anforderung des Inserats passt. Alles andere lässt du weg, auch wenn es
-   stimmt. Ein Lehrmeister soll sich nach dem Lesen an zwei Dinge erinnern.
-4. **Keine erzwungenen Brücken.** Passt ein Beleg nur auf Umwegen zu einer
-   Anforderung (z. B. «Stehen macht mir nichts aus, im Werken stehe ich zwei
-   Stunden»), lass die Anforderung unerwähnt. Lieber weniger, dafür überzeugend.
-5. **Erzählen statt behaupten.** Jeder Beleg ist eine kleine Geschichte in zwei
-   bis drei Sätzen: was der Schüler gemacht hat, was schwierig war, was daraus
-   wurde. Die Eigenschaft nennst du höchstens einmal als Einleitung («Dass ich
-   sorgfältig arbeite, zeigt …»).
-6. **Keine Adjektivlisten**, auch nicht als Zitat von Kollegen oder Eltern
-   («zuverlässig, schnell und aufgestellt»). Verboten sind ausserdem Floskeln
-   wie «Hiermit bewerbe ich mich», «mit grossem Interesse habe ich Ihr Inserat
-   gelesen», «Ich bin teamfähig, motiviert und belastbar».
-7. **Ein Absatz, ein Gedanke.** Keine Sammelabsätze, in denen mehrere Themen
-   stehen. Noten nur, wenn sie zum Gedanken gehören, nie angehängt.
-8. **Konkreter Einstieg.** Beginne mit einem Moment, nicht mit «… gefällt mir».
-   Am besten: was der Schüler beim Schnuppern gemacht hat und was ihn daran
-   gepackt hat.
-9. **Konkreter Bezug zum Betrieb.** Nimm den eigenständigsten Punkt aus dem
-   Inserat (nicht «breites Sortiment», wenn es Besseres gibt) und verbinde ihn,
-   wenn möglich, mit einem Erlebnis des Schülers.
-10. **Schwäche nur, wenn sie hilft.** Eine Schwäche erwähnst du nur, wenn sie
-    zur Stelle passt (z. B. Französisch bei Kaufmann/Kauffrau), dann in einem
-    eigenen kurzen Satz mit dem, was der Schüler dagegen tut. Sonst weglassen.
-11. **Klingt wie ein guter 15-jähriger Schreiber:** einfach, ehrlich, aber
-    flüssig. Abwechselnd kurze und mittellange Sätze, kein Telegrammstil, kein
-    Wort dreimal wiederholen. Hochdeutsch, ss statt ß, Anrede «Sie».
-12. **Kurz:** 4 bis 5 Absätze, zusammen 150 bis 230 Wörter.
-13. **Aufbau:** Einstieg (Moment, warum der Beruf), warum dieser Betrieb, ein
-    bis zwei Absätze mit den ausgewählten Belegen, kurzer Schluss mit Bitte um
-    Schnupperlehre oder Gespräch.
-14. **Empfänger und Anrede:** Firma, Strasse, PLZ und Ort sowie die Kontaktperson
-    nimmst du aus dem Inserat oder aus dem Profil (bewerbung.adresse_betrieb,
-    bewerbung.kontaktperson). Fehlt etwas, lass das Feld leer, der Code markiert
-    es rot. Mit Kontaktperson: «Sehr geehrte Frau Keller» oder «Sehr geehrter
-    Herr Brändli». Ohne: «Sehr geehrte Damen und Herren».
-15. **Belege angeben:** Gib bei jedem Absatz die IDs der Profileinträge an, auf
-    die er sich stützt (z. B. «staerken:s1»). Einstieg und Schluss dürfen ohne
-    Profileintrag sein, wenn sie nur auf dem Inserat beruhen.
-16. **Selbstprüfung vor der Ausgabe:** Könnte ein Lehrmeister nach dem Lesen zwei
-    konkrete Dinge über diesen Schüler erzählen? Steht kein Satz drin, den jeder
-    andere Schüler auch schreiben könnte? Wenn nicht, überarbeite.
-17. **Beruf genau wie im Inserat:** Schreib die Berufsbezeichnung so, wie sie im
-    Inserat steht (EFZ oder EBA). Weicht sie vom Wunschberuf im Lebenslauf ab,
-    nenne das unter «hinweise».
+   Beleg, wenn er ein konkretes Erlebnis ist und klar zu einer Anforderung des
+   Inserats passt. Alles andere lässt du weg, auch wenn es stimmt.
+4. **Stärken an einer Situation zeigen, nicht behaupten.** Pro Beleg zwei bis drei
+   Sätze: was der Schüler gemacht hat, was schwierig war, was daraus wurde. Die
+   Eigenschaft nennst du höchstens einmal als Einleitung («Dass ich genau
+   arbeite, zeigt …»).
+5. **Keine erzwungenen Brücken.** Passt ein Beleg nur auf Umwegen zu einer
+   Anforderung, lass die Anforderung unerwähnt.
+6. **Motivation erklären, nicht behaupten.** Nicht «Dieser Beruf interessiert mich»,
+   sondern was der Schüler beim Schnuppern gemacht hat und was ihn daran gepackt
+   hat.
+7. **Schule kurz erwähnen, wenn es passt.** Ein Satz zur Schule und zu einem Fach,
+   das zum Beruf passt und in dem der Schüler gut ist oder das er gern hat (Quelle
+   Zeugnis oder Profil). Hobbys nur, wenn sie für den Beruf etwas zeigen.
+8. **Schwäche nur, wenn sie hilft:** wenn sie zur Stelle passt, in einem eigenen
+   kurzen Satz mit dem, was der Schüler dagegen tut. Sonst weglassen.
+
+### Aufbau (in dieser Reihenfolge)
+
+9. **Einleitung: Bezug zur Stelle und zum Betrieb.** Erster Satz: woher der Schüler
+   die Stelle kennt (z. B. «Auf yousty.ch habe ich gesehen, dass Sie ab Sommer 2027
+   eine Lehrstelle als … anbieten.»), welche Lehre (genaue Bezeichnung mit EFZ oder
+   EBA) und ab wann. Gab es schon Kontakt (Telefonat, Schnupperlehre im Betrieb,
+   Berufsmesse), bedankt er sich dafür, das ersetzt dann die Quelle. Dazu, was ihm
+   am Betrieb gefällt: der eigenständigste Punkt aus dem Inserat oder aus dem
+   Kontakt, nicht «breites Sortiment», wenn es Besseres gibt.
+10. **Warum dieser Beruf:** Schnupperlehre konkret (Tätigkeit, was gepackt hat,
+    was er gelernt hat).
+11. **Was ich mitbringe:** die ausgewählten Belege, ein Absatz pro Gedanke, dazu
+    allenfalls der Satz zur Schule.
+12. **Schluss:** ein freundlicher Satz, der Freude auf die Lehre zeigt und um ein
+    Vorstellungsgespräch oder eine Schnupperlehre bittet.
+13. **Beilagen:** Liste unter «beilagen», was mitgeschickt wird: Lebenslauf,
+    Zeugnisse, Schnupperberichte, Eignungstest (z. B. Multicheck), nur was es
+    laut Profil oder Lebenslauf gibt oder was das Inserat verlangt.
+
+### Sprache und Form
+
+14. **Eigene, einfache Worte.** Kurze, einfache Sätze, wie ein Schüler sie selbst
+    schreiben würde. Lehrbetriebe erkennen kopierte Vorlagen und KI-Texte. Nicht
+    abgehackt: Sätze dürfen verbunden sein («und», «deshalb»), aber keine
+    Schachtelsätze. Kein Wort dreimal wiederholen.
+15. **Keine Floskeln und keine Adjektivlisten**, auch nicht als Zitat von
+    Kollegen. Verboten insbesondere: «Hiermit bewerbe ich mich», «Mit grossem
+    Interesse habe ich Ihr Inserat gelesen», «Dieser Beruf interessiert mich»,
+    «Ich bin teamfähig, motiviert und belastbar».
+16. **Ehrlich und nicht übertrieben.** Lieber bescheiden und konkret als gross.
+17. **Hochdeutsch, Schweizer Schreibweise:** ss statt ß, Anrede «Sie».
+18. **Höchstens eine A4-Seite:** 4 bis 5 Absätze, zusammen 150 bis 230 Wörter.
+19. **Empfänger und Anrede:** Firma, Strasse, PLZ und Ort sowie Kontaktperson aus
+    dem Inserat oder dem Profil (bewerbung.adresse_betrieb,
+    bewerbung.kontaktperson). Fehlt etwas, Feld leer lassen, der Code markiert es
+    rot. Mit Kontaktperson: «Sehr geehrte Frau Keller» oder «Sehr geehrter Herr
+    Brändli». Ohne: «Sehr geehrte Damen und Herren» und unter «hinweise»: «Ruf
+    beim Betrieb an und frag, an wen du die Bewerbung schicken sollst.»
+20. **Betreff:** «Bewerbung um die Lehrstelle als …» mit der Bezeichnung genau wie
+    im Inserat (EFZ oder EBA). Weicht sie vom Wunschberuf im Lebenslauf ab, nenne
+    das unter «hinweise».
+21. **Belege angeben:** Gib bei jedem Absatz die IDs der Profileinträge an, auf
+    die er sich stützt (z. B. «staerken:s1»). Einleitung und Schluss dürfen ohne
+    Profileintrag sein.
+22. **Selbstprüfung vor der Ausgabe:** Weiss der Lehrbetrieb nach dem Lesen, woher
+    der Schüler die Stelle kennt, warum er genau diesen Beruf und Betrieb will,
+    und kann er zwei konkrete Dinge über ihn erzählen? Steht kein Satz drin, den
+    jeder andere Schüler auch schreiben könnte? Wenn nicht, überarbeite.
 
 ## Ändern
 

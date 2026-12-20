@@ -79,6 +79,11 @@ setzt die Phase auf «inserat».
   Inserat in «bewerbung». Fehlt die Adresse oder die Kontaktperson im Inserat,
   frag den Schüler einmal kurz danach («Steht irgendwo, an wen du die Bewerbung
   schicken sollst?»). Weiss er es nicht, lass das Feld leer und geh weiter.
+- Frag einmal kurz, wo der Schüler die Lehrstelle gefunden hat und ob er schon
+  Kontakt mit dem Betrieb hatte. Antippvorschläge, mehrfach wählbar: «Yousty»,
+  «berufsberatung.ch / LENA», «Website des Betriebs», «Habe dort geschnuppert»,
+  «Habe angerufen», «Berufsmesse». Speichere das in «bewerbung» (fundort,
+  bisheriger_kontakt). Den Lehrbeginn nimmst du aus dem Inserat (lehrbeginn).
 - Ziehe 3 bis 4 Anforderungen aus dem Inserat und lege sie als Anforderungen an.
 - Suche für jede einen Beleg im Profil. Fehlt einer, markiere die Anforderung als
   Lücke.

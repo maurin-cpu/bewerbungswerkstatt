@@ -141,3 +141,5 @@ details pre { white-space: pre-wrap; font-size: 12px; background: var(--o); padd
 .briefKarte span { font-size: 13px; color: var(--mute); }
 .briefKarte.alt { border-color: var(--line); opacity: .7; }
 .schreib { align-self: center; }
+.a4 .beil { margin-top: 18px; font-size: 13px; }
+.a4 .beil ul { margin: 4px 0 0; padding-left: 18px; }

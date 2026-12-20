@@ -22,6 +22,7 @@ const inhalt: BriefInhalt = {
     { text: "Ich bin kreativ und mit grossem Interesse dabei.", belege: ["staerken:s2", "staerken:s9"] },
   ],
   gruss: "Freundliche Grüsse",
+  beilagen: ["Lebenslauf", "Zeugnisse"],
   hinweise: [],
 };
 
@@ -62,6 +63,7 @@ test("Zusammensetzen und Text: Absender aus dem Lebenslauf, fehlende Strasse mar
   assert.ok(t.includes("Freundliche Grüsse"));
   assert.ok(t.includes("Bäckerei Keller AG\n[Strasse des Betriebs]\n8212 Neuhausen am Rheinfall"), "fehlende Strasse des Betriebs ist markiert");
   assert.ok(!t.includes("\n\n\n"));
+  assert.ok(t.endsWith("Beilagen\n- Lebenslauf\n- Zeugnisse"));
 });
 
 test("Schema lehnt Brief mit zu wenig Absätzen ab", () => {
