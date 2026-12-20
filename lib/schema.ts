@@ -174,7 +174,7 @@ export function antwortJsonSchema(): Record<string, unknown> {
 
 export const Nachricht = z.object({
   r: z.enum(["c", "s"]), // c = Coach, s = Schüler
-  t: z.string().max(4000),
+  t: z.string().max(20000),
   n: z.number().int().positive().optional(), // Nummer der Schülernachricht
   b: z.number().int().positive().optional(), // Version des Briefs, den diese Coach-Nachricht zeigt
 });
@@ -185,7 +185,7 @@ export type Checkliste = Record<string, Status>;
 
 export const Anfrage = z.object({
   pid: z.string().max(40),
-  msgs: z.array(Nachricht).max(200),
+  msgs: z.array(Nachricht).max(1000),
   profil: z.unknown(),
   check: Checkliste,
   phase: Phase,

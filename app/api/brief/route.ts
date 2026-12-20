@@ -13,7 +13,7 @@ export const maxDuration = 180;
 
 const Anfrage = z.object({
   pid: z.string().max(40),
-  msgs: z.array(Nachricht).max(200),
+  msgs: z.array(Nachricht).max(1000),
   profil: z.unknown(),
   inserat: z.string().max(20000),
   brief: BriefInhalt.optional(),
