@@ -13,6 +13,7 @@ const { profil } = aenderungenAnwenden(leeresProfil(), [
 ]);
 const inhalt: BriefInhalt = {
   empfaenger: { firma: "Bäckerei Keller AG", kontakt: "", strasse: "", ort: "8212 Neuhausen am Rheinfall" },
+  auswahl: [{ beleg: "staerken:s1", anforderung: "früh aufstehen", warum: "jeden Samstag ab 6 Uhr" }],
   betreff: "Bewerbung als Bäcker-Konditor-Confiseur EFZ",
   anrede: "Sehr geehrte Damen und Herren",
   absaetze: [
@@ -37,6 +38,7 @@ test("Briefprüfung: Belege, fehlende IDs, vermutete Stärken, Floskeln", () => 
   assert.deepEqual(p.absaetze[2].fehlend, ["staerken:s9"]);
   assert.deepEqual(p.vermuteteStaerken, ["staerken:s2"]);
   assert.deepEqual(p.floskeln, ["mit grossem interesse"]);
+  assert.deepEqual(p.ausserhalbAuswahl, ["staerken:s2", "staerken:s9"]);
   const q = briefPruefen(inhalt, profil, { "staerken:s1": "ungeprüft" });
   assert.equal(q.absaetze[1].status, "stützt sich auf Ungeprüftes");
 });

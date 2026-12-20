@@ -20,6 +20,17 @@ export const BriefInhalt = z.object({
       ort: z.string().max(120).describe("PLZ und Ort, z. B. «8212 Neuhausen am Rheinfall», sonst leer"),
     })
     .describe("Aus dem Inserat oder aus dem Profil (bewerbung.adresse_betrieb, bewerbung.kontaktperson). Nie erfinden."),
+  auswahl: z
+    .array(
+      z.object({
+        beleg: z.string().max(40).describe('ID des Profileintrags, z. B. "staerken:s1"'),
+        anforderung: z.string().max(160).describe("zu welcher Anforderung des Inserats er passt"),
+        warum: z.string().max(200).describe("warum dieser Beleg stark ist"),
+      }),
+    )
+    .min(1)
+    .max(3)
+    .describe("Zuerst ausfüllen: die zwei, höchstens drei stärksten Belege. Nur diese kommen in den Brief."),
   betreff: z.string().min(1).max(160),
   anrede: z.string().min(1).max(120),
   absaetze: z
@@ -179,6 +190,8 @@ export type BriefPruefung = {
   woerter: number;
   floskeln: string[];
   vermuteteStaerken: string[];
+  /** Belege, die im Brief stehen, aber nicht in der Auswahl. Ziel: keine. */
+  ausserhalbAuswahl: string[];
 };
 
 const FLOSKELN = [
@@ -189,6 +202,9 @@ const FLOSKELN = [
   "ich bin teamfähig",
   "würde ich mich sehr freuen",
   "über eine positive antwort",
+  "zuverlässig, schnell",
+  "motiviert, zuverlässig",
+  "gefällt mir, und ich mache gerne",
 ];
 
 /**
@@ -214,5 +230,8 @@ export function briefPruefen(brief: BriefInhalt, profil: Profil, pruefung: Recor
     woerter: text.split(/\s+/).filter(Boolean).length,
     floskeln: FLOSKELN.filter((f) => klein.includes(f)),
     vermuteteStaerken: [...new Set(brief.absaetze.flatMap((a) => a.belege).filter((b) => vermutet.has(b)))],
+    ausserhalbAuswahl: [...new Set(brief.absaetze.flatMap((a) => a.belege))].filter(
+      (b) => !brief.auswahl.some((x) => x.beleg === b) && !b.startsWith("schnuppern:") && !b.startsWith("bewerbung"),
+    ),
   };
 }

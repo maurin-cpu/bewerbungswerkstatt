@@ -272,7 +272,7 @@ export function Testansicht(p: Props) {
             <div className="nums">
               <div className="num">
                 <b>{z.briefPruefung.woerter}</b>
-                <span>Wörter (Ziel 180 bis 280)</span>
+                <span>Wörter (Ziel 150 bis 230)</span>
               </div>
               <div className="num">
                 <b>{z.briefPruefung.absaetze.filter((a) => a.status === "belegt").length} von {z.briefPruefung.absaetze.length}</b>
@@ -286,7 +286,24 @@ export function Testansicht(p: Props) {
                 <b>{z.briefPruefung.vermuteteStaerken.length}</b>
                 <span>vermutete Stärken verwendet (Ziel 0)</span>
               </div>
+              <div className="num">
+                <b>{z.briefPruefung.ausserhalbAuswahl?.length ?? 0}</b>
+                <span>Belege ausserhalb der Auswahl (Ziel 0)</span>
+              </div>
             </div>
+            {z.brief.auswahl?.length > 0 && (
+              <>
+                <p className="kv">
+                  <b>Ausgewählte Belege:</b>
+                </p>
+                {z.brief.auswahl.map((x, i) => (
+                  <div key={i} className="item">
+                    <b>{x.beleg}</b> → {x.anforderung}
+                    <div className="q">{x.warum}</div>
+                  </div>
+                ))}
+              </>
+            )}
             {z.brief.absaetze.map((a, i) => {
               const pr = z.briefPruefung!.absaetze[i];
               const k = pr?.status === "belegt" ? "ok" : pr?.status === "ohne Beleg" ? "warn" : "bad";

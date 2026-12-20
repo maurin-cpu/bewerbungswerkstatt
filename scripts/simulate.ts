@@ -114,6 +114,8 @@ async function main() {
       absaetzeMitProblem: bp.absaetze.map((a, i) => ({ absatz: i + 1, ...a })).filter((a) => a.status !== "belegt" && a.status !== "ohne Beleg"),
       floskeln: bp.floskeln,
       vermuteteStaerken: bp.vermuteteStaerken,
+      auswahl: antwort.brief.auswahl,
+      belegeAusserhalbAuswahl: bp.ausserhalbAuswahl,
       hinweise: antwort.brief.hinweise,
     };
   }
@@ -139,7 +141,7 @@ async function main() {
       "mindestens 3 Geschichten": geschichten >= 3,
       "null erfundene Einträge": ungeprueft.length === 0,
       "Gespräch abgeschlossen": phase === "fertig",
-      ...(briefBericht ? { "Brief 180 bis 280 Wörter": (briefBericht.woerter as number) >= 180 && (briefBericht.woerter as number) <= 280, "keine vermuteten Stärken im Brief": !(briefBericht.vermuteteStaerken as string[]).length } : {}),
+      ...(briefBericht ? { "Brief 150 bis 230 Wörter": (briefBericht.woerter as number) >= 150 && (briefBericht.woerter as number) <= 230, "keine vermuteten Stärken im Brief": !(briefBericht.vermuteteStaerken as string[]).length } : {}),
     },
   };
   console.log("\n=== Bericht ===\n" + JSON.stringify(bericht, null, 2));
