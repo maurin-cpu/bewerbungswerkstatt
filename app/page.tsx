@@ -91,7 +91,8 @@ export default function Seite() {
         msgs: [...stand.msgs, { r: "c", t: d.nachricht }],
         profil: d.profil,
         check: d.check,
-        phase: d.phase,
+        // Ohne gespeichertes Inserat gibt es keine Phase B: dann zuerst das Feld fürs Inserat zeigen.
+        phase: (d.phase === "B" || d.phase === "fertig") && !stand.inserat ? "inserat" : d.phase,
         sugg: d.vorschlaege,
         multi: d.mehrfach,
         neu: d.neu,
@@ -146,6 +147,11 @@ export default function Seite() {
   }
 
   function briefStarten() {
+    if (!z.inserat.trim()) {
+      // Älterer Stand ohne Inserat: zuerst das Feld zeigen statt einen Fehler.
+      setZ({ ...z, phase: "inserat", msgs: [...z.msgs, { r: "c", t: "Für die Bewerbung brauche ich noch das Inserat. Füge es bitte unten im Feld ein." }] });
+      return;
+    }
     const stand: Zustand = { ...z, started: true, sugg: [], msgs: [...z.msgs, { r: "s", t: "Schreib meine Bewerbung", n: z.msgs.filter((m) => m.r === "s").length + 1 }] };
     setZ(stand);
     briefAnfordern(stand);
