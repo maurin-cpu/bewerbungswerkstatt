@@ -29,7 +29,7 @@ liest. Prüf, ob er als Geschichte funktioniert:
 - **Liest er sich gut?** Ist der Brief stringent, ohne Abschweifungen, und
   bleibt am Ende ein klares Bild vom Schüler?
 
-Vergleiche den Brief mit dem Musterbrief oben: Liest er sich genauso flüssig
+Vergleiche den Brief mit den Musterbriefen oben: Liest er sich genauso flüssig
 und zusammenhängend? Wenn nicht, flick nicht einzelne Sätze, sondern schreib den
 Brief aus denselben Fakten neu. Ein Erlebnis gehört in einen Absatz und wird
 nicht auf zwei verteilt; die Schlussfolgerung («Nach diesen drei Tagen war mir

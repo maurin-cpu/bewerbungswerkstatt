@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { kosten, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
 import type { Testschueler } from "./daten";
 import type { Pruefung } from "./profil";
@@ -83,6 +85,25 @@ export type Brief = BriefInhalt & {
 
 const WERKZEUG = "bewerbung";
 
+let schreibPromptCache: string | null = null;
+/** Schreib-Guideline plus alle Musterbriefe aus prompts/muster/ (Dateien, die mit einer Zahl beginnen). */
+export function schreibPrompt(): string {
+  if (schreibPromptCache) return schreibPromptCache;
+  let muster: string[] = [];
+  try {
+    muster = readdirSync(join(process.cwd(), "prompts", "muster"))
+      .filter((f) => /^\d.*\.md$/.test(f))
+      .sort()
+      .map((f) => promptDatei(`muster/${f}`).trim());
+  } catch {
+    muster = [];
+  }
+  schreibPromptCache = muster.length
+    ? `${promptDatei("schreiben.md")}\n\n## Musterbriefe\n\n${muster.join("\n\n---\n\n")}\n`
+    : promptDatei("schreiben.md");
+  return schreibPromptCache;
+}
+
 function jsonSchema(): Record<string, unknown> {
   const s = z.toJSONSchema(BriefAntwort, { target: "draft-7" }) as Record<string, unknown>;
   delete s.$schema;
@@ -126,7 +147,7 @@ export function briefAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStream
     max_tokens: 16000,
     output_config: { effort: BRIEF_EFFORT },
     system: [
-      { type: "text", text: promptDatei("schreiben.md"), cache_control: cc },
+      { type: "text", text: schreibPrompt(), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
     ],
     tools: [{ name: WERKZEUG, description: "Das Bewerbungsschreiben im festen Schema.", input_schema: jsonSchema() as Anthropic.Tool.InputSchema }],

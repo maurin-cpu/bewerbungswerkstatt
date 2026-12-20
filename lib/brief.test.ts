@@ -106,3 +106,10 @@ test("Zweiter Durchgang: Lektorat bekommt Entwurf und Code-Prüfung, Ergebnis er
   assert.equal(r.entwurf[0], inhalt.absaetze[0].text);
   assert.equal(r.verbrauch.input, 20);
 });
+
+test("Musterbriefe werden an den Schreib-Prompt angehängt, LIESMICH nicht", () => {
+  const a = briefAnfrage({ schueler: luca, profil, inserat: "x" });
+  const sys = (a.system as Array<{ text: string }>)[0].text;
+  assert.ok(sys.includes("## Musterbriefe") && sys.includes("Lea Muster") && sys.includes("Jonas Beispiel") && sys.includes("Lara Beispiel"));
+  assert.ok(!sys.includes("wird automatisch hinten"));
+});
