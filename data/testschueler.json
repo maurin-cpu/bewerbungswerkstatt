@@ -1,0 +1,23 @@
+[
+  {
+    "id": "luca",
+    "name": "Luca Meier",
+    "rolle": "Rolle für Tester: gesprächig, erzählt gern, schweift manchmal ab.",
+    "lebenslauf": "Luca Meier, geboren 14.03.2012, Neuhausen am Rheinfall\nSchule: 2. Sek B, Sekundarschule Neuhausen\nSprachen: Deutsch (Muttersprache), Englisch und Französisch (Schulkenntnisse)\nHobbys: Werken, Velo\nNebenjob: Zeitungen austragen (seit 2025)\nSchnupperlehre: Bäcker-Konditor-Confiseur EFZ, Bäckerei Keller, Neuhausen, 3 Tage, Oktober 2026\nWunschberuf: Bäcker-Konditor-Confiseur EFZ",
+    "zeugnis": "Zeugnis 2. Sek B, 1. Semester\nDeutsch 4.5\nMathematik 5\nFranzösisch 4\nEnglisch 4.5\nNatur und Technik 5\nTextiles und Technisches Gestalten (Werken) 5.5\nSport 5\nArbeits- und Lernverhalten: zuverlässig gut, sorgfältig sehr gut, selbständig gut\nAbsenzen: 2 entschuldigt"
+  },
+  {
+    "id": "sara",
+    "name": "Sara Rossi",
+    "rolle": "Rolle für Tester: einsilbig, antwortet oft mit «weiss nicht», «keine Ahnung» oder einem Wort.",
+    "lebenslauf": "Sara Rossi, geboren 02.07.2011, Schaffhausen\nSchule: 3. Sek A, Schulhaus Gega, Schaffhausen\nSprachen: Deutsch und Italienisch (Muttersprachen), Französisch und Englisch (Schulkenntnisse)\nHobbys: Volleyball, Babysitten\nSchnupperlehren: Kauffrau EFZ, Gemeindeverwaltung Feuerthalen, 2 Tage, September 2026; Detailhandelsfachfrau EFZ, Buchhandlung, 1 Tag, Mai 2026\nWunschberuf: Kauffrau EFZ",
+    "zeugnis": "Zeugnis 3. Sek A, 1. Semester\nDeutsch 5\nMathematik 4.5\nFranzösisch 5\nEnglisch 5.5\nNatur und Technik 4.5\nRäume, Zeiten, Gesellschaften 5\nSport 5.5\nArbeits- und Lernverhalten: zuverlässig sehr gut, sorgfältig gut, selbständig gut\nAbsenzen: 0"
+  },
+  {
+    "id": "noah",
+    "name": "Noah Brunner",
+    "rolle": "Rolle für Tester: schwaches Zeugnis, unsicher, hat schon Absagen bekommen, antwortet eher kurz und manchmal «weil meine Kollegen das auch machen».",
+    "lebenslauf": "Noah Brunner, geboren 21.11.2011, Beringen\nSchule: 3. Real, Oberstufe Beringen\nSprachen: Deutsch (Muttersprache), Englisch (Schulkenntnisse)\nHobbys: Fussball, Gamen\nSchnupperlehre: Logistiker EFZ, Transfair Logistik AG, Beringen, 2 Tage, November 2026\nWunschberuf: Logistiker EFZ",
+    "zeugnis": "Zeugnis 3. Real, 1. Semester\nDeutsch 3.5\nMathematik 4\nFranzösisch 3\nEnglisch 4\nNatur und Technik 4\nTextiles und Technisches Gestalten 5\nSport 5.5\nArbeits- und Lernverhalten: zuverlässig gut, sorgfältig genügend, selbständig genügend\nAbsenzen: 6 entschuldigt"
+  }
+]

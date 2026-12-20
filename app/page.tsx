@@ -1,0 +1,307 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Anmeldung } from "@/components/Anmeldung";
+import { Testansicht } from "@/components/Testansicht";
+import { Unterlage } from "@/components/Unterlage";
+import { TESTSCHUELER } from "@/lib/daten";
+import { laden, neuerZustand, speichern, type Zustand } from "@/lib/zustand";
+
+const PHASE_TEXT = { A: "Phase A: Kennenlernen", inserat: "Inserat einfügen", B: "Phase B: Bewerbung", fertig: "Profil bereit" } as const;
+const FEHLER: Record<string, string> = {
+  nicht_angemeldet: "Du bist nicht mehr angemeldet. Bitte Seite neu laden.",
+  kein_schluessel: "Auf dem Server fehlt der API-Schlüssel (ANTHROPIC_API_KEY).",
+  zu_viele_anfragen: "Gerade zu viele Anfragen. Bitte kurz warten und nochmals senden.",
+  antwort_ungueltig: "Die Antwort der KI war unvollständig. Bitte nochmals senden.",
+};
+
+type Doc = { titel: string; hinweis: string; text: string } | null;
+
+// Spracherkennung des Browsers (Chrome, Edge, Safari). Typen sind nicht überall vorhanden.
+type Erkenner = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: any) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+
+export default function Seite() {
+  const [zugang, setZugang] = useState<"pruefe" | "ja" | "nein">("pruefe");
+  const [z, setZ] = useState<Zustand>(() => neuerZustand("luca"));
+  const [geladen, setGeladen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fehler, setFehler] = useState("");
+  const [eingabe, setEingabe] = useState("");
+  const [wahl, setWahl] = useState<number[]>([]);
+  const [testOffen, setTestOffen] = useState(false);
+  const [doc, setDoc] = useState<Doc>(null);
+  const [hoert, setHoert] = useState(false);
+  const [sprache, setSprache] = useState(false);
+  const chat = useRef<HTMLElement>(null);
+  const erkenner = useRef<Erkenner | null>(null);
+
+  useEffect(() => {
+    fetch("/api/login")
+      .then((r) => r.json())
+      .then((d) => setZugang(d.angemeldet ? "ja" : "nein"))
+      .catch(() => setZugang("ja"));
+    const alt = laden();
+    if (alt) setZ(alt);
+    setGeladen(true);
+    setTestOffen(window.innerWidth > 1000);
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SR) setSprache(true);
+  }, []);
+
+  useEffect(() => {
+    if (geladen) speichern(z);
+  }, [z, geladen]);
+
+  useEffect(() => {
+    chat.current?.scrollTo({ top: chat.current.scrollHeight });
+  }, [z.msgs.length, busy, z.phase]);
+
+  const schueler = TESTSCHUELER.find((s) => s.id === z.pid) ?? TESTSCHUELER[0];
+
+  const fragen = useCallback(async (stand: Zustand, hinweis?: string) => {
+    setBusy(true);
+    setFehler("");
+    try {
+      const r = await fetch("/api/coach", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? "Etwas ist schiefgelaufen. Bitte nochmals senden.");
+      setZ((alt) => ({
+        ...alt,
+        msgs: [...stand.msgs, { r: "c", t: d.nachricht }],
+        profil: d.profil,
+        check: d.check,
+        phase: d.phase,
+        sugg: d.vorschlaege,
+        multi: d.mehrfach,
+        neu: d.neu,
+        pruefung: d.pruefung,
+        verbrauch: [...alt.verbrauch, d.verbrauch],
+        log: d.verlauf ? [`Runde ${stand.msgs.filter((m) => m.r === "s").length}: ${d.verlauf}`, ...alt.log] : alt.log,
+      }));
+      setWahl([]);
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  function senden(text: string) {
+    const t = text.trim();
+    if (!t || busy) return;
+    const n = z.msgs.filter((m) => m.r === "s").length + 1;
+    const stand: Zustand = { ...z, msgs: [...z.msgs, { r: "s", t, n }], sugg: [] };
+    setZ(stand);
+    setEingabe("");
+    setWahl([]);
+    fragen(stand);
+  }
+
+  function starten() {
+    const stand = { ...z, started: true };
+    setZ(stand);
+    fragen(stand);
+  }
+
+  function inseratUebernehmen() {
+    const v = z.insDraft.trim();
+    if (!v) return;
+    const n = z.msgs.filter((m) => m.r === "s").length + 1;
+    const stand: Zustand = { ...z, inserat: v, insDraft: "", phase: "B", msgs: [...z.msgs, { r: "s", t: "(Inserat eingefügt)", n }] };
+    setZ(stand);
+    fragen(stand, "Der Schüler hat das Inserat eingefügt. Starte Phase B.");
+  }
+
+  function mikrofon() {
+    if (hoert) {
+      erkenner.current?.stop();
+      return;
+    }
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) return;
+    const rec: Erkenner = new SR();
+    rec.lang = "de-CH";
+    rec.interimResults = true;
+    rec.continuous = true;
+    const basis = eingabe ? eingabe + " " : "";
+    rec.onresult = (e: any) => {
+      let t = "";
+      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      setEingabe(basis + t);
+    };
+    rec.onend = () => setHoert(false);
+    rec.onerror = () => setHoert(false);
+    erkenner.current = rec;
+    rec.start();
+    setHoert(true);
+  }
+
+  function zeigeNachricht(n: string) {
+    if (window.innerWidth <= 1000) setTestOffen(false);
+    const el = document.getElementById(`m${n}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+  }
+
+  if (zugang === "pruefe") return null;
+  if (zugang === "nein") return <Anmeldung fertig={() => setZugang("ja")} />;
+
+  const aus = busy || z.phase === "inserat" || !z.started;
+
+  return (
+    <div className="app">
+      <main className="student" aria-label="Schülersicht">
+        <header className="top">
+          <div className="ava" aria-hidden="true">
+            C
+          </div>
+          <div>
+            <h1>Dein Bewerbungs-Coach</h1>
+            <small>
+              {schueler.name.split(" ")[0]} · {PHASE_TEXT[z.phase]}
+            </small>
+          </div>
+          <div className="sp" />
+          <button className="pill" aria-expanded={testOffen} onClick={() => setTestOffen(!testOffen)}>
+            Testansicht
+          </button>
+        </header>
+        <div className="docs">
+          <button className="doc" onClick={() => setDoc({ titel: `Lebenslauf von ${schueler.name}`, hinweis: "Erfundene Testdaten für den Prototyp", text: schueler.lebenslauf })}>
+            ✓ Lebenslauf
+          </button>
+          <button className="doc" onClick={() => setDoc({ titel: `Zeugnis von ${schueler.name}`, hinweis: "Erfundene Testdaten für den Prototyp", text: schueler.zeugnis })}>
+            ✓ Zeugnis
+          </button>
+          {z.inserat && (
+            <button className="doc" onClick={() => setDoc({ titel: "Inserat", hinweis: "Vom Schüler eingefügt", text: z.inserat })}>
+              ✓ Inserat
+            </button>
+          )}
+        </div>
+
+        {!z.started ? (
+          <div className="start">
+            <h2>Hallo! Lass uns deine Bewerbung vorbereiten.</h2>
+            <p>Ich stelle dir ein paar Fragen, damit deine Bewerbung nach dir klingt und nicht nach allen anderen. Du kannst schreiben, antippen oder sprechen.</p>
+            <button className="big" onClick={starten} disabled={busy}>
+              Los geht&apos;s
+            </button>
+          </div>
+        ) : (
+          <section className="chat" ref={chat} aria-live="polite">
+            {z.msgs.map((m, i) => (
+              <div key={i} id={m.n ? `m${m.n}` : undefined} className={`msg ${m.r === "s" ? "du" : "c"}`}>
+                {m.t}
+              </div>
+            ))}
+            {z.phase === "inserat" && !busy && (
+              <div className="inserat">
+                <b>Inserat einfügen</b>
+                <span className="s">Kopiere den Text der Lehrstelle hier hinein.</span>
+                <textarea aria-label="Text des Inserats" value={z.insDraft} onChange={(e) => setZ({ ...z, insDraft: e.target.value })} />
+                <button className="big" type="button" onClick={inseratUebernehmen} disabled={!z.insDraft.trim()}>
+                  Inserat übernehmen
+                </button>
+              </div>
+            )}
+            {busy && (
+              <div className="typing" aria-label="Coach schreibt">
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
+            {fehler && <div className="err">{fehler}</div>}
+            {z.phase === "fertig" && !busy && <div className="note">Ende von Prototyp 1. Das Schreiben folgt in Prototyp 2.</div>}
+          </section>
+        )}
+
+        {!busy && z.sugg.length > 0 && (
+          <div className="chips">
+            {z.sugg.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`chip${wahl.includes(i) ? " on" : ""}`}
+                onClick={() => (z.multi ? setWahl(wahl.includes(i) ? wahl.filter((x) => x !== i) : [...wahl, i]) : senden(s))}
+              >
+                {s}
+              </button>
+            ))}
+            {z.multi && wahl.length > 0 && (
+              <button type="button" className="chip go" onClick={() => senden(wahl.map((i) => z.sugg[i]).join(", "))}>
+                Senden
+              </button>
+            )}
+          </div>
+        )}
+
+        <form
+          className="compose"
+          onSubmit={(e) => {
+            e.preventDefault();
+            senden(eingabe);
+          }}
+        >
+          {sprache && (
+            <button type="button" className={`icon mic${hoert ? " rec" : ""}`} aria-label={hoert ? "Aufnahme stoppen" : "Sprechen"} onClick={mikrofon} disabled={aus}>
+              🎤
+            </button>
+          )}
+          <textarea
+            rows={1}
+            placeholder="Schreib deine Antwort …"
+            aria-label="Deine Antwort"
+            value={eingabe}
+            disabled={aus}
+            onChange={(e) => setEingabe(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                senden(eingabe);
+              }
+            }}
+          />
+          <button className="icon send" aria-label="Senden" disabled={aus || !eingabe.trim()}>
+            ➤
+          </button>
+        </form>
+      </main>
+
+      {testOffen && (
+        <Testansicht
+          z={z}
+          schliessen={() => setTestOffen(false)}
+          schuelerWechseln={(pid) => setZ(neuerZustand(pid))}
+          neuStarten={() => setZ(neuerZustand(z.pid))}
+          inseratVorlegen={(text) => {
+            setZ({ ...z, insDraft: text, started: true, phase: z.phase === "B" ? "B" : "inserat" });
+            if (window.innerWidth <= 1000) setTestOffen(false);
+          }}
+          phaseB={() => {
+            setZ({
+              ...z,
+              started: true,
+              phase: "inserat",
+              msgs: z.msgs.length ? z.msgs : [{ r: "c", t: "Füge hier das Inserat der Lehrstelle ein, auf die du dich bewerben willst." }],
+            });
+            if (window.innerWidth <= 1000) setTestOffen(false);
+          }}
+          zeigeUnterlage={(art) =>
+            setDoc({ titel: `${art === "lebenslauf" ? "Lebenslauf" : "Zeugnis"} von ${schueler.name}`, hinweis: "Erfundene Testdaten für den Prototyp", text: schueler[art] })
+          }
+          zeigeNachricht={zeigeNachricht}
+        />
+      )}
+
+      {doc && <Unterlage {...doc} schliessen={() => setDoc(null)} />}
+    </div>
+  );
+}

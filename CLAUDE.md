@@ -1,0 +1,85 @@
+# Bewerbungswerkstatt, Prototyp 1: Interview-Coach
+
+Diese Datei liest Claude Code bei jedem Start. Sie fasst die Spezifikation zusammen.
+Die ausführliche Spezifikation liegt auf dem Miro-Board «Schule», Rahmen
+«KI-Spezifikation Prototyp 1: Interview-Coach» (unter «9 KI-Spezifikation»).
+
+## Worum es geht
+
+Die Bewerbungswerkstatt hilft Sekundarschülerinnen und -schülern (13 bis 15 Jahre,
+Schweiz) zu individuellen Lehrstellen-Bewerbungen, damit Klassenlehrpersonen jedem
+Schüler gerecht werden können. Prototyp 1 testet **nur das Informationen-Einholen**:
+Wie fragt die KI, und wie baut sie das Profil des Schülers auf?
+
+**Im Prototyp:** nur Schülersicht. Ein Chat mit zwei Phasen: A Kennenlernen (einmal),
+B eine Bewerbung (der Schüler fügt das Inserat ein). Lebenslauf und Zeugnis sind als
+erfundene Testdaten hinterlegt und jederzeit einsehbar. Eine Testansicht nur fürs Team
+zeigt live Profil, Checkliste der 13 Themen, Brücken zum Inserat, Belegprüfung,
+Verlauf und Kosten.
+
+**Bewusst nicht im Prototyp:** Lebenslauf oder Bewerbung schreiben, Unterlagen
+hochladen und auslesen, Internetrecherche, Lehrersicht, Login pro Person, Datenbank.
+
+## Feste Vorgaben des Teams
+
+- Der Coach antwortet **immer auf Hochdeutsch** (Schweizer Schreibweise, ss statt ß),
+  auch wenn der Schüler Mundart schreibt.
+- **Nichts erfinden.** Jeder Profileintrag braucht eine Quelle (Nummer der
+  Schülernachricht, Zeugnis oder Lebenslauf). Stärken sind erst «bestätigt», wenn der
+  Schüler zustimmt. Stichworte im Lebenslauf zählen nie als Beleg.
+- Schwache Antworten («weil meine Kollegen das auch machen») freundlich ansprechen,
+  pro Thema höchstens einmal (Regel 10).
+- Keine Persönlichkeitstests (Myers-Briggs o. ä.). Arbeitsstil höchstens als
+  Vermutung, die die nächsten Fragen steuert.
+- Nur erfundene Testdaten, solange der Datenschutz offen ist.
+
+## Architektur
+
+- **Next.js** (App Router, TypeScript), gehostet auf **Vercel**.
+- **Anthropic API** über das offizielle SDK, nur auf dem Server (`app/api/coach`).
+  Modell `claude-sonnet-5-5`, änderbar über `COACH_MODEL`.
+- **Stand im Browser** (localStorage, `lib/zustand.ts`). Der Server merkt sich nichts.
+- **Festes Antwortschema:** Claude muss das Werkzeug `antworten` benutzen
+  (`tool_choice`). Das JSON-Schema wird aus dem Zod-Schema in `lib/schema.ts` erzeugt.
+  Jede Antwort wird mit Zod geprüft. Ist sie kaputt, fragt der Server einmal nach.
+- **Hebel 1, Prompt-Caching:** feste Teile zuerst (Guideline, dann Lebenslauf,
+  Zeugnis, Inserat), dann der Verlauf mit einem Block pro Nachricht, zuletzt der
+  aktuelle Stand. Cache-Dauer über `CACHE_TTL` (`5m` oder `1h`).
+- **Hebel 2, nur Änderungen:** Die KI meldet nur neue, geänderte oder gelöschte
+  Profileinträge (mit ID) und geänderte Themen. `lib/profil.ts` baut das Profil daraus.
+- **Belegprüfung im Code** (`lib/profil.ts`): prüft, ob der Beleg wirklich in der
+  genannten Quelle steht. Ergebnis: geprüft, ungeprüft, ohne Beleg.
+- **Passwort:** `APP_PASSWORT` (Cookie, `lib/auth.ts`). Ohne Wert kein Schutz.
+
+## Dateien
+
+| Pfad | Inhalt |
+| --- | --- |
+| `prompts/guideline.md` | Systemprompt: Rolle, 12 Regeln, Ablauf. Ohne Programmieren änderbar. |
+| `data/testschueler.json` | Drei Testschüler: Luca (gesprächig), Sara (einsilbig), Noah (schwaches Zeugnis) |
+| `data/inserate.json` | Drei erfundene Inserate |
+| `lib/schema.ts` | Zod-Schemas: Profil, Änderungen, Antwort, Anfrage, 13 Themen |
+| `lib/coach.ts` | Anfrage bauen, Claude aufrufen, Antwort prüfen, Kosten schätzen |
+| `lib/profil.ts` | Änderungen anwenden, Belegprüfung |
+| `app/page.tsx` | Schülersicht (Chat) |
+| `components/Testansicht.tsx` | Testansicht fürs Team |
+| `scripts/simulate.ts` | Automatischer Test: eine zweite KI spielt einen Testschüler |
+
+## Befehle
+
+```bash
+npm install
+cp .env.example .env.local   # ANTHROPIC_API_KEY eintragen
+npm run dev                  # http://localhost:3000
+npm test                     # Tests für Profil, Belegprüfung, Schema, Anfrage
+npm run typecheck
+npm run simulate -- noah log # ganzes Gespräch mit Persona, Bericht als JSON
+```
+
+## Regeln für Änderungen
+
+- Wird die Guideline geändert, auch das Miro-Board nachführen (Teil 6 der Spezifikation).
+- Neue Profilfelder immer in `lib/schema.ts` ergänzen. Das Werkzeug-Schema folgt automatisch.
+- Die Reihenfolge der Anfrage in `lib/coach.ts` nicht umstellen, sonst greift das Caching nicht.
+- Vor jedem Commit: `npm test` und `npm run typecheck`.
+- Texte für Schüler: Du-Form, einfache Sprache, Hochdeutsch.

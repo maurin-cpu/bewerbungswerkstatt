@@ -1,0 +1,49 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { angemeldet } from "@/lib/auth";
+import { runde, UngueltigeAntwort } from "@/lib/coach";
+import { findeSchueler } from "@/lib/daten";
+import { aenderungenAnwenden, checklisteAnwenden, profilBereinigen, profilPruefen } from "@/lib/profil";
+import { Anfrage } from "@/lib/schema";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+export async function POST(req: Request) {
+  if (!angemeldet(req)) return Response.json({ fehler: "nicht_angemeldet" }, { status: 401 });
+  if (!process.env.ANTHROPIC_API_KEY) return Response.json({ fehler: "kein_schluessel" }, { status: 500 });
+
+  const roh = await req.json().catch(() => null);
+  const a = Anfrage.safeParse(roh);
+  if (!a.success) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
+  const schueler = findeSchueler(a.data.pid);
+  if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
+
+  const profil = profilBereinigen(a.data.profil);
+  try {
+    const { antwort, verbrauch } = await runde({ ...a.data, schueler, profil });
+    const { profil: neuesProfil, neu } = aenderungenAnwenden(profil, antwort.aenderungen);
+    const check = checklisteAnwenden(a.data.check, antwort.checkliste);
+    const pruefung = profilPruefen(neuesProfil, a.data.msgs, schueler);
+    return Response.json({
+      nachricht: antwort.nachricht,
+      vorschlaege: antwort.vorschlaege,
+      mehrfach: antwort.mehrfach,
+      phase: antwort.phase,
+      verlauf: antwort.verlauf,
+      profil: neuesProfil,
+      check,
+      neu,
+      pruefung,
+      verbrauch,
+    });
+  } catch (e) {
+    if (e instanceof UngueltigeAntwort) return Response.json({ fehler: "antwort_ungueltig" }, { status: 502 });
+    if (e instanceof Anthropic.RateLimitError) return Response.json({ fehler: "zu_viele_anfragen" }, { status: 429 });
+    if (e instanceof Anthropic.APIError) {
+      console.error("Anthropic API", e.status, e.message);
+      return Response.json({ fehler: "ki_fehler" }, { status: 502 });
+    }
+    console.error(e);
+    return Response.json({ fehler: "unbekannt" }, { status: 500 });
+  }
+}

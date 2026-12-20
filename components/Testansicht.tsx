@@ -1,0 +1,268 @@
+"use client";
+import { INSERATE, TESTSCHUELER } from "@/lib/daten";
+import type { Pruefung } from "@/lib/profil";
+import { THEMEN, type Profil } from "@/lib/schema";
+import type { Zustand } from "@/lib/zustand";
+
+type Props = {
+  z: Zustand;
+  schliessen: () => void;
+  schuelerWechseln: (pid: string) => void;
+  neuStarten: () => void;
+  inseratVorlegen: (text: string) => void;
+  phaseB: () => void;
+  zeigeUnterlage: (art: "lebenslauf" | "zeugnis") => void;
+  zeigeNachricht: (n: string) => void;
+};
+
+function Pruef({ p }: { p?: Pruefung }) {
+  if (!p) return null;
+  const k = p === "geprüft" ? "ok" : p === "ungeprüft" ? "bad" : "warn";
+  return <span className={`b ${k}`}>{p === "geprüft" ? "Beleg geprüft" : p === "ungeprüft" ? "Beleg ungeprüft" : "ohne Beleg"}</span>;
+}
+
+export function Testansicht(p: Props) {
+  const { z } = p;
+  const schueler = TESTSCHUELER.find((s) => s.id === z.pid)!;
+  const belegt = THEMEN.filter(([id]) => z.check[id] === "belegt").length;
+  const pr = z.profil;
+  const quelle = (q?: string) =>
+    q && /^\d+$/.test(q) ? (
+      <button className="src" onClick={() => p.zeigeNachricht(q)}>
+        Nachricht {q}
+      </button>
+    ) : (
+      <span className="s">{q}</span>
+    );
+  const summe = z.verbrauch.reduce(
+    (a, v) => ({ k: a.k + v.kostenUsd, i: a.i + v.input + v.cacheWrite + v.cacheRead, c: a.c + v.cacheRead, o: a.o + v.output }),
+    { k: 0, i: 0, c: 0, o: 0 },
+  );
+  const liste = <K extends keyof Profil>(titel: string, name: K, f: (e: Profil[K] extends (infer T)[] ? T : never) => React.ReactNode) => {
+    const l = pr[name] as unknown as Array<{ id: string; quelle?: string }>;
+    if (!Array.isArray(l) || !l.length) return null;
+    return (
+      <>
+        <p className="kv">
+          <b>{titel}:</b>
+        </p>
+        {l.map((e) => (
+          <div key={e.id} className={`item${z.pruefung[`${name}:${e.id}`] === "ungeprüft" ? " bad" : ""}`}>
+            <Pruef p={z.pruefung[`${name}:${e.id}`]} />
+            {f(e as never)} {quelle(e.quelle)}
+          </div>
+        ))}
+      </>
+    );
+  };
+
+  return (
+    <aside className="test" aria-label="Testansicht fürs Team">
+      <div className="thead">
+        <h2>Testansicht</h2>
+        <span className="tag">nur fürs Team, Schüler sehen das nicht</span>
+        <button className="pill" onClick={p.schliessen}>
+          Schliessen
+        </button>
+      </div>
+
+      <div className="card">
+        <h3>
+          Testdaten <span className="s">alles erfunden</span>
+        </h3>
+        <div className="ctrl">
+          <label htmlFor="pick">Testschüler</label>
+          <select id="pick" value={z.pid} onChange={(e) => p.schuelerWechseln(e.target.value)}>
+            {TESTSCHUELER.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          <button className="sbtn" onClick={p.neuStarten}>
+            Neu starten
+          </button>
+        </div>
+        <p className="persona">{schueler.rolle}</p>
+        <div className="ctrl">
+          <span>Hinterlegte Unterlagen:</span>
+          <button className="sbtn" onClick={() => p.zeigeUnterlage("lebenslauf")}>
+            Lebenslauf ansehen
+          </button>
+          <button className="sbtn" onClick={() => p.zeigeUnterlage("zeugnis")}>
+            Zeugnis ansehen
+          </button>
+        </div>
+        <div className="ctrl">
+          <span>Beispiel-Inserat ins Feld legen:</span>
+          {INSERATE.map((i) => (
+            <button key={i.id} className="sbtn" onClick={() => p.inseratVorlegen(i.text)}>
+              {i.label}
+            </button>
+          ))}
+        </div>
+        <button className="sbtn" onClick={p.phaseB}>
+          Phase B jetzt
+        </button>
+        <p className="legend">Das Inserat-Feld erscheint im Chat, sobald der Coach danach fragt. «Phase B jetzt» springt direkt dorthin.</p>
+      </div>
+
+      <div className="card">
+        <h3>
+          Themen-Checkliste <span className="s">{belegt} von 13 belegt</span>
+        </h3>
+        <div className="bar">
+          <div style={{ width: `${(belegt / 13) * 100}%` }} />
+        </div>
+        <div className="tchips">
+          {THEMEN.map(([id, l]) => (
+            <span key={id} className={`t ${z.check[id] ?? "offen"}`}>
+              {l}
+            </span>
+          ))}
+        </div>
+        <p className="legend">Grün belegt, gelb teilweise, grau offen. Die 13 Fragen der Lehrbetriebe (Berufsberatung St. Gallen).</p>
+      </div>
+
+      <div className="grid">
+        <div className="card">
+          <h3>Stärken mit Beleg</h3>
+          {pr.staerken.length ? (
+            pr.staerken.map((s) => {
+              const k = `staerken:${s.id}`;
+              return (
+                <div key={s.id} className={`item${z.neu.includes(k) ? " new" : ""}${z.pruefung[k] === "ungeprüft" ? " bad" : ""}`}>
+                  <span className={`b ${s.stand === "bestätigt" ? "ok" : "warn"}`}>
+                    {z.neu.includes(k) ? "neu, " : ""}
+                    {s.stand}
+                  </span>
+                  <Pruef p={z.pruefung[k]} />
+                  <b>{s.eigenschaft}</b>
+                  <div className="q">«{s.beleg}»</div>
+                  {quelle(s.quelle)}
+                </div>
+              );
+            })
+          ) : (
+            <p className="empty">Noch keine Stärken.</p>
+          )}
+          {pr.arbeitsstil.length > 0 && (
+            <div className="ax">
+              <b>Arbeitsstil, nur Vermutung</b>
+            </div>
+          )}
+          {pr.arbeitsstil.map((a) => (
+            <div key={a.id} className="ax">
+              <div className="lbl">
+                <span>{a.links}</span>
+                <span>{a.rechts}</span>
+              </div>
+              <div className="track">
+                <div className="dot" style={{ left: `${Math.max(0, Math.min(100, a.wert))}%` }} />
+              </div>
+              <div className="q">{a.grund}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="card">
+          <h3>
+            Brücken zum Inserat <span className="s">{pr.bewerbung.betrieb}</span>
+          </h3>
+          {pr.anforderungen.length ? (
+            pr.anforderungen.map((a) => {
+              const gap = a.luecke || !a.beleg;
+              return (
+                <div key={a.id} className="br">
+                  <div className="req">{a.anforderung}</div>
+                  <div className={`ln ${gap ? "gap" : "ok"}`} />
+                  <div className={`ev ${gap ? "gap" : "ok"}`}>
+                    {gap ? "Lücke, Coach fragt noch" : a.beleg} {!gap && quelle(a.quelle)}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <p className="empty">Erscheint in Phase B, sobald ein Inserat eingefügt ist.</p>
+          )}
+          {pr.bewerbung.motivation_beruf && (
+            <p className="kv">
+              <b>Motivation Beruf:</b> {pr.bewerbung.motivation_beruf}
+            </p>
+          )}
+          {pr.bewerbung.bezug_betrieb && (
+            <p className="kv">
+              <b>Bezug zum Betrieb:</b> {pr.bewerbung.bezug_betrieb}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid">
+        <div className="card">
+          <h3>Profil</h3>
+          {pr.basis.vorname && (
+            <p className="kv">
+              <b>Basis:</b> {[pr.basis.vorname, pr.basis.klasse, pr.basis.wunschberuf].filter(Boolean).join(", ")}
+            </p>
+          )}
+          {liste("Aktivitäten", "aktivitaeten", (e) => (
+            <>
+              <b>{e.was}</b> {e.details}
+            </>
+          ))}
+          {liste("Fächer, gern", "faecher_gern", (e) => (
+            <>
+              <b>{e.fach}</b> {e.grund}
+            </>
+          ))}
+          {liste("Fächer, schwierig", "faecher_schwierig", (e) => (
+            <>
+              <b>{e.fach}</b> {e.massnahme}
+            </>
+          ))}
+          {liste("Fremdbild", "fremdbild", (e) => <>{e.aussage}</>)}
+          {liste("Schwächen", "schwaechen", (e) => (
+            <>
+              <b>{e.was}</b> {e.massnahme}
+            </>
+          ))}
+          {liste("Schnuppern", "schnuppern", (e) => (
+            <>
+              <b>{e.beruf}</b>, {e.betrieb}: {e.gemacht} {e.gefallen && `· gefallen: ${e.gefallen}`}
+            </>
+          ))}
+          {!pr.basis.vorname && !pr.aktivitaeten.length && <p className="empty">Das Profil füllt sich, sobald das Gespräch läuft.</p>}
+        </div>
+        <div className="card">
+          <h3>Verlauf</h3>
+          <div className="log">{z.log.length ? z.log.map((l, i) => <div key={i}>{l}</div>) : <span className="empty">Noch nichts.</span>}</div>
+          <h3 style={{ marginTop: 14 }}>Verbrauch und Kosten</h3>
+          <div className="nums">
+            <div className="num">
+              <b>{z.verbrauch.length}</b>
+              <span>Runden</span>
+            </div>
+            <div className="num">
+              <b>{summe.i ? Math.round((summe.c / summe.i) * 100) : 0} %</b>
+              <span>aus dem Cache gelesen</span>
+            </div>
+            <div className="num">
+              <b>{Math.round(summe.o / Math.max(1, z.verbrauch.length))}</b>
+              <span>Tokens geschrieben pro Runde</span>
+            </div>
+            <div className="num">
+              <b>{(summe.k * 100).toFixed(1)} ¢</b>
+              <span>Kosten bisher (USD, Schätzung)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <details className="card">
+        <summary>Rohdaten des Profils (JSON)</summary>
+        <pre>{JSON.stringify(pr, null, 2)}</pre>
+      </details>
+    </aside>
+  );
+}

@@ -1,0 +1,69 @@
+import { leeresProfil, type Checkliste, type Nachricht, type Phase, type Profil } from "./schema";
+import type { Pruefung } from "./profil";
+
+export type Verbrauch = {
+  input: number;
+  cacheWrite: number;
+  cacheRead: number;
+  output: number;
+  kostenUsd: number;
+  versuche: number;
+};
+
+/** Alles, was im Browser des Schülers liegt. Der Server merkt sich nichts. */
+export type Zustand = {
+  pid: string;
+  started: boolean;
+  msgs: Nachricht[];
+  profil: Profil;
+  check: Checkliste;
+  phase: Phase;
+  inserat: string;
+  insDraft: string;
+  sugg: string[];
+  multi: boolean;
+  log: string[];
+  neu: string[];
+  pruefung: Record<string, Pruefung>;
+  verbrauch: Verbrauch[];
+};
+
+export function neuerZustand(pid: string): Zustand {
+  return {
+    pid,
+    started: false,
+    msgs: [],
+    profil: leeresProfil(),
+    check: {},
+    phase: "A",
+    inserat: "",
+    insDraft: "",
+    sugg: [],
+    multi: false,
+    log: [],
+    neu: [],
+    pruefung: {},
+    verbrauch: [],
+  };
+}
+
+const KEY = "bewerbungswerkstatt:p1";
+
+export function laden(): Zustand | null {
+  try {
+    const roh = localStorage.getItem(KEY);
+    if (!roh) return null;
+    const z = JSON.parse(roh) as Zustand;
+    return z && typeof z.pid === "string" && Array.isArray(z.msgs) ? { ...neuerZustand(z.pid), ...z } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function speichern(z: Zustand): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(z));
+  } catch {
+    /* Speicher voll oder gesperrt: dann eben ohne */
+  }
+}
