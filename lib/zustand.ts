@@ -1,5 +1,6 @@
 import { leeresProfil, type Checkliste, type Nachricht, type Phase, type Profil } from "./schema";
 import type { Pruefung } from "./profil";
+import type { Brief, BriefPruefung } from "./brief";
 
 export type Verbrauch = {
   input: number;
@@ -26,6 +27,9 @@ export type Zustand = {
   neu: string[];
   pruefung: Record<string, Pruefung>;
   verbrauch: Verbrauch[];
+  /** Das Bewerbungsschreiben, sobald es geschrieben ist. Dann gehen Nachrichten an /api/brief. */
+  brief: Brief | null;
+  briefPruefung: BriefPruefung | null;
 };
 
 export function neuerZustand(pid: string): Zustand {
@@ -44,6 +48,8 @@ export function neuerZustand(pid: string): Zustand {
     neu: [],
     pruefung: {},
     verbrauch: [],
+    brief: null,
+    briefPruefung: null,
   };
 }
 

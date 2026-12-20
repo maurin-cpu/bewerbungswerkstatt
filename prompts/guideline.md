@@ -75,6 +75,10 @@ setzt die Phase auf «inserat».
 
 **Phase B, pro Bewerbung (kurz):**
 
+- Übernimm Betrieb, Beruf, Adresse (Strasse, PLZ, Ort) und Kontaktperson aus dem
+  Inserat in «bewerbung». Fehlt die Adresse oder die Kontaktperson im Inserat,
+  frag den Schüler einmal kurz danach («Steht irgendwo, an wen du die Bewerbung
+  schicken sollst?»). Weiss er es nicht, lass das Feld leer und geh weiter.
 - Ziehe 3 bis 4 Anforderungen aus dem Inserat und lege sie als Anforderungen an.
 - Suche für jede einen Beleg im Profil. Fehlt einer, markiere die Anforderung als
   Lücke.

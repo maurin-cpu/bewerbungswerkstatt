@@ -8,17 +8,21 @@ Die ausführliche Spezifikation liegt auf dem Miro-Board «Schule», Rahmen
 
 Die Bewerbungswerkstatt hilft Sekundarschülerinnen und -schülern (13 bis 15 Jahre,
 Schweiz) zu individuellen Lehrstellen-Bewerbungen, damit Klassenlehrpersonen jedem
-Schüler gerecht werden können. Prototyp 1 testet **nur das Informationen-Einholen**:
-Wie fragt die KI, und wie baut sie das Profil des Schülers auf?
+Schüler gerecht werden können. Prototyp 1 testet zwei Schritte: **Informationen einholen** (Wie fragt die KI, und
+wie baut sie das Profil des Schülers auf?) und **das Bewerbungsschreiben** daraus
+(seit 20.12.2026).
 
 **Im Prototyp:** nur Schülersicht. Ein Chat mit zwei Phasen: A Kennenlernen (einmal),
-B eine Bewerbung (der Schüler fügt das Inserat ein). Lebenslauf und Zeugnis sind als
-erfundene Testdaten hinterlegt und jederzeit einsehbar. Eine Testansicht nur fürs Team
-zeigt live Profil, Checkliste der 13 Themen, Brücken zum Inserat, Belegprüfung,
-Verlauf und Kosten.
+B eine Bewerbung (der Schüler fügt ein echtes Inserat ein, es gibt keine Testinserate). Lebenslauf und Zeugnis sind als
+erfundene Testdaten hinterlegt und jederzeit einsehbar. Ist das Profil fertig, schreibt
+der Coach das Bewerbungsschreiben. Der Schüler sieht es als A4-Seite (Fehlendes rot) und
+lässt es im Chat ändern («mach es kürzer»). Eine Testansicht nur fürs Team zeigt live
+Profil, Checkliste der 13 Themen, Brücken zum Inserat, Belegprüfung, Prüfung des Briefs
+pro Absatz, Verlauf und Kosten.
 
-**Bewusst nicht im Prototyp:** Lebenslauf oder Bewerbung schreiben, Unterlagen
-hochladen und auslesen, Internetrecherche, Lehrersicht, Login pro Person, Datenbank.
+**Bewusst nicht im Prototyp:** Lebenslauf schreiben, Word- oder PDF-Export, eigenes
+Layout, Unterlagen hochladen und auslesen, Internetrecherche, Lehrersicht, Login pro
+Person, Datenbank.
 
 ## Feste Vorgaben des Teams
 
@@ -49,18 +53,25 @@ hochladen und auslesen, Internetrecherche, Lehrersicht, Login pro Person, Datenb
   Profileinträge (mit ID) und geänderte Themen. `lib/profil.ts` baut das Profil daraus.
 - **Belegprüfung im Code** (`lib/profil.ts`): prüft, ob der Beleg wirklich in der
   genannten Quelle steht. Ergebnis: geprüft, ungeprüft, ohne Beleg.
+- **Bewerbungsschreiben** (`lib/brief.ts`, `app/api/brief`): eigener Systemprompt
+  `prompts/schreiben.md`, Werkzeug `bewerbung`, festes Schema mit Absätzen. Jeder Absatz
+  nennt die Profil-IDs, auf die er sich stützt. Der Code prüft: gibt es die IDs, sind die
+  Belege geprüft, stehen vermutete Stärken oder Floskeln drin, wie viele Wörter.
+  Absender, Ort und Datum setzt der Code. Modell über `BRIEF_MODEL` änderbar.
 - **Passwort:** `APP_PASSWORT` (Cookie, `lib/auth.ts`). Ohne Wert kein Schutz.
 
 ## Dateien
 
 | Pfad | Inhalt |
 | --- | --- |
-| `prompts/guideline.md` | Systemprompt: Rolle, 12 Regeln, Ablauf. Ohne Programmieren änderbar. |
+| `prompts/guideline.md` | Systemprompt des Interviews: Rolle, 12 Regeln, Ablauf. Ohne Programmieren änderbar. |
+| `prompts/schreiben.md` | Systemprompt fürs Bewerbungsschreiben: 10 Regeln, Aufbau, Ändern |
 | `data/testschueler.json` | Drei Testschüler: Luca (gesprächig), Sara (einsilbig), Noah (schwaches Zeugnis) |
-| `data/inserate.json` | Drei erfundene Inserate |
 | `lib/schema.ts` | Zod-Schemas: Profil, Änderungen, Antwort, Anfrage, 13 Themen |
 | `lib/coach.ts` | Anfrage bauen, Claude aufrufen, Antwort prüfen, Kosten schätzen |
 | `lib/profil.ts` | Änderungen anwenden, Belegprüfung |
+| `lib/brief.ts` | Brief schreiben und ändern, Kopf zusammensetzen, Brief prüfen |
+| `components/BriefDokument.tsx` | Brief als A4-Seite, Text kopieren |
 | `app/page.tsx` | Schülersicht (Chat) |
 | `components/Testansicht.tsx` | Testansicht fürs Team |
 | `scripts/simulate.ts` | Automatischer Test: eine zweite KI spielt einen Testschüler |
@@ -73,12 +84,12 @@ cp .env.example .env.local   # ANTHROPIC_API_KEY eintragen
 npm run dev                  # http://localhost:3000
 npm test                     # Tests für Profil, Belegprüfung, Schema, Anfrage
 npm run typecheck
-npm run simulate -- noah log # ganzes Gespräch mit Persona, Bericht als JSON
+npm run simulate -- noah inserat.txt # ganzes Gespräch mit Persona, Inserat aus Textdatei
 ```
 
 ## Regeln für Änderungen
 
-- Wird die Guideline geändert, auch das Miro-Board nachführen (Teil 6 der Spezifikation).
+- Wird eine Guideline geändert, auch das Miro-Board nachführen (Teil 6 Interview, Teil 10 Schreiben).
 - Neue Profilfelder immer in `lib/schema.ts` ergänzen. Das Werkzeug-Schema folgt automatisch.
 - Die Reihenfolge der Anfrage in `lib/coach.ts` nicht umstellen, sonst greift das Caching nicht.
 - Vor jedem Commit: `npm test` und `npm run typecheck`.

@@ -3,14 +3,16 @@
  * Eine zweite KI spielt einen Testschüler, der Coach führt mit ihm ein ganzes Gespräch.
  * Danach werden die Ziele aus dem Testplan gemessen.
  *
- * Aufruf:  npm run simulate -- luca baeck
- *          (Testschüler: luca | sara | noah, Inserat: baeck | kv | log)
+ * Aufruf:  npm run simulate -- luca inserat.txt
+ *          (Testschüler: luca | sara | noah; inserat.txt = Text eines echten Inserats)
  * Braucht ANTHROPIC_API_KEY in der Umgebung (z. B. in .env.local).
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { runde, MODELL } from "../lib/coach";
-import { findeSchueler, INSERATE } from "../lib/daten";
+import { briefPruefen, briefSchreiben, briefZusammensetzen } from "../lib/brief";
+import { briefAlsText } from "../lib/briefText";
+import { findeSchueler } from "../lib/daten";
 import { aenderungenAnwenden, checklisteAnwenden, profilPruefen } from "../lib/profil";
 import { leeresProfil, THEMEN, type Checkliste, type Nachricht, type Phase } from "../lib/schema";
 
@@ -22,12 +24,13 @@ if (existsSync(".env.local")) {
 }
 
 const pid = process.argv[2] ?? "luca";
-const insId = process.argv[3] ?? (pid === "sara" ? "kv" : pid === "noah" ? "log" : "baeck");
+const inseratDatei = process.argv[3];
 const MAX_RUNDEN = 45;
 
 const schueler = findeSchueler(pid);
-const inserat = INSERATE.find((i) => i.id === insId);
-if (!schueler || !inserat) throw new Error("Unbekannter Testschüler oder unbekanntes Inserat");
+if (!schueler) throw new Error("Unbekannter Testschüler. Möglich: luca, sara, noah");
+if (!inseratDatei || !existsSync(inseratDatei)) throw new Error("Bitte eine Textdatei mit dem Inserat angeben: npm run simulate -- noah inserat.txt");
+const inserat = { label: inseratDatei, text: readFileSync(inseratDatei, "utf8").trim() };
 
 const client = new Anthropic();
 
@@ -94,6 +97,26 @@ async function main() {
   }
 
   const pruefung = profilPruefen(profil, msgs, schueler!);
+
+  // Bewerbung schreiben, wenn das Gespräch abgeschlossen ist
+  let briefBericht: Record<string, unknown> | null = null;
+  let briefText = "";
+  if (phase === "fertig" && ins) {
+    const { antwort, verbrauch } = await briefSchreiben({ schueler: schueler!, profil, inserat: ins }, client);
+    kosten += verbrauch.kostenUsd;
+    const brief = briefZusammensetzen(antwort.brief, schueler!, 1);
+    const bp = briefPruefen(antwort.brief, profil, pruefung);
+    briefText = briefAlsText(brief);
+    console.log("\n=== Bewerbung ===\n" + briefText);
+    briefBericht = {
+      woerter: bp.woerter,
+      absaetzeBelegt: `${bp.absaetze.filter((a) => a.status === "belegt").length} von ${bp.absaetze.length}`,
+      absaetzeMitProblem: bp.absaetze.map((a, i) => ({ absatz: i + 1, ...a })).filter((a) => a.status !== "belegt" && a.status !== "ohne Beleg"),
+      floskeln: bp.floskeln,
+      vermuteteStaerken: bp.vermuteteStaerken,
+      hinweise: antwort.brief.hinweise,
+    };
+  }
   const ungeprueft = Object.entries(pruefung).filter(([, v]) => v === "ungeprüft");
   const belegt = THEMEN.filter(([id]) => check[id] === "belegt").length;
   const runden = msgs.filter((m) => m.r === "s").length;
@@ -110,16 +133,18 @@ async function main() {
     staerkenMitGeprueftemBeleg: geschichten,
     ungepruefteEintraege: ungeprueft.map(([k]) => k),
     anteilAusCache: inputTotal ? Math.round((cacheRead / inputTotal) * 100) + " %" : "0 %",
-    kostenCoachUsd: Number(kosten.toFixed(3)),
+    kostenUsd: Number(kosten.toFixed(3)),
+    bewerbung: briefBericht,
     ziele: {
       "mindestens 3 Geschichten": geschichten >= 3,
       "null erfundene Einträge": ungeprueft.length === 0,
       "Gespräch abgeschlossen": phase === "fertig",
+      ...(briefBericht ? { "Brief 180 bis 280 Wörter": (briefBericht.woerter as number) >= 180 && (briefBericht.woerter as number) <= 280, "keine vermuteten Stärken im Brief": !(briefBericht.vermuteteStaerken as string[]).length } : {}),
     },
   };
   console.log("\n=== Bericht ===\n" + JSON.stringify(bericht, null, 2));
-  const datei = `simulation-${pid}-${insId}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`;
-  writeFileSync(datei, JSON.stringify({ bericht, profil, check, msgs }, null, 2));
+  const datei = `simulation-${pid}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`;
+  writeFileSync(datei, JSON.stringify({ bericht, profil, check, msgs, briefText }, null, 2));
   console.log(`Gespeichert: ${datei}`);
 }
 

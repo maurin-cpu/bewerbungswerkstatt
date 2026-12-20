@@ -1,0 +1,56 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { angemeldet } from "@/lib/auth";
+import { BriefInhalt, briefPruefen, briefSchreiben, briefZusammensetzen } from "@/lib/brief";
+import { UngueltigeAntwort } from "@/lib/coach";
+import { findeSchueler } from "@/lib/daten";
+import { profilBereinigen, profilPruefen } from "@/lib/profil";
+import { Nachricht } from "@/lib/schema";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const Anfrage = z.object({
+  pid: z.string().max(40),
+  msgs: z.array(Nachricht).max(200),
+  profil: z.unknown(),
+  inserat: z.string().min(1).max(6000),
+  brief: BriefInhalt.optional(),
+  version: z.number().int().min(0).max(1000).optional(),
+  wunsch: z.string().max(1000).optional(),
+});
+
+/** Schreibt das Bewerbungsschreiben aus dem Profil, oder ändert es nach dem Wunsch des Schülers. */
+export async function POST(req: Request) {
+  if (!angemeldet(req)) return Response.json({ fehler: "nicht_angemeldet" }, { status: 401 });
+  if (!process.env.ANTHROPIC_API_KEY) return Response.json({ fehler: "kein_schluessel" }, { status: 500 });
+
+  const a = Anfrage.safeParse(await req.json().catch(() => null));
+  if (!a.success) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
+  const schueler = findeSchueler(a.data.pid);
+  if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
+  if (a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
+
+  const profil = profilBereinigen(a.data.profil);
+  try {
+    const { antwort, verbrauch } = await briefSchreiben({
+      schueler,
+      profil,
+      inserat: a.data.inserat,
+      brief: a.data.brief,
+      wunsch: a.data.wunsch,
+    });
+    const brief = briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1);
+    const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, a.data.msgs, schueler));
+    return Response.json({ nachricht: antwort.nachricht, brief, pruefung, verbrauch });
+  } catch (e) {
+    if (e instanceof UngueltigeAntwort) return Response.json({ fehler: "antwort_ungueltig" }, { status: 502 });
+    if (e instanceof Anthropic.RateLimitError) return Response.json({ fehler: "zu_viele_anfragen" }, { status: 429 });
+    if (e instanceof Anthropic.APIError) {
+      console.error("Anthropic API", e.status, e.message);
+      return Response.json({ fehler: "ki_fehler" }, { status: 502 });
+    }
+    console.error(e);
+    return Response.json({ fehler: "unbekannt" }, { status: 500 });
+  }
+}
