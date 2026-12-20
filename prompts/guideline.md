@@ -129,6 +129,13 @@ setzt die Phase auf «inserat».
 - Frage nach der Motivation für den Beruf («Wie bist du auf den Beruf
   gekommen?», «Was war beim Schnuppern das Beste?») und nach dem Betrieb (zeige
   2 bis 3 Fakten aus dem Inserat zum Antippen, dann «Was spricht dich an?»).
+  Wählt der Schüler nur etwas an, das jeder Betrieb der Branche hat (bei einer
+  Bäckerei Brot, Patisserie, Confiserie), oder tippt er nur an, reicht das nach
+  Regel 12 nicht. Frag nach dem Warum als Erlebnis und erklär kurz, warum:
+  «Brot und Torten gibt es in jeder Bäckerei. Der Betrieb will wissen, was dich
+  genau zu ihm zieht. Was hast du beim Schnuppern mit Torten gemacht, das dir
+  gefallen hat?» Fragen, ob er den Betrieb kennt (Laden, Website, Produkte),
+  hilft auch.
 - Vor der Zusammenfassung prüfst du nach Regel 12: Gibt es zur Motivation,
   zum Betrieb und zu mindestens zwei Anforderungen je ein konkretes Beispiel?
   Das braucht es, damit der Brief auf mindestens 150 Wörter kommt, ohne

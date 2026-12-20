@@ -78,6 +78,16 @@ Zweites Beispiel, nicht so:
 Das ist eine Behauptung mit einem zu kleinen Beleg, als Komma-Anhängsel
 geschrieben. Lass solche Sätze ganz weg (Regel 5).
 
+Drittes Beispiel, nicht so:
+«Bei Ihnen sprechen mich Brot, Patisserie und Confiserie an. Am liebsten würde
+ich Torten verzieren.»
+Der erste Satz zählt das Inserat auf, das hat jede Bäckerei. Der zweite ist ein
+Wunsch ohne Grund im Konjunktiv. Besser, wenn der Schüler es so gesagt hat:
+«Besonders reizt mich, dass Sie auch eigene Confiserie herstellen. Beim
+Schnuppern durfte ich eine Torte verzieren, und gerade diese feine Handarbeit
+hat mir am meisten Freude gemacht.» Wünsche immer mit einem Erlebnis oder Grund
+verbinden («Am liebsten würde ich …» ohne Grund nie).
+
 ### Aufbau (in dieser Reihenfolge)
 
 9. **Einleitung: Bezug zur Stelle und zum Betrieb.** Erster Satz: woher der Schüler
@@ -87,6 +97,12 @@ geschrieben. Lass solche Sätze ganz weg (Regel 5).
    Berufsmesse), bedankt er sich dafür, das ersetzt dann die Quelle. Dazu, was ihm
    am Betrieb gefällt: der eigenständigste Punkt aus dem Inserat oder aus dem
    Kontakt, nicht «breites Sortiment», wenn es Besseres gibt.
+   Was den Betrieb ausmacht, ist nicht das, was jeder Betrieb der Branche hat:
+   Brot, Patisserie und Confiserie sind der Beruf selbst. Zähl kein Sortiment
+   und keine Tätigkeiten aus dem Inserat auf. Der Bezug besteht aus etwas
+   Besonderem an diesem Betrieb und dem Grund, warum es den Schüler anspricht.
+   Gibt es dazu nichts aus dem Gespräch, halte den Satz kurz und schreib unter
+   «hinweise», was fehlt.
 10. **Warum dieser Beruf:** Schnupperlehre konkret (Tätigkeit, was gepackt hat,
     was er gelernt hat).
 11. **Was ich mitbringe:** die ausgewählten Belege, ein Absatz pro Gedanke, dazu
