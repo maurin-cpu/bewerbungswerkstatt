@@ -208,6 +208,10 @@ const FLOSKELN = [
   "gefällt mir, und ich mache gerne",
   "dieser beruf interessiert mich",
   "bei jedem wetter",
+  "schwierig war, dass",
+  "das hat mir gezeigt, dass",
+  ", zeigt mein",
+  "danach habe ich",
 ];
 
 /**

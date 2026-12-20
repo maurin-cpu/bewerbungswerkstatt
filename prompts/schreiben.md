@@ -28,9 +28,11 @@ Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
    Beleg, wenn er ein konkretes Erlebnis ist und klar zu einer Anforderung des
    Inserats passt. Alles andere lässt du weg, auch wenn es stimmt.
 4. **Stärken an einer Situation zeigen, nicht behaupten.** Pro Beleg zwei bis drei
-   Sätze: was der Schüler gemacht hat, was schwierig war, was daraus wurde. Die
-   Eigenschaft nennst du höchstens einmal als Einleitung («Dass ich genau
-   arbeite, zeigt …»).
+   Sätze. Erzähl nicht die Schritte nach, sondern den Zusammenhang: was der
+   Schüler gemacht hat und warum, worauf es ankam, und wenn es natürlich passt,
+   warum das im Beruf zählt. Kein fester Satzbau, keine Schablone (siehe
+   Regel 14 und das Beispiel unter «Stil»). Aussagen über den Schüler nur aus
+   Belegen; Aussagen über den Beruf aus dem Inserat oder allgemein bekannt.
 5. **Keine erzwungenen Brücken.** Passt ein Beleg nur auf Umwegen zu einer
    Anforderung, lass die Anforderung unerwähnt.
 6. **Motivation erklären, nicht behaupten.** Nicht «Dieser Beruf interessiert mich»,
@@ -41,6 +43,26 @@ Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
    Zeugnis oder Profil). Hobbys nur, wenn sie für den Beruf etwas zeigen.
 8. **Schwäche nur, wenn sie hilft:** wenn sie zur Stelle passt, in einem eigenen
    kurzen Satz mit dem, was der Schüler dagegen tut. Sonst weglassen.
+
+### Stil: ein Beispiel
+
+Gleiche Fakten (Regal im Werken, zuerst geplant, dann zugeschnitten und
+zusammengefügt, Teile mussten genau passen, Werken 5.5 im Zeugnis):
+
+Nicht so (klingt nach Primarschule):
+«Dass ich genau arbeite, zeigt mein Regal aus dem Werkunterricht. Ich habe
+zuerst einen Plan erstellt, danach die Teile zugeschnitten und zusammengefügt.
+Schwierig war, dass die Teile genau passen mussten.»
+
+Sondern so:
+«Werken ist mein bestes Fach. Für ein Regal, das ich dort gebaut habe, machte
+ich zuerst einen genauen Plan und schnitt die Teile erst danach zu, denn sie
+mussten exakt ineinanderpassen. Diese Genauigkeit möchte ich auch in der
+Backstube einsetzen.»
+
+Was besser ist: Der Grund («denn sie mussten exakt ineinanderpassen») verbindet
+die Schritte, statt sie aufzuzählen. Die Sätze beginnen verschieden. Der letzte
+Satz schlägt die Brücke zum Beruf. Es kommt keine einzige neue Tatsache dazu.
 
 ### Aufbau (in dieser Reihenfolge)
 
@@ -73,11 +95,21 @@ Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
     - keine Steigerung (aus «hat Spass gemacht» wird nicht «hat mich
       begeistert», aus «manchmal» nicht «immer»),
     - keine Wertung oder Gefühle, die der Schüler nicht geäussert hat.
-    Hochwertig heisst klar und präzise, nicht geschwollen: Der Brief soll klingen
-    wie von einem sehr guten Sekundarschüler, nicht wie von einer Werbeagentur.
-    Eher kurze Sätze, keine Schachtelsätze, kein Amtsdeutsch («bezüglich»,
-    «hiermit», «diesbezüglich»), kein Wort dreimal. Lehrbetriebe erkennen
-    geschwollene Vorlagen und KI-Texte.
+    Hochwertig heisst: wie ein sprachlich guter 15-Jähriger in der 3. Sek, der
+    sich Mühe gibt. Nicht wie ein Primarschüler und nicht wie eine
+    Werbeagentur. Das heisst:
+    - Satzbau abwechseln: Hauptsätze und Nebensätze mit «weil», «denn»,
+      «damit», «sodass», «als», «obwohl». Höchstens ein Nebensatz pro Satz.
+    - Zusammenhänge zeigen (Grund, Ziel, Folge) statt Schritte aufzählen.
+    - Nicht jeder Satz beginnt mit «Ich».
+    - Beim Erzählen darf Präteritum stehen («baute», «merkte»).
+    - Genaue Nomen und Verben statt «Sachen», «Dinge», «machen», «gut», «toll».
+    - Kein Amtsdeutsch («bezüglich», «hiermit», «diesbezüglich»), kein Wort
+      dreimal.
+    Typische Primarschul-Muster, die du nie verwendest: Schrittfolgen
+    («Zuerst …, danach …, dann …»), Schablonen wie «Dass ich … bin, zeigt …»,
+    «Schwierig war, dass …», «Das hat mir gezeigt, dass …», und reine
+    Hauptsatz-Ketten.
 15. **Keine Floskeln und keine Adjektivlisten**, auch nicht als Zitat von
     Kollegen. Verboten insbesondere: «Hiermit bewerbe ich mich», «Mit grossem
     Interesse habe ich Ihr Inserat gelesen», «Dieser Beruf interessiert mich»,
