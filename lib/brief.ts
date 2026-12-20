@@ -90,19 +90,23 @@ export function briefAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStream
     : "Schreib jetzt das Bewerbungsschreiben.";
   return {
     model: BRIEF_MODELL,
-    max_tokens: 2500,
+    max_tokens: 8000,
+    // Neuere Modelle denken immer mit. «low» reicht für ein Gespräch und hält Kosten und Wartezeit tief.
+    output_config: { effort: "low" },
     system: [
       { type: "text", text: promptDatei("schreiben.md"), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
     ],
     tools: [{ name: WERKZEUG, description: "Das Bewerbungsschreiben im festen Schema.", input_schema: jsonSchema() as Anthropic.Tool.InputSchema }],
-    tool_choice: { type: "tool", name: WERKZEUG },
+    // Neuere Modelle (z. B. claude-sonnet-5-5) lehnen ein erzwungenes Werkzeug ab. Der Prompt verlangt das
+    // Werkzeug, Zod prüft die Antwort, und bei einer Antwort ohne Werkzeug fragt der Server einmal nach.
+    tool_choice: { type: "auto" },
     messages: [
       {
         role: "user",
         content: [
           { type: "text", text: `PROFIL DES SCHÜLERS: ${JSON.stringify(profilFuerBrief(a.profil))}` },
-          { type: "text", text: `${auftrag} Antworte mit dem Werkzeug «${WERKZEUG}».` },
+          { type: "text", text: `${auftrag} Antworte ausschliesslich mit einem Aufruf des Werkzeugs «${WERKZEUG}», ohne Text davor oder danach.` },
         ],
       },
     ],
@@ -145,10 +149,12 @@ export async function briefSchreiben(a: Auftrag, client = new Anthropic()): Prom
     const block = res.content.find((b) => b.type === "tool_use");
     const ok = BriefAntwort.safeParse(block && "input" in block ? block.input : null);
     if (ok.success) return { antwort: ok.data, verbrauch: { ...u, kostenUsd: kosten(u), versuche: versuch } };
-    fehler = ok.error.issues
-      .slice(0, 5)
-      .map((i) => `${i.path.join(".")}: ${i.message}`)
-      .join("; ");
+    fehler = !block
+      ? `Du hast das Werkzeug «${WERKZEUG}» nicht benutzt. Antworte nur mit dem Werkzeug`
+      : ok.error.issues
+          .slice(0, 5)
+          .map((i) => `${i.path.join(".")}: ${i.message}`)
+          .join("; ");
   }
   throw new UngueltigeAntwort(fehler);
 }

@@ -74,7 +74,7 @@ test("Anfrage: feste Teile zuerst, Caching gesetzt, Werkzeug erzwungen", () => {
   assert.ok(sys[0].text.includes("Coach der Bewerbungswerkstatt"));
   assert.ok(sys[0].cache_control && sys[1].cache_control);
   assert.ok(sys[1].text.includes("LEBENSLAUF") && sys[1].text.includes("ZEUGNIS"));
-  assert.deepEqual(a.tool_choice, { type: "tool", name: "antworten" });
+  assert.deepEqual(a.tool_choice, { type: "auto" });
   const blocks = a.messages[0].content as Array<{ text: string; cache_control?: unknown }>;
   assert.ok(blocks.at(-2)?.cache_control, "letzter Verlaufsblock wird zwischengespeichert");
   assert.ok(blocks.at(-1)?.text.startsWith("AKTUELLE PHASE"), "der Stand kommt zuletzt");

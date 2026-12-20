@@ -69,11 +69,13 @@ export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreamin
     `AKTUELLES PROFIL: ${JSON.stringify(r.profil)}\n` +
     `AKTUELLE CHECKLISTE: ${JSON.stringify(r.check)}\n` +
     (r.hinweis ? `HINWEIS: ${r.hinweis}\n` : "") +
-    `Antworte jetzt mit dem Werkzeug «${WERKZEUG}». Melde nur Änderungen am Profil und an der Checkliste.`;
+    `Antworte jetzt ausschliesslich mit einem Aufruf des Werkzeugs «${WERKZEUG}», ohne Text davor oder danach. Melde nur Änderungen am Profil und an der Checkliste.`;
 
   return {
     model: MODELL,
-    max_tokens: 1500,
+    max_tokens: 6000,
+    // Neuere Modelle denken immer mit. «low» reicht für ein Gespräch und hält Kosten und Wartezeit tief.
+    output_config: { effort: "low" },
     system: [
       { type: "text", text: guideline(), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
@@ -85,7 +87,9 @@ export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreamin
         input_schema: antwortJsonSchema() as Anthropic.Tool.InputSchema,
       },
     ],
-    tool_choice: { type: "tool", name: WERKZEUG },
+    // Neuere Modelle (z. B. claude-sonnet-5-5) lehnen ein erzwungenes Werkzeug ab. Der Prompt verlangt das
+    // Werkzeug, Zod prüft die Antwort, und bei einer Antwort ohne Werkzeug fragt der Server einmal nach.
+    tool_choice: { type: "auto" },
     messages: [{ role: "user", content: [...verlauf, { type: "text", text: stand }] }],
   };
 }
@@ -123,10 +127,12 @@ export async function runde(r: Runde, client = new Anthropic()): Promise<{ antwo
     const block = res.content.find((b) => b.type === "tool_use");
     const ok = Antwort.safeParse(block && "input" in block ? block.input : null);
     if (ok.success) return { antwort: ok.data, verbrauch: { ...u, kostenUsd: kosten(u), versuche: versuch } };
-    fehler = ok.error.issues
-      .slice(0, 5)
-      .map((i) => `${i.path.join(".")}: ${i.message}`)
-      .join("; ");
+    fehler = !block
+      ? `Du hast das Werkzeug «${WERKZEUG}» nicht benutzt. Antworte nur mit dem Werkzeug`
+      : ok.error.issues
+          .slice(0, 5)
+          .map((i) => `${i.path.join(".")}: ${i.message}`)
+          .join("; ");
   }
   throw new UngueltigeAntwort(fehler);
 }

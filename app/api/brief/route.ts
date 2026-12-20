@@ -48,9 +48,9 @@ export async function POST(req: Request) {
     if (e instanceof Anthropic.RateLimitError) return Response.json({ fehler: "zu_viele_anfragen" }, { status: 429 });
     if (e instanceof Anthropic.APIError) {
       console.error("Anthropic API", e.status, e.message);
-      return Response.json({ fehler: "ki_fehler" }, { status: 502 });
+      return Response.json({ fehler: "ki_fehler", status: e.status ?? null, detail: e.message.slice(0, 300) }, { status: 502 });
     }
     console.error(e);
-    return Response.json({ fehler: "unbekannt" }, { status: 500 });
+    return Response.json({ fehler: "unbekannt", detail: e instanceof Error ? e.message.slice(0, 300) : null }, { status: 500 });
   }
 }
