@@ -54,8 +54,8 @@ export const BriefInhalt = z.object({
         brief: z.string().max(400).describe("der Satz, wie er jetzt im Brief steht"),
       }),
     )
-    .max(5)
-    .describe("Aussagen des Schülers, die du deutlich umformuliert hast; der Schüler bestätigt sie"),
+    .max(6)
+    .describe("Aussagen des Schülers, die du umformuliert hast; der Schüler bestätigt sie, bevor er den Brief sieht"),
 });
 export type BriefInhalt = z.infer<typeof BriefInhalt>;
 
@@ -76,6 +76,8 @@ export type Brief = BriefInhalt & {
   datumZeile: string;
   /** Der Schüler hat die Umformulierungen bestätigt (wird im Browser gesetzt). */
   bestaetigt?: boolean;
+  /** Absätze des ersten Entwurfs vor der zweiten Prüfung, für die Testansicht. */
+  entwurf?: string[];
   version: number;
 };
 
@@ -152,8 +154,10 @@ export function profilFuerBrief(p: Profil): Record<string, unknown> {
   return o;
 }
 
-export async function briefSchreiben(a: Auftrag, client = new Anthropic()): Promise<{ antwort: BriefAntwort; verbrauch: Verbrauch }> {
-  const anfrage = briefAnfrage(a);
+type Ergebnis = { antwort: BriefAntwort; u: { input: number; cacheWrite: number; cacheRead: number; output: number }; versuche: number };
+
+/** Ruft Claude auf und prüft die Antwort mit Zod. Bei einer kaputten Antwort fragt es einmal nach. */
+async function rufen(anfrage: Anthropic.MessageCreateParamsNonStreaming, client: Anthropic): Promise<Ergebnis> {
   const u = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
   let fehler = "";
   for (let versuch = 1; versuch <= 2; versuch++) {
@@ -178,7 +182,7 @@ export async function briefSchreiben(a: Auftrag, client = new Anthropic()): Prom
     u.output += res.usage.output_tokens;
     const block = res.content.find((b) => b.type === "tool_use");
     const ok = BriefAntwort.safeParse(block && "input" in block ? block.input : null);
-    if (ok.success) return { antwort: ok.data, verbrauch: { ...u, kostenUsd: kosten(u, BRIEF_MODELL), versuche: versuch } };
+    if (ok.success) return { antwort: ok.data, u, versuche: versuch };
     fehler = !block
       ? `Du hast das Werkzeug «${WERKZEUG}» nicht benutzt. Antworte nur mit dem Werkzeug`
       : ok.error.issues
@@ -187,6 +191,62 @@ export async function briefSchreiben(a: Auftrag, client = new Anthropic()): Prom
           .join("; ");
   }
   throw new UngueltigeAntwort(fehler);
+}
+
+/**
+ * Zweiter Durchgang: Ein Lektor prüft den Entwurf gegen die Regeln und das Ergebnis der Prüfung im Code
+ * und gibt den überarbeiteten Brief zurück. Systemprompt beginnt gleich wie beim Schreiben (Cache).
+ */
+export function lektoratAnfrage(a: Auftrag, entwurf: BriefAntwort, check: { woerter: number; floskeln: string[] }): Anthropic.MessageCreateParamsNonStreaming {
+  const basis = briefAnfrage(a);
+  const cc = { type: "ephemeral" as const, ttl: TTL };
+  const [schreiben, unterlagen] = basis.system as Anthropic.TextBlockParam[];
+  const pruefung = `PRÜFUNG IM CODE: ${check.woerter} Wörter (Ziel 150 bis 230). Floskeln: ${check.floskeln.length ? check.floskeln.join(", ") : "keine"}.`;
+  return {
+    ...basis,
+    system: [schreiben, { type: "text", text: promptDatei("pruefen.md"), cache_control: cc }, unterlagen],
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: `PROFIL DES SCHÜLERS: ${JSON.stringify(profilFuerBrief(a.profil))}` },
+          {
+            type: "text",
+            text:
+              `${a.wunsch ? `NACHRICHT DES SCHÜLERS: ${a.wunsch}\n\n` : ""}ENTWURF: ${JSON.stringify(entwurf)}\n\n${pruefung}\n\n` +
+              `Prüfe und überarbeite den Entwurf. Antworte ausschliesslich mit einem Aufruf des Werkzeugs «${WERKZEUG}», ohne Text davor oder danach.`,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** Schreibt (oder ändert) den Brief und lässt ihn danach in einem zweiten Durchgang prüfen und überarbeiten. */
+export async function briefSchreiben(
+  a: Auftrag,
+  client = new Anthropic(),
+): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch }> {
+  const e = await rufen(briefAnfrage(a), client);
+  const u = { ...e.u };
+  let versuche = e.versuche;
+  let antwort = e.antwort;
+  try {
+    const check = briefPruefen(e.antwort.brief, a.profil, {});
+    const l = await rufen(lektoratAnfrage(a, e.antwort, check), client);
+    for (const k of Object.keys(u) as (keyof typeof u)[]) u[k] += l.u[k];
+    versuche += l.versuche;
+    antwort = l.antwort;
+  } catch (err) {
+    // Scheitert die Prüfung, bekommt der Schüler den Entwurf. Ein Hinweis zeigt das in der Testansicht.
+    if (!(err instanceof UngueltigeAntwort)) throw err;
+    antwort = { ...e.antwort, brief: { ...e.antwort.brief, hinweise: [...e.antwort.brief.hinweise, "(Zweite Prüfung fehlgeschlagen, Entwurf ungeprüft.)"].slice(0, 6) } };
+  }
+  return {
+    antwort,
+    entwurf: e.antwort.brief.absaetze.map((x) => x.text),
+    verbrauch: { ...u, kostenUsd: kosten(u, BRIEF_MODELL), versuche },
+  };
 }
 
 /** Kopf des Briefs: Absender aus dem Lebenslauf, Ort und Datum. Die Strasse fehlt in den Testdaten. */

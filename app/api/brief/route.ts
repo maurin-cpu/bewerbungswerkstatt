@@ -8,7 +8,8 @@ import { profilBereinigen, profilPruefen } from "@/lib/profil";
 import { Nachricht } from "@/lib/schema";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// Zwei Aufrufe (Schreiben, Prüfen) mit Opus brauchen mehr Zeit.
+export const maxDuration = 180;
 
 const Anfrage = z.object({
   pid: z.string().max(40),
@@ -33,14 +34,14 @@ export async function POST(req: Request) {
 
   const profil = profilBereinigen(a.data.profil);
   try {
-    const { antwort, verbrauch } = await briefSchreiben({
+    const { antwort, entwurf, verbrauch } = await briefSchreiben({
       schueler,
       profil,
       inserat: a.data.inserat,
       brief: a.data.brief,
       wunsch: a.data.wunsch,
     });
-    const brief = briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1);
+    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1), entwurf };
     const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, a.data.msgs, schueler));
     return Response.json({ nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch });
   } catch (e) {

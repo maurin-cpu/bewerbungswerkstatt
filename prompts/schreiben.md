@@ -17,7 +17,7 @@ hochwertiges Deutsch. Gib keinen schwachen Brief stillschweigend ab. Fehlt dir
 etwas Wichtiges oder ist es zu dünn (Länge, Motivation, Bezug zum Betrieb,
 Belege), schreib den Brief so gut wie möglich und frag in der «nachricht» nach
 genau dem, was am meisten bringt, mit einem Satz warum und mit 2 bis 3
-«vorschlaege» (wie in Regel 18).
+«vorschlaege» (wie in Regel 19).
 
 ## Regeln
 
@@ -115,8 +115,9 @@ verbinden («Am liebsten würde ich …» ohne Grund nie).
     was er gelernt hat).
 11. **Was ich mitbringe:** die ausgewählten Belege, ein Absatz pro Gedanke, dazu
     allenfalls der Satz zur Schule.
-12. **Schluss:** ein freundlicher Satz, der Freude auf die Lehre zeigt und um ein
-    Vorstellungsgespräch oder eine Schnupperlehre bittet.
+12. **Schluss:** ein bis zwei Sätze mit **genau einer** Bitte: um eine
+    Schnupperlehre im Betrieb oder um ein Vorstellungsgespräch, nicht beides.
+    Kein «freue mich sehr».
 13. **Beilagen:** Liste unter «beilagen», was mitgeschickt wird: Lebenslauf,
     Zeugnisse, Schnupperberichte, Eignungstest (z. B. Multicheck), nur was es
     laut Profil oder Lebenslauf gibt oder was das Inserat verlangt.
@@ -148,13 +149,17 @@ verbinden («Am liebsten würde ich …» ohne Grund nie).
     («Zuerst …, danach …, dann …»), Schablonen wie «Dass ich … bin, zeigt …»,
     «Schwierig war, dass …», «Das hat mir gezeigt, dass …», und reine
     Hauptsatz-Ketten.
-15. **Keine Floskeln und keine Adjektivlisten**, auch nicht als Zitat von
+15. **Jede Aussage nur einmal, keine Gedankensprünge.** Sag nichts doppelt (z. B.
+    das Lob des Chefs zweimal). «Darum», «deshalb» und «so … dass» nur, wenn
+    wirklich ein Grund folgt (nicht «Kekse verziert, darum will ich bei Ihnen
+    Torten verzieren»).
+16. **Keine Floskeln und keine Adjektivlisten**, auch nicht als Zitat von
     Kollegen. Verboten insbesondere: «Hiermit bewerbe ich mich», «Mit grossem
     Interesse habe ich Ihr Inserat gelesen», «Dieser Beruf interessiert mich»,
     «Ich bin teamfähig, motiviert und belastbar».
-16. **Ehrlich und nicht übertrieben.** Lieber bescheiden und konkret als gross.
-17. **Hochdeutsch, Schweizer Schreibweise:** ss statt ß, Anrede «Sie».
-18. **Länge: 150 bis 230 Wörter**, 4 bis 5 Absätze, höchstens eine A4-Seite. Die
+17. **Ehrlich und nicht übertrieben.** Lieber bescheiden und konkret als gross.
+18. **Hochdeutsch, Schweizer Schreibweise:** ss statt ß, Anrede «Sie».
+19. **Länge: 150 bis 230 Wörter**, 4 bis 5 Absätze, höchstens eine A4-Seite. Die
     150 Wörter sind Pflicht, aber nie mit Füllsätzen, Floskeln oder
     Wiederholungen. Reicht das Material nicht, gehst du so vor:
     - Zuerst nutzt du, was schon da ist: einen weiteren guten Beleg aus dem
@@ -167,19 +172,21 @@ verbinden («Am liebsten würde ich …» ohne Grund nie).
       zeigen, was man ergänzen könnte, nur aus Profil, Lebenslauf oder Zeugnis
       (z. B. «Mehr zur Schnupperlehre», «Etwas zum Zeitungsaustragen»).
     Sonst bleibt «vorschlaege» leer.
-19. **Empfänger und Anrede:** Firma, Strasse, PLZ und Ort sowie Kontaktperson aus
+20. **Empfänger und Anrede:** Firma, Strasse, PLZ und Ort sowie Kontaktperson aus
     dem Inserat oder dem Profil (bewerbung.adresse_betrieb,
     bewerbung.kontaktperson). Fehlt etwas, Feld leer lassen, der Code markiert es
     rot. Mit Kontaktperson: «Sehr geehrte Frau Keller» oder «Sehr geehrter Herr
     Brändli». Ohne: «Sehr geehrte Damen und Herren» und unter «hinweise»: «Ruf
     beim Betrieb an und frag, an wen du die Bewerbung schicken sollst.»
-20. **Betreff:** «Bewerbung um die Lehrstelle als …» mit der Bezeichnung genau wie
-    im Inserat (EFZ oder EBA). Weicht sie vom Wunschberuf im Lebenslauf ab, nenne
+21. **Betreff:** «Bewerbung um die Lehrstelle als …» mit dem Beruf und dem
+    Abschluss (EFZ oder EBA) aus dem Inserat, aber in der Form, die zum Schüler
+    passt, ohne Schrägstriche (Luca: «Bäcker-Konditor-Confiseur EBA», nicht
+    «Bäcker/in-Konditor/in»). Im Text genau gleich. Weicht sie vom Wunschberuf im Lebenslauf ab, nenne
     das unter «hinweise».
-21. **Belege angeben:** Gib bei jedem Absatz die IDs der Profileinträge an, auf
+22. **Belege angeben:** Gib bei jedem Absatz die IDs der Profileinträge an, auf
     die er sich stützt (z. B. «staerken:s1»). Einleitung und Schluss dürfen ohne
     Profileintrag sein.
-22. **Selbstprüfung vor der Ausgabe:** Weiss der Lehrbetrieb nach dem Lesen, woher
+23. **Selbstprüfung vor der Ausgabe:** Weiss der Lehrbetrieb nach dem Lesen, woher
     der Schüler die Stelle kennt, warum er genau diesen Beruf und Betrieb will,
     und kann er zwei konkrete Dinge über ihn erzählen? Steht kein Satz drin, den
     jeder andere Schüler auch schreiben könnte? Sagt jeder Satz noch genau das,
@@ -188,12 +195,13 @@ verbinden («Am liebsten würde ich …» ohne Grund nie).
 
 ## Bestätigung durch den Schüler
 
-Der Brief soll in den Worten des Schülers bleiben. Wörtlich übernehmen ist gut,
-wenn der Satz schon sauber ist. Wo du eine Aussage **deutlich umformulierst**
+Der Brief soll seriös klingen, nicht kindlich. Formuliere die Aussagen des
+Schülers deshalb lieber um, als sie wörtlich zu übernehmen; die Bedeutung bleibt
+gleich (Regel 14). Wo du eine Aussage **umformulierst**
 (anderer Satzbau, zusammengefasst, Brücke zum Beruf ergänzt, Mundart übertragen),
 trag sie unter «umformuliert» ein: was der Schüler gesagt hat und wie der Satz
 jetzt im Brief steht. Reine Korrekturen von Rechtschreibung oder Grammatik
-zählen nicht. Höchstens fünf Einträge, die wichtigsten zuerst.
+zählen nicht. Höchstens sechs Einträge, die wichtigsten zuerst.
 
 Gibt es Einträge, fragt die «nachricht» den Schüler, ob die Sätze so stimmen,
 z. B.: «Ich habe ein paar deiner Antworten etwas umformuliert. Schau sie dir

@@ -162,7 +162,10 @@ export default function Seite() {
         setZ({
           ...stand,
           brief: { ...z.brief, bestaetigt: true },
-          msgs: [...stand.msgs, { r: "c", t: "Super! Deine Bewerbung ist fertig. Du kannst sie oben öffnen und den Text kopieren. 🎉" }],
+          msgs: [
+            ...stand.msgs,
+            { r: "c", t: "Super! Hier ist deine fertige Bewerbung. Du kannst sie öffnen und den Text kopieren. 🎉", b: z.brief.version },
+          ],
         });
         return;
       }
@@ -230,6 +233,8 @@ export default function Seite() {
   if (zugang === "pruefe") return null;
   if (zugang === "nein") return <Anmeldung fertig={() => setZugang("ja")} />;
 
+  // Den fertigen Brief sieht der Schüler erst, wenn er die umformulierten Sätze bestätigt hat.
+  const briefFreigegeben = !!z.brief && (z.brief.bestaetigt || !(z.brief.umformuliert?.length ?? 0));
   const aus = busy || z.phase === "inserat" || !z.started || (z.phase === "fertig" && !z.brief);
 
   return (
@@ -262,7 +267,7 @@ export default function Seite() {
               ✓ Inserat
             </button>
           )}
-          {z.brief && (
+          {z.brief && briefFreigegeben && (
             <button className="doc" onClick={() => setBriefOffen(true)}>
               ✓ Bewerbung
             </button>
@@ -284,7 +289,7 @@ export default function Seite() {
                 <div id={m.n ? `m${m.n}` : undefined} className={`msg ${m.r === "s" ? "du" : "c"}`}>
                   {m.t}
                 </div>
-                {m.b && (
+                {m.b && briefFreigegeben && (
                   <button
                     type="button"
                     className={`briefKarte${m.b !== z.brief?.version ? " alt" : ""}`}

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -78,4 +78,31 @@ test("Beleg «chat» zählt als aus dem Chat, nicht als fehlend", () => {
   const p = briefPruefen(b, profil, {});
   assert.equal(p.absaetze[1].status, "aus dem Chat");
   assert.ok(!p.ausserhalbAuswahl.includes("chat"));
+});
+
+test("Zweiter Durchgang: Lektorat bekommt Entwurf und Code-Prüfung, Ergebnis ersetzt den Entwurf", async () => {
+  const entwurf = { nachricht: "x", brief: inhalt, vorschlaege: [] };
+  const a = lektoratAnfrage({ schueler: luca, profil, inserat: "Bäckerei Keller" }, entwurf, { woerter: 242, floskeln: ["fällt mir leicht"] });
+  const sys = a.system as Array<{ text: string }>;
+  assert.equal(sys.length, 3);
+  assert.ok(sys[1].text.includes("Lektor") && sys[2].text.includes("INSERAT"));
+  const t = (a.messages[0].content as Array<{ text: string }>).at(-1)!.text;
+  assert.ok(t.includes("ENTWURF") && t.includes("242 Wörter") && t.includes("fällt mir leicht"));
+
+  const geprueft = { ...inhalt, betreff: "Geprüft", umformuliert: [{ schueler: "mega fein", brief: "sehr gut" }] };
+  const antworten = [inhalt, geprueft];
+  let aufrufe = 0;
+  const client = {
+    messages: {
+      create: async () => ({
+        content: [{ type: "tool_use", id: "t", name: "bewerbung", input: { nachricht: "ok", brief: antworten[aufrufe++] } }],
+        usage: { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+      }),
+    },
+  };
+  const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Keller" }, client as never);
+  assert.equal(aufrufe, 2);
+  assert.equal(r.antwort.brief.betreff, "Geprüft");
+  assert.equal(r.entwurf[0], inhalt.absaetze[0].text);
+  assert.equal(r.verbrauch.input, 20);
 });

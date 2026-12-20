@@ -102,7 +102,7 @@ async function main() {
   let briefBericht: Record<string, unknown> | null = null;
   let briefText = "";
   if (phase === "fertig" && ins) {
-    const { antwort, verbrauch } = await briefSchreiben({ schueler: schueler!, profil, inserat: ins }, client);
+    const { antwort, entwurf, verbrauch } = await briefSchreiben({ schueler: schueler!, profil, inserat: ins }, client);
     kosten += verbrauch.kostenUsd;
     const brief = briefZusammensetzen(antwort.brief, schueler!, 1);
     const bp = briefPruefen(antwort.brief, profil, pruefung);
@@ -116,6 +116,7 @@ async function main() {
       vermuteteStaerken: bp.vermuteteStaerken,
       auswahl: antwort.brief.auswahl,
       umformuliert: antwort.brief.umformuliert,
+      entwurfVorPruefung: entwurf,
       belegeAusserhalbAuswahl: bp.ausserhalbAuswahl,
       hinweise: antwort.brief.hinweise,
     };
