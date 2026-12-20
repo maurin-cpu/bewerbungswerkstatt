@@ -143,3 +143,7 @@ details pre { white-space: pre-wrap; font-size: 12px; background: var(--o); padd
 .schreib { align-self: center; }
 .a4 .beil { margin-top: 18px; font-size: 13px; }
 .a4 .beil ul { margin: 4px 0 0; padding-left: 18px; }
+.umform { align-self: flex-start; max-width: 84%; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.umform .paar { display: flex; flex-direction: column; gap: 2px; }
+.umform .von { color: var(--mute); }
+.umform .zu { color: var(--ink); }

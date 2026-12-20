@@ -45,6 +45,15 @@ export const BriefInhalt = z.object({
   gruss: z.string().min(1).max(80).describe('z. B. "Freundliche Grüsse"'),
   beilagen: z.array(z.string().max(80)).max(6).describe("z. B. Lebenslauf, Zeugnisse, Schnupperberichte"),
   hinweise: z.array(z.string().max(200)).max(6).describe("was fehlt oder unsicher ist, für den Schüler"),
+  umformuliert: z
+    .array(
+      z.object({
+        schueler: z.string().max(300).describe("was der Schüler gesagt hat, möglichst wörtlich"),
+        brief: z.string().max(400).describe("der Satz, wie er jetzt im Brief steht"),
+      }),
+    )
+    .max(5)
+    .describe("Aussagen des Schülers, die du deutlich umformuliert hast; der Schüler bestätigt sie"),
 });
 export type BriefInhalt = z.infer<typeof BriefInhalt>;
 
@@ -58,6 +67,8 @@ export type BriefAntwort = z.infer<typeof BriefAntwort>;
 export type Brief = BriefInhalt & {
   absender: { name: string; strasse: string; ort: string };
   datumZeile: string;
+  /** Der Schüler hat die Umformulierungen bestätigt (wird im Browser gesetzt). */
+  bestaetigt?: boolean;
   version: number;
 };
 

@@ -23,6 +23,7 @@ const inhalt: BriefInhalt = {
   ],
   gruss: "Freundliche Grüsse",
   beilagen: ["Lebenslauf", "Zeugnisse"],
+  umformuliert: [],
   hinweise: [],
 };
 

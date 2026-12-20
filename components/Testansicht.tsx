@@ -309,6 +309,19 @@ export function Testansicht(p: Props) {
                 ))}
               </>
             )}
+            {z.brief.umformuliert?.length > 0 && (
+              <>
+                <p className="kv">
+                  <b>Umformuliert ({z.brief.bestaetigt ? "vom Schüler bestätigt" : "noch nicht bestätigt"}):</b>
+                </p>
+                {z.brief.umformuliert.map((u, i) => (
+                  <div key={i} className="item">
+                    <div className="q">Schüler: «{u.schueler}»</div>
+                    <div>Brief: «{u.brief}»</div>
+                  </div>
+                ))}
+              </>
+            )}
             {z.brief.absaetze.map((a, i) => {
               const pr = z.briefPruefung!.absaetze[i];
               const k = pr?.status === "belegt" ? "ok" : pr?.status === "ohne Beleg" ? "warn" : "bad";

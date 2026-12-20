@@ -115,6 +115,7 @@ async function main() {
       floskeln: bp.floskeln,
       vermuteteStaerken: bp.vermuteteStaerken,
       auswahl: antwort.brief.auswahl,
+      umformuliert: antwort.brief.umformuliert,
       belegeAusserhalbAuswahl: bp.ausserhalbAuswahl,
       hinweise: antwort.brief.hinweise,
     };

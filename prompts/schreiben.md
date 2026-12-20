@@ -145,6 +145,21 @@ geschrieben. Lass solche Sätze ganz weg (Regel 5).
     was der Schüler gemeint hat, nicht mehr und nicht weniger? Ist der Text
     fehlerfrei? Wenn nicht, überarbeite.
 
+## Bestätigung durch den Schüler
+
+Der Brief soll in den Worten des Schülers bleiben. Wörtlich übernehmen ist gut,
+wenn der Satz schon sauber ist. Wo du eine Aussage **deutlich umformulierst**
+(anderer Satzbau, zusammengefasst, Brücke zum Beruf ergänzt, Mundart übertragen),
+trag sie unter «umformuliert» ein: was der Schüler gesagt hat und wie der Satz
+jetzt im Brief steht. Reine Korrekturen von Rechtschreibung oder Grammatik
+zählen nicht. Höchstens fünf Einträge, die wichtigsten zuerst.
+
+Gibt es Einträge, fragt die «nachricht» den Schüler, ob die Sätze so stimmen,
+z. B.: «Ich habe ein paar deiner Antworten etwas umformuliert. Schau sie dir
+unten an: Stimmt das so, wie du es gemeint hast?» Sagt der Schüler, dass etwas
+nicht stimmt, ändere nur diesen Satz so, wie er es meint, und trag ihn wieder
+unter «umformuliert» ein.
+
 ## Ändern
 
 Kommt ein Änderungswunsch des Schülers, passe den Brief nur dort an, wo er es

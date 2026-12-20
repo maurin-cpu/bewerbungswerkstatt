@@ -9,6 +9,7 @@ import { laden, neuerZustand, speichern, type Zustand } from "@/lib/zustand";
 
 const PHASE_TEXT = { A: "Phase A: Kennenlernen", inserat: "Inserat einfügen", B: "Phase B: Bewerbung", fertig: "Profil bereit" } as const;
 const BRIEF_VORSCHLAEGE = ["Mach den Brief etwas kürzer", "Der Einstieg soll persönlicher sein", "Passt so"];
+const BESTAETIGEN = ["Stimmt so", "Etwas stimmt nicht", "Mach den Brief etwas kürzer"];
 const FEHLER: Record<string, string> = {
   nicht_angemeldet: "Du bist nicht mehr angemeldet. Bitte Seite neu laden.",
   kein_schluessel: "Auf dem Server fehlt der API-Schlüssel (ANTHROPIC_API_KEY).",
@@ -130,7 +131,7 @@ export default function Seite() {
         msgs: [...stand.msgs, { r: "c", t: d.nachricht, b: d.brief.version }],
         brief: d.brief,
         briefPruefung: d.pruefung,
-        sugg: BRIEF_VORSCHLAEGE,
+        sugg: d.brief.umformuliert?.length ? BESTAETIGEN : BRIEF_VORSCHLAEGE,
         multi: false,
         verbrauch: [...alt.verbrauch, d.verbrauch],
         log: [`Bewerbung Version ${d.brief.version}${wunsch ? `: ${wunsch}` : " geschrieben"}`, ...alt.log],
@@ -156,8 +157,16 @@ export default function Seite() {
     setEingabe("");
     setWahl([]);
     if (z.brief) {
-      if (t === "Passt so") {
-        setZ({ ...stand, msgs: [...stand.msgs, { r: "c", t: "Super! Deine Bewerbung ist fertig. Du kannst sie oben öffnen und den Text kopieren. 🎉" }] });
+      if (t === "Passt so" || t === "Stimmt so") {
+        setZ({
+          ...stand,
+          brief: { ...z.brief, bestaetigt: true },
+          msgs: [...stand.msgs, { r: "c", t: "Super! Deine Bewerbung ist fertig. Du kannst sie oben öffnen und den Text kopieren. 🎉" }],
+        });
+        return;
+      }
+      if (t === "Etwas stimmt nicht") {
+        setZ({ ...stand, msgs: [...stand.msgs, { r: "c", t: "Kein Problem. Welcher Satz stimmt nicht, und wie war es wirklich?" }] });
         return;
       }
       setZ(stand);
@@ -287,6 +296,17 @@ export default function Seite() {
                       <span>{m.b === z.brief?.version ? `Version ${m.b}, antippen zum Öffnen` : `Version ${m.b}, inzwischen geändert`}</span>
                     </span>
                   </button>
+                )}
+                {m.b && m.b === z.brief?.version && !z.brief.bestaetigt && (z.brief.umformuliert?.length ?? 0) > 0 && (
+                  <div className="umform">
+                    <b>Stimmt das so?</b>
+                    {z.brief.umformuliert.map((u, k) => (
+                      <div key={k} className="paar">
+                        <span className="von">Du: «{u.schueler}»</span>
+                        <span className="zu">Im Brief: «{u.brief}»</span>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             ))}
