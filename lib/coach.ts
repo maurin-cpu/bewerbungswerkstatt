@@ -61,7 +61,7 @@ export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreamin
 
   const verlauf: Anthropic.TextBlockParam[] = [{ type: "text", text: "GESPRÄCH BISHER:" }];
   if (!r.msgs.length) {
-    verlauf.push({ type: "text", text: "(noch kein Gespräch: Begrüsse kurz mit Vornamen und steige direkt mit A2 ein)" });
+    verlauf.push({ type: "text", text: "(noch kein Gespräch: Begrüsse kurz mit Vornamen und beginne mit A1: Wunschberuf klären)" });
   }
   for (const m of r.msgs) {
     verlauf.push({ type: "text", text: m.r === "c" ? `Coach: ${m.t}` : `Schüler (Nachricht ${m.n}): ${m.t}` });
