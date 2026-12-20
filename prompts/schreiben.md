@@ -96,6 +96,41 @@ Schnuppern durfte ich eine Torte verzieren, und gerade diese feine Handarbeit
 hat mir am meisten Freude gemacht.» Wünsche immer mit einem Erlebnis oder Grund
 verbinden («Am liebsten würde ich …» ohne Grund nie).
 
+### Musterbrief: so soll es klingen
+
+Dieser Brief zeigt Ton, Aufbau und roten Faden. Er gehört zu einer erfundenen
+Schülerin. Übernimm nie ihre Fakten oder Sätze, sondern nur die Art zu schreiben:
+jeder Absatz greift den vorherigen auf, die Erlebnisse sind konkret, die Sätze
+sind verbunden, der Bezug zum Betrieb gilt nur für diesen Betrieb.
+
+«Bewerbung um die Lehrstelle als Detailhandelsfachfrau EFZ
+
+Sehr geehrte Frau Brunner
+
+Auf Ihrer Website habe ich gesehen, dass Sie ab August 2027 eine Lehrstelle als
+Detailhandelsfachfrau EFZ anbieten. Ihr Geschäft kenne ich seit Jahren, weil ich
+dort meine Unihockey-Ausrüstung kaufe, und mir ist immer aufgefallen, wie genau
+Ihr Team die Kundschaft berät.
+
+Genau diese Beratung hat mich auch in meiner Schnupperlehre bei Sport Meier in
+Winterthur am meisten interessiert. Einmal suchte eine Mutter einen Velohelm für
+ihre Tochter. Ich mass den Kopfumfang, zeigte drei passende Modelle und erklärte
+die Unterschiede. Am Schluss entschied sie sich für einen davon und bedankte sich
+für meine Geduld. In diesem Moment habe ich gemerkt, dass mir der Kontakt mit
+Menschen liegt.
+
+Neben der Schule übernehme ich gern Verantwortung. Seit einem Jahr trainiere ich
+jeden Mittwoch die jüngsten Spielerinnen in meinem Verein. Dabei habe ich
+gelernt, einfach zu erklären und ruhig zu bleiben, wenn es laut wird. Das hilft
+bestimmt auch an einem vollen Samstag im Laden. Auch mit Zahlen bin ich sicher:
+In Mathematik habe ich eine 5.
+
+Gerne zeige ich Ihnen bei einer Schnupperlehre in Ihrem Geschäft, wie ich mit
+Kundinnen und Kunden umgehe.
+
+Freundliche Grüsse
+Lea Muster»
+
 ### Aufbau (in dieser Reihenfolge)
 
 Der Brief erzählt eine zusammenhängende Geschichte mit rotem Faden: Wähl aus den

@@ -29,6 +29,13 @@ liest. Prüf, ob er als Geschichte funktioniert:
 - **Liest er sich gut?** Ist der Brief stringent, ohne Abschweifungen, und
   bleibt am Ende ein klares Bild vom Schüler?
 
+Vergleiche den Brief mit dem Musterbrief oben: Liest er sich genauso flüssig
+und zusammenhängend? Wenn nicht, flick nicht einzelne Sätze, sondern schreib den
+Brief aus denselben Fakten neu. Ein Erlebnis gehört in einen Absatz und wird
+nicht auf zwei verteilt; die Schlussfolgerung («Nach diesen drei Tagen war mir
+klar …») steht am Ende der Geschichte, nicht mittendrin. Zwei Absätze
+hintereinander beginnen nicht gleich (z. B. zweimal «Auch»).
+
 Stimmt etwas davon nicht, stell Absätze um, kürz, was aus der Geschichte
 herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
 
@@ -50,8 +57,11 @@ herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
    behauptet? Ein entscheidendes Tor zeigt Einsatz, nicht Teamarbeit. Passt sie
    nicht, wähle eine passende Brücke oder streich sie.
 5. **Bezug zum Betrieb?** Gilt der Satz nur für diesen Betrieb, oder könnte er
-   an jeden Betrieb der Branche gehen? Wenn er an jeden gehen könnte: kurz halten
-   und unter «hinweise» festhalten, was fehlt.
+   an jeden Betrieb der Branche gehen? Ein Satz über den Beruf («trotz moderner
+   Maschinen viel Handarbeit») ist kein Bezug zum Betrieb. Gibt es im Profil
+   nichts Besonderes zum Betrieb, streich den Satz, schreib unter «hinweise», was
+   fehlt, und frag in der «nachricht» danach (z. B. «Kennst du die Bäckerei
+   Hügli? Was hast du von ihr gesehen oder gehört?»).
 6. **Schluss:** genau eine Bitte, kein «freue mich sehr».
 7. **Berufsbezeichnung:** Betreff und Text gleich, in der Form, die zum Schüler
    passt, ohne Schrägstriche.

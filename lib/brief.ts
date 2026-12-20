@@ -297,6 +297,9 @@ const FLOSKELN = [
   ", zeigt mein",
   "danach habe ich",
   "fällt mir leicht",
+  "schön aussah",
+  "schön aussieht",
+  "trotz moderner",
 ];
 
 /**
