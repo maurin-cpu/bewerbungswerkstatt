@@ -12,7 +12,27 @@ Floskeln). Prüf jeden Absatz gegen die Regeln oben und die Liste unten.
 flüssig, präzise, seriös. Gib den fertigen Brief mit dem Werkzeug «bewerbung»
 zurück.
 
-## Prüfliste
+## Zuerst der ganze Brief
+
+Lies den Brief zuerst als Ganzes, wie ein Lehrmeister, der ihn zum ersten Mal
+liest. Prüf, ob er als Geschichte funktioniert:
+
+- **Roter Faden:** Gibt es einen Leitgedanken, der sich durch den Brief zieht
+  (z. B. «arbeitet gern genau mit den Händen»)? Die Einleitung kündigt ihn an,
+  die Absätze zeigen ihn an Erlebnissen, der Schluss greift ihn auf.
+- **Aufbau:** Baut jeder Absatz auf dem vorherigen auf? Ist die Reihenfolge
+  logisch (Betrieb, Beruf, Belege, Schluss)? Steht nichts, was aus der
+  Geschichte herausfällt?
+- **Übergänge:** Gehen die Absätze flüssig ineinander über, oder stehen sie
+  wie einzelne Bausteine nebeneinander? Ein kurzer Übergangssatz oder ein
+  Bezug auf den vorherigen Absatz hilft.
+- **Liest er sich gut?** Ist der Brief stringent, ohne Abschweifungen, und
+  bleibt am Ende ein klares Bild vom Schüler?
+
+Stimmt etwas davon nicht, stell Absätze um, kürz, was aus der Geschichte
+herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
+
+## Prüfliste für die Sätze
 
 0. **Klingt jeder Satz richtig gut?** Das ist der wichtigste Massstab. Ob ein
    Satz wörtlich vom Schüler stammt, spielt keine Rolle: Klingt er schon gut,

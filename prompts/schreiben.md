@@ -98,6 +98,11 @@ verbinden («Am liebsten würde ich …» ohne Grund nie).
 
 ### Aufbau (in dieser Reihenfolge)
 
+Der Brief erzählt eine zusammenhängende Geschichte mit rotem Faden: Wähl aus den
+Belegen einen Leitgedanken (z. B. «arbeitet gern genau mit den Händen»), den die
+Einleitung ankündigt, die Absätze an Erlebnissen zeigen und der Schluss
+aufgreift. Die Absätze bauen aufeinander auf und gehen flüssig ineinander über.
+
 9. **Einleitung: Bezug zur Stelle und zum Betrieb.** Erster Satz: woher der Schüler
    die Stelle kennt (z. B. «Auf yousty.ch habe ich gesehen, dass Sie ab Sommer 2027
    eine Lehrstelle als … anbieten.»), welche Lehre (genaue Bezeichnung mit EFZ oder
