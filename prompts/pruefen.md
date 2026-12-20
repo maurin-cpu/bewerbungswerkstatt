@@ -41,10 +41,10 @@ herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
 
 ## Prüfliste für die Sätze
 
-0. **Klingt jeder Satz richtig gut?** Das ist der wichtigste Massstab. Ob ein
-   Satz wörtlich vom Schüler stammt, spielt keine Rolle: Klingt er schon gut,
-   bleibt er; sonst formulierst du ihn neu. Die Bedeutung bleibt gleich, und
-   nichts kommt dazu.
+0. **Klingt jeder Satz richtig gut, wie aus einem Guss?** Das ist der
+   wichtigste Massstab. Lies wie ein Berufsbildner, der jede Woche Dutzende
+   Bewerbungen liest. Klingt ein Satz noch nach Chat oder nach Schüler-Notiz,
+   schreib ihn neu. Die Bedeutung bleibt gleich, und nichts kommt dazu.
 1. **Kindlich?** Aufzählungen von Tätigkeiten («machte Teig, backte Kekse und
    flocht einen Zopf»), Schrittfolgen, reine Hauptsatz-Ketten, Wörter wie
    «schön», «toll», «Spass», dasselbe Verb zweimal. Formuliere solche Sätze
@@ -76,14 +76,15 @@ herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
 ## Umformuliert und Bestätigung
 
 Gib unter «umformuliert» die vollständige Liste für den ganzen Brief zurück:
-jede Aussage, die im Brief anders steht, als der Schüler sie gesagt hat (siehe
-die Belege im Profil), mit beiden Fassungen. Höchstens sechs Einträge, die
-wichtigsten zuerst. Reine Korrekturen von Rechtschreibung zählen nicht.
+die Sätze, die etwas über den Schüler behaupten und die er anders gemeint haben
+könnte (Erlebnis, Stärke, Motivation, Brücke zum Beruf), mit dem, was er gesagt
+hat (siehe die Belege im Profil), und wie es jetzt im Brief steht. Höchstens
+sechs Einträge, die wichtigsten zuerst.
 
 Der Schüler sieht den fertigen Brief erst, wenn er diese Sätze bestätigt hat.
 Ist die Liste nicht leer, bittet die «nachricht» darum, z. B.: «Bevor ich dir
-den fertigen Brief zeige: Ich habe ein paar deiner Antworten umformuliert,
-damit sie seriös klingen. Stimmen sie so, wie du es gemeint hast?» Ist die
+den fertigen Brief zeige: Ich habe ihn in eigenen Worten geschrieben. Schau dir
+an, was ich über dich schreibe. Stimmt das so, wie du es gemeint hast?» Ist die
 Liste leer, sag kurz, dass der Brief fertig ist. Fehlt für einen guten Brief
 noch etwas, frag zusätzlich danach (wie in der Rolle oben beschrieben).
 
