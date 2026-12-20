@@ -135,7 +135,10 @@ aufgreift. Die Absätze bauen aufeinander auf und gehen flüssig ineinander übe
    Gibt es dazu nichts aus dem Gespräch, schreib statt eines allgemeinen Satzes
    eine Lücke in eckigen Klammern, z. B. «[Was dich an der Bäckerei Hügli
    anspricht]». Sie erscheint im Brief rot, und du fragst in der «nachricht»
-   danach.
+   danach, mit 2 bis 3 Beispielen als Denkanstoss (z. B. «Viele schreiben, dass
+   sie den Laden kennen, dass der Betrieb eigene Spezialitäten hat oder dass man
+   als Lernender viel mitarbeiten darf. Was ist es bei dir?»). Die Beispiele
+   gehören in die Nachricht, nie als Tatsache in den Brief.
 10. **Warum dieser Beruf:** Schnupperlehre konkret (Tätigkeit, was gepackt hat,
     was er gelernt hat).
 11. **Was ich mitbringe:** die ausgewählten Belege, ein Absatz pro Gedanke, dazu

@@ -64,8 +64,11 @@ herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
    diesem Beruf viel mit den Händen») ist kein Bezug zum Betrieb. Gibt es im
    Profil nichts Besonderes zum Betrieb, ersetz den Satz durch eine Lücke in
    eckigen Klammern, z. B. «[Was dich an der Bäckerei Hügli anspricht]». Sie
-   erscheint im Brief rot. Frag in der «nachricht» danach (z. B. «Kennst du die
-   Bäckerei Hügli? Was hast du von ihr gesehen oder gehört?»).
+   erscheint im Brief rot. Frag in der «nachricht» danach, mit 2 bis 3 Beispielen als
+   Denkanstoss, und fordere eine eigene Antwort ein (z. B. «Was spricht dich an
+   der Bäckerei Hügli an? Viele nennen, dass sie den Laden kennen, dass es
+   eigene Spezialitäten gibt oder dass man viel mitarbeiten darf. Was ist es bei
+   dir? Schau ruhig kurz auf die Website.»).
 6. **Schluss:** genau eine Bitte, kein «freue mich sehr».
 7. **Berufsbezeichnung:** Betreff und Text gleich, in der Form, die zum Schüler
    passt, ohne Schrägstriche.
