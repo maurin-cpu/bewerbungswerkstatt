@@ -5,16 +5,22 @@ import { Antwort, antwortJsonSchema, type Checkliste, type Nachricht, type Phase
 import type { Testschueler } from "./daten";
 
 export const MODELL = process.env.COACH_MODEL || "claude-sonnet-5-5";
-const TTL: "5m" | "1h" = process.env.CACHE_TTL === "1h" ? "1h" : "5m";
+export const TTL: "5m" | "1h" = process.env.CACHE_TTL === "1h" ? "1h" : "5m";
 
 /** Preise in USD pro Million Tokens (Claude Sonnet 5.5, Stand Dezember 2026). Nur für die Schätzung in der Testansicht. */
 const PREIS = { input: 2, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.2, output: 10 };
 
-let guidelineCache: string | null = null;
-export function guideline(): string {
-  if (!guidelineCache) guidelineCache = readFileSync(join(process.cwd(), "prompts", "guideline.md"), "utf8");
-  return guidelineCache;
+const promptCache = new Map<string, string>();
+/** Liest eine Datei aus prompts/ (einmal pro Serverstart). */
+export function promptDatei(name: string): string {
+  let t = promptCache.get(name);
+  if (!t) {
+    t = readFileSync(join(process.cwd(), "prompts", name), "utf8");
+    promptCache.set(name, t);
+  }
+  return t;
 }
+export const guideline = () => promptDatei("guideline.md");
 
 export type Runde = {
   schueler: Testschueler;
@@ -84,7 +90,7 @@ export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreamin
   };
 }
 
-function kosten(u: Omit<Verbrauch, "kostenUsd" | "versuche">): number {
+export function kosten(u: Omit<Verbrauch, "kostenUsd" | "versuche">): number {
   const w = TTL === "1h" ? PREIS.cacheWrite1h : PREIS.cacheWrite5m;
   return (u.input * PREIS.input + u.cacheWrite * w + u.cacheRead * PREIS.cacheRead + u.output * PREIS.output) / 1e6;
 }

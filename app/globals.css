@@ -121,3 +121,23 @@ details pre { white-space: pre-wrap; font-size: 12px; background: var(--o); padd
 .login form { background: var(--paper); border-radius: 16px; padding: 24px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); }
 .login h1 { margin: 0; font-size: 24px; }
 .login input { font-size: 16px; font-family: inherit; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+
+/* Bewerbungsschreiben */
+.briefSheet { max-width: 760px; }
+.a4 { background: #fff; color: #1a1a1a; border: 1px solid var(--line); border-radius: 6px; padding: 40px 44px; font: 15px/1.55 Georgia, "Times New Roman", serif; aspect-ratio: auto; }
+.a4 p { margin: 0 0 12px; }
+.a4 .abs { margin-bottom: 28px; }
+.a4 .emp { margin: 0 0 28px 52%; }
+.a4 .dat { margin: 0 0 22px 52%; }
+.a4 .bet { font-weight: 700; margin-bottom: 18px; }
+.a4 .unt { margin-top: 28px; }
+.fehlt { background: #ffe1e1; color: #b00b0b; border-radius: 4px; padding: 0 4px; font: 13px/1.6 system-ui, sans-serif; }
+@media (max-width: 600px) { .a4 { padding: 22px 18px; font-size: 14px; } .a4 .emp, .a4 .dat { margin-left: 0; } }
+.hinw { margin-top: 14px; background: var(--y); color: var(--yi); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.hinw ul { margin: 6px 0 0; padding-left: 18px; }
+.briefKarte { align-self: flex-start; display: flex; align-items: center; gap: 12px; background: var(--paper); border: 1.5px solid var(--accent); color: var(--ink); border-radius: 16px; padding: 12px 14px; max-width: 84%; text-align: left; }
+.briefKarte .seite { width: 34px; height: 44px; border-radius: 4px; background: #fff; border: 1px solid var(--line); flex: none; background-image: repeating-linear-gradient(#fff 0 6px, #d7dde6 6px 7px); background-size: 70% 100%; background-repeat: no-repeat; background-position: center 8px; }
+.briefKarte b { display: block; }
+.briefKarte span { font-size: 13px; color: var(--mute); }
+.briefKarte.alt { border-color: var(--line); opacity: .7; }
+.schreib { align-self: center; }

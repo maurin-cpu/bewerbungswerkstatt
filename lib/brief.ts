@@ -1,0 +1,211 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { kosten, MODELL, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
+import type { Testschueler } from "./daten";
+import type { Pruefung } from "./profil";
+import type { Profil } from "./schema";
+
+/** Modell fürs Schreiben. Standard: dasselbe wie der Coach. */
+export const BRIEF_MODELL = process.env.BRIEF_MODEL || MODELL;
+
+const satz = z.string().min(1).max(1500);
+
+/** Das feste Schema des Bewerbungsschreibens, wie die KI es liefert. */
+export const BriefInhalt = z.object({
+  empfaenger: z
+    .object({
+      firma: z.string().min(1).max(120),
+      kontakt: z.string().max(120).describe("Kontaktperson aus dem Inserat, sonst leer"),
+      ort: z.string().max(120).describe("Ort aus dem Inserat"),
+    })
+    .describe("Nur, was im Inserat steht. Strasse kennt die KI nicht."),
+  betreff: z.string().min(1).max(160),
+  anrede: z.string().min(1).max(120),
+  absaetze: z
+    .array(
+      z.object({
+        text: satz,
+        belege: z.array(z.string().max(40)).max(8).describe('IDs der Profileinträge, z. B. "staerken:s1"'),
+      }),
+    )
+    .min(3)
+    .max(6),
+  gruss: z.string().min(1).max(80).describe('z. B. "Freundliche Grüsse"'),
+  hinweise: z.array(z.string().max(200)).max(6).describe("was fehlt oder unsicher ist, für den Schüler"),
+});
+export type BriefInhalt = z.infer<typeof BriefInhalt>;
+
+export const BriefAntwort = z.object({
+  nachricht: z.string().min(1).max(600).describe("kurze Nachricht an den Schüler: was du geschrieben oder geändert hast"),
+  brief: BriefInhalt,
+});
+export type BriefAntwort = z.infer<typeof BriefAntwort>;
+
+/** Der Brief, wie er im Browser liegt: Inhalt der KI plus Kopf, den der Code setzt. */
+export type Brief = BriefInhalt & {
+  absender: { name: string; strasse: string; ort: string };
+  datumZeile: string;
+  version: number;
+};
+
+const WERKZEUG = "bewerbung";
+
+function jsonSchema(): Record<string, unknown> {
+  const s = z.toJSONSchema(BriefAntwort, { target: "draft-7" }) as Record<string, unknown>;
+  delete s.$schema;
+  return s;
+}
+
+/** Ort aus der ersten Zeile des Lebenslaufs («Name, geboren …, Ort»). */
+export function wohnort(lebenslauf: string): string {
+  const erste = lebenslauf.split("\n")[0] ?? "";
+  const teile = erste.split(",").map((t) => t.trim());
+  return teile.length >= 3 ? teile[teile.length - 1] : "";
+}
+
+export function datumZeile(ort: string, heute = new Date()): string {
+  const d = new Intl.DateTimeFormat("de-CH", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Zurich" }).format(heute);
+  return ort ? `${ort}, ${d}` : d;
+}
+
+export type Auftrag = {
+  schueler: Testschueler;
+  profil: Profil;
+  inserat: string;
+  brief?: BriefInhalt;
+  wunsch?: string;
+};
+
+/**
+ * Baut die Anfrage. Feste Teile zuerst (Schreib-Guideline, Unterlagen und Inserat), damit
+ * Prompt-Caching greift; Profil, bisheriger Brief und Wunsch zuletzt.
+ */
+export function briefAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStreaming {
+  const cc = { type: "ephemeral" as const, ttl: TTL };
+  const unterlagen =
+    `LEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\nINSERAT:\n${a.inserat || "(kein Inserat)"}`;
+  const auftrag = a.brief
+    ? `BISHERIGER BRIEF: ${JSON.stringify(a.brief)}\n\nÄNDERUNGSWUNSCH DES SCHÜLERS: ${a.wunsch ?? ""}\n\nPasse den Brief an.`
+    : "Schreib jetzt das Bewerbungsschreiben.";
+  return {
+    model: BRIEF_MODELL,
+    max_tokens: 2500,
+    system: [
+      { type: "text", text: promptDatei("schreiben.md"), cache_control: cc },
+      { type: "text", text: unterlagen, cache_control: cc },
+    ],
+    tools: [{ name: WERKZEUG, description: "Das Bewerbungsschreiben im festen Schema.", input_schema: jsonSchema() as Anthropic.Tool.InputSchema }],
+    tool_choice: { type: "tool", name: WERKZEUG },
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: `PROFIL DES SCHÜLERS: ${JSON.stringify(profilFuerBrief(a.profil))}` },
+          { type: "text", text: `${auftrag} Antworte mit dem Werkzeug «${WERKZEUG}».` },
+        ],
+      },
+    ],
+  };
+}
+
+/** Profil mit den IDs so, wie der Brief sie zitiert («staerken:s1»). */
+export function profilFuerBrief(p: Profil): Record<string, unknown> {
+  const o: Record<string, unknown> = { basis: p.basis, bewerbung: p.bewerbung };
+  for (const [k, v] of Object.entries(p)) {
+    if (Array.isArray(v)) o[k] = v.map((e: { id: string }) => ({ ...e, id: `${k}:${e.id}` }));
+  }
+  return o;
+}
+
+export async function briefSchreiben(a: Auftrag, client = new Anthropic()): Promise<{ antwort: BriefAntwort; verbrauch: Verbrauch }> {
+  const anfrage = briefAnfrage(a);
+  const u = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
+  let fehler = "";
+  for (let versuch = 1; versuch <= 2; versuch++) {
+    const req: Anthropic.MessageCreateParamsNonStreaming = fehler
+      ? {
+          ...anfrage,
+          messages: [
+            {
+              role: "user",
+              content: [
+                ...(anfrage.messages[0].content as Anthropic.TextBlockParam[]),
+                { type: "text", text: `Deine letzte Antwort passte nicht zum Schema: ${fehler}. Bitte korrigieren.` },
+              ],
+            },
+          ],
+        }
+      : anfrage;
+    const res = await client.messages.create(req);
+    u.input += res.usage.input_tokens;
+    u.cacheWrite += res.usage.cache_creation_input_tokens ?? 0;
+    u.cacheRead += res.usage.cache_read_input_tokens ?? 0;
+    u.output += res.usage.output_tokens;
+    const block = res.content.find((b) => b.type === "tool_use");
+    const ok = BriefAntwort.safeParse(block && "input" in block ? block.input : null);
+    if (ok.success) return { antwort: ok.data, verbrauch: { ...u, kostenUsd: kosten(u), versuche: versuch } };
+    fehler = ok.error.issues
+      .slice(0, 5)
+      .map((i) => `${i.path.join(".")}: ${i.message}`)
+      .join("; ");
+  }
+  throw new UngueltigeAntwort(fehler);
+}
+
+/** Kopf des Briefs: Absender aus dem Lebenslauf, Ort und Datum. Die Strasse fehlt in den Testdaten. */
+export function briefZusammensetzen(inhalt: BriefInhalt, schueler: Testschueler, version: number, heute = new Date()): Brief {
+  const ort = wohnort(schueler.lebenslauf);
+  return {
+    ...inhalt,
+    absender: { name: schueler.name, strasse: "", ort },
+    datumZeile: datumZeile(ort, heute),
+    version,
+  };
+}
+
+/* ---------- Prüfung des Briefs ---------- */
+
+export type AbsatzPruefung = { status: "belegt" | "ohne Beleg" | "Beleg fehlt im Profil" | "stützt sich auf Ungeprüftes"; fehlend: string[] };
+
+export type BriefPruefung = {
+  absaetze: AbsatzPruefung[];
+  woerter: number;
+  floskeln: string[];
+  vermuteteStaerken: string[];
+};
+
+const FLOSKELN = [
+  "hiermit bewerbe ich mich",
+  "mit grossem interesse",
+  "teamfähig, motiviert",
+  "motiviert und belastbar",
+  "ich bin teamfähig",
+  "würde ich mich sehr freuen",
+  "über eine positive antwort",
+];
+
+/**
+ * Prüft im Code: Gibt es jeden zitierten Profileintrag? Ist sein Beleg geprüft?
+ * Verwendet der Brief vermutete Stärken? Wie lang ist er, und stehen Floskeln drin?
+ */
+export function briefPruefen(brief: BriefInhalt, profil: Profil, pruefung: Record<string, Pruefung>): BriefPruefung {
+  const ids = new Set<string>();
+  for (const [k, v] of Object.entries(profil)) if (Array.isArray(v)) for (const e of v as { id: string }[]) ids.add(`${k}:${e.id}`);
+  const vermutet = new Set(profil.staerken.filter((s) => s.stand !== "bestätigt").map((s) => `staerken:${s.id}`));
+
+  const absaetze = brief.absaetze.map((a): AbsatzPruefung => {
+    if (!a.belege.length) return { status: "ohne Beleg", fehlend: [] };
+    const fehlend = a.belege.filter((b) => !ids.has(b));
+    if (fehlend.length) return { status: "Beleg fehlt im Profil", fehlend };
+    if (a.belege.some((b) => pruefung[b] === "ungeprüft")) return { status: "stützt sich auf Ungeprüftes", fehlend: [] };
+    return { status: "belegt", fehlend: [] };
+  });
+  const text = brief.absaetze.map((a) => a.text).join(" ");
+  const klein = text.toLowerCase();
+  return {
+    absaetze,
+    woerter: text.split(/\s+/).filter(Boolean).length,
+    floskeln: FLOSKELN.filter((f) => klein.includes(f)),
+    vermuteteStaerken: [...new Set(brief.absaetze.flatMap((a) => a.belege).filter((b) => vermutet.has(b)))],
+  };
+}

@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Anmeldung } from "@/components/Anmeldung";
+import { BriefDokument } from "@/components/BriefDokument";
 import { Testansicht } from "@/components/Testansicht";
 import { Unterlage } from "@/components/Unterlage";
 import { TESTSCHUELER } from "@/lib/daten";
 import { laden, neuerZustand, speichern, type Zustand } from "@/lib/zustand";
 
 const PHASE_TEXT = { A: "Phase A: Kennenlernen", inserat: "Inserat einfügen", B: "Phase B: Bewerbung", fertig: "Profil bereit" } as const;
+const BRIEF_VORSCHLAEGE = ["Mach den Brief etwas kürzer", "Der Einstieg soll persönlicher sein", "Passt so"];
 const FEHLER: Record<string, string> = {
   nicht_angemeldet: "Du bist nicht mehr angemeldet. Bitte Seite neu laden.",
   kein_schluessel: "Auf dem Server fehlt der API-Schlüssel (ANTHROPIC_API_KEY).",
@@ -29,6 +31,7 @@ export default function Seite() {
   const [wahl, setWahl] = useState<number[]>([]);
   const [testOffen, setTestOffen] = useState(false);
   const [doc, setDoc] = useState<Doc>(null);
+  const [briefOffen, setBriefOffen] = useState(false);
   const [hoert, setHoert] = useState(false);
   const [sprache, setSprache] = useState(false);
   const chat = useRef<HTMLElement>(null);
@@ -89,14 +92,66 @@ export default function Seite() {
     }
   }, []);
 
+  /** Bewerbung schreiben (ohne Wunsch) oder nach dem Wunsch des Schülers ändern. */
+  async function briefAnfordern(stand: Zustand, wunsch?: string) {
+    setBusy(true);
+    setFehler("");
+    try {
+      const r = await fetch("/api/brief", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          pid: stand.pid,
+          msgs: stand.msgs,
+          profil: stand.profil,
+          inserat: stand.inserat,
+          brief: wunsch && stand.brief ? stand.brief : undefined,
+          version: stand.brief?.version ?? 0,
+          wunsch,
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? "Etwas ist schiefgelaufen. Bitte nochmals versuchen.");
+      setZ((alt) => ({
+        ...alt,
+        msgs: [...stand.msgs, { r: "c", t: d.nachricht, b: d.brief.version }],
+        brief: d.brief,
+        briefPruefung: d.pruefung,
+        sugg: BRIEF_VORSCHLAEGE,
+        multi: false,
+        verbrauch: [...alt.verbrauch, d.verbrauch],
+        log: [`Bewerbung Version ${d.brief.version}${wunsch ? `: ${wunsch}` : " geschrieben"}`, ...alt.log],
+      }));
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function briefStarten() {
+    const stand: Zustand = { ...z, started: true, sugg: [], msgs: [...z.msgs, { r: "s", t: "Schreib meine Bewerbung", n: z.msgs.filter((m) => m.r === "s").length + 1 }] };
+    setZ(stand);
+    briefAnfordern(stand);
+  }
+
   function senden(text: string) {
     const t = text.trim();
     if (!t || busy) return;
     const n = z.msgs.filter((m) => m.r === "s").length + 1;
     const stand: Zustand = { ...z, msgs: [...z.msgs, { r: "s", t, n }], sugg: [] };
-    setZ(stand);
     setEingabe("");
     setWahl([]);
+    if (z.brief) {
+      if (t === "Passt so") {
+        setZ({ ...stand, msgs: [...stand.msgs, { r: "c", t: "Super! Deine Bewerbung ist fertig. Du kannst sie oben öffnen und den Text kopieren. 🎉" }] });
+        return;
+      }
+      setZ(stand);
+      briefAnfordern(stand, t);
+      return;
+    }
+    setZ(stand);
     fragen(stand);
   }
 
@@ -152,7 +207,7 @@ export default function Seite() {
   if (zugang === "pruefe") return null;
   if (zugang === "nein") return <Anmeldung fertig={() => setZugang("ja")} />;
 
-  const aus = busy || z.phase === "inserat" || !z.started;
+  const aus = busy || z.phase === "inserat" || !z.started || (z.phase === "fertig" && !z.brief);
 
   return (
     <div className="app">
@@ -184,6 +239,11 @@ export default function Seite() {
               ✓ Inserat
             </button>
           )}
+          {z.brief && (
+            <button className="doc" onClick={() => setBriefOffen(true)}>
+              ✓ Bewerbung
+            </button>
+          )}
         </div>
 
         {!z.started ? (
@@ -197,8 +257,24 @@ export default function Seite() {
         ) : (
           <section className="chat" ref={chat} aria-live="polite">
             {z.msgs.map((m, i) => (
-              <div key={i} id={m.n ? `m${m.n}` : undefined} className={`msg ${m.r === "s" ? "du" : "c"}`}>
-                {m.t}
+              <div key={i} style={{ display: "contents" }}>
+                <div id={m.n ? `m${m.n}` : undefined} className={`msg ${m.r === "s" ? "du" : "c"}`}>
+                  {m.t}
+                </div>
+                {m.b && (
+                  <button
+                    type="button"
+                    className={`briefKarte${m.b !== z.brief?.version ? " alt" : ""}`}
+                    onClick={() => setBriefOffen(true)}
+                    aria-label="Bewerbung öffnen"
+                  >
+                    <span className="seite" aria-hidden="true" />
+                    <span>
+                      <b>Bewerbung an {z.brief?.empfaenger.firma}</b>
+                      <span>{m.b === z.brief?.version ? `Version ${m.b}, antippen zum Öffnen` : `Version ${m.b}, inzwischen geändert`}</span>
+                    </span>
+                  </button>
+                )}
               </div>
             ))}
             {z.phase === "inserat" && !busy && (
@@ -219,7 +295,11 @@ export default function Seite() {
               </div>
             )}
             {fehler && <div className="err">{fehler}</div>}
-            {z.phase === "fertig" && !busy && <div className="note">Ende von Prototyp 1. Das Schreiben folgt in Prototyp 2.</div>}
+            {z.phase === "fertig" && !busy && !z.brief && (
+              <button className="big schreib" type="button" onClick={briefStarten}>
+                Bewerbung schreiben lassen
+              </button>
+            )}
           </section>
         )}
 
@@ -298,10 +378,13 @@ export default function Seite() {
             setDoc({ titel: `${art === "lebenslauf" ? "Lebenslauf" : "Zeugnis"} von ${schueler.name}`, hinweis: "Erfundene Testdaten für den Prototyp", text: schueler[art] })
           }
           zeigeNachricht={zeigeNachricht}
+          briefJetzt={z.inserat && !busy ? briefStarten : undefined}
+          briefOeffnen={() => setBriefOffen(true)}
         />
       )}
 
       {doc && <Unterlage {...doc} schliessen={() => setDoc(null)} />}
+      {briefOffen && z.brief && <BriefDokument brief={z.brief} schliessen={() => setBriefOffen(false)} />}
     </div>
   );
 }

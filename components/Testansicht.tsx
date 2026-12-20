@@ -13,6 +13,9 @@ type Props = {
   phaseB: () => void;
   zeigeUnterlage: (art: "lebenslauf" | "zeugnis") => void;
   zeigeNachricht: (n: string) => void;
+  /** Bewerbung direkt schreiben lassen (nur wenn ein Inserat da ist). */
+  briefJetzt?: () => void;
+  briefOeffnen: () => void;
 };
 
 function Pruef({ p }: { p?: Pruefung }) {
@@ -101,9 +104,14 @@ export function Testansicht(p: Props) {
             </button>
           ))}
         </div>
-        <button className="sbtn" onClick={p.phaseB}>
-          Phase B jetzt
-        </button>
+        <div className="ctrl">
+          <button className="sbtn" onClick={p.phaseB}>
+            Phase B jetzt
+          </button>
+          <button className="sbtn" onClick={p.briefJetzt} disabled={!p.briefJetzt}>
+            Bewerbung jetzt schreiben
+          </button>
+        </div>
         <p className="legend">Das Inserat-Feld erscheint im Chat, sobald der Coach danach fragt. «Phase B jetzt» springt direkt dorthin.</p>
       </div>
 
@@ -257,6 +265,58 @@ export function Testansicht(p: Props) {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="card">
+        <h3>
+          Bewerbungsschreiben <span className="s">{z.brief ? `Version ${z.brief.version}` : "noch nicht geschrieben"}</span>
+        </h3>
+        {z.brief && z.briefPruefung ? (
+          <>
+            <div className="nums">
+              <div className="num">
+                <b>{z.briefPruefung.woerter}</b>
+                <span>Wörter (Ziel 180 bis 280)</span>
+              </div>
+              <div className="num">
+                <b>{z.briefPruefung.absaetze.filter((a) => a.status === "belegt").length} von {z.briefPruefung.absaetze.length}</b>
+                <span>Absätzen mit geprüftem Beleg</span>
+              </div>
+              <div className="num">
+                <b>{z.briefPruefung.floskeln.length}</b>
+                <span>Floskeln</span>
+              </div>
+              <div className="num">
+                <b>{z.briefPruefung.vermuteteStaerken.length}</b>
+                <span>vermutete Stärken verwendet (Ziel 0)</span>
+              </div>
+            </div>
+            {z.brief.absaetze.map((a, i) => {
+              const pr = z.briefPruefung!.absaetze[i];
+              const k = pr?.status === "belegt" ? "ok" : pr?.status === "ohne Beleg" ? "warn" : "bad";
+              return (
+                <div key={i} className={`item${k === "bad" ? " bad" : ""}`}>
+                  <span className={`b ${k}`}>{pr?.status}</span>
+                  <b>Absatz {i + 1}</b>
+                  <div className="q">{a.text}</div>
+                  <span className="s">
+                    Belege: {a.belege.length ? a.belege.join(", ") : "keine"}
+                    {pr?.fehlend.length ? ` · fehlt im Profil: ${pr.fehlend.join(", ")}` : ""}
+                  </span>
+                </div>
+              );
+            })}
+            {z.briefPruefung.floskeln.length > 0 && <p className="legend">Floskeln gefunden: {z.briefPruefung.floskeln.join(", ")}</p>}
+            {z.briefPruefung.vermuteteStaerken.length > 0 && <p className="legend">Vermutete Stärken im Brief: {z.briefPruefung.vermuteteStaerken.join(", ")}</p>}
+            <div className="ctrl">
+              <button className="sbtn" onClick={p.briefOeffnen}>
+                Brief öffnen
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="empty">Erscheint, sobald der Coach die Bewerbung geschrieben hat. «Ohne Beleg» ist bei Einstieg und Schluss erlaubt.</p>
+        )}
       </div>
 
       <details className="card">

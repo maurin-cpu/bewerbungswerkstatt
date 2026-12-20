@@ -156,6 +156,7 @@ export const Nachricht = z.object({
   r: z.enum(["c", "s"]), // c = Coach, s = Schüler
   t: z.string().max(4000),
   n: z.number().int().positive().optional(), // Nummer der Schülernachricht
+  b: z.number().int().positive().optional(), // Version des Briefs, den diese Coach-Nachricht zeigt
 });
 export type Nachricht = z.infer<typeof Nachricht>;
 

@@ -1,0 +1,26 @@
+import type { Brief } from "./brief";
+
+/** Der ganze Brief als Text, zum Kopieren. Läuft auch im Browser. */
+export function briefAlsText(b: Brief): string {
+  const zeilen: (string | null)[] = [
+    b.absender.name,
+    b.absender.strasse || "[Strasse und Hausnummer]",
+    b.absender.ort,
+    "",
+    b.empfaenger.firma,
+    b.empfaenger.kontakt || null,
+    b.empfaenger.ort || null,
+    "",
+    b.datumZeile,
+    "",
+    b.betreff,
+    "",
+    b.anrede,
+    "",
+    ...b.absaetze.flatMap((a) => [a.text, ""]),
+    b.gruss,
+    "",
+    b.absender.name,
+  ];
+  return zeilen.filter((z): z is string => z !== null).join("\n");
+}

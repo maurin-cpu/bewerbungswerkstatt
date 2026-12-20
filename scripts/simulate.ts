@@ -10,6 +10,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { runde, MODELL } from "../lib/coach";
+import { briefPruefen, briefSchreiben, briefZusammensetzen } from "../lib/brief";
+import { briefAlsText } from "../lib/briefText";
 import { findeSchueler, INSERATE } from "../lib/daten";
 import { aenderungenAnwenden, checklisteAnwenden, profilPruefen } from "../lib/profil";
 import { leeresProfil, THEMEN, type Checkliste, type Nachricht, type Phase } from "../lib/schema";
@@ -94,6 +96,26 @@ async function main() {
   }
 
   const pruefung = profilPruefen(profil, msgs, schueler!);
+
+  // Bewerbung schreiben, wenn das Gespräch abgeschlossen ist
+  let briefBericht: Record<string, unknown> | null = null;
+  let briefText = "";
+  if (phase === "fertig" && ins) {
+    const { antwort, verbrauch } = await briefSchreiben({ schueler: schueler!, profil, inserat: ins }, client);
+    kosten += verbrauch.kostenUsd;
+    const brief = briefZusammensetzen(antwort.brief, schueler!, 1);
+    const bp = briefPruefen(antwort.brief, profil, pruefung);
+    briefText = briefAlsText(brief);
+    console.log("\n=== Bewerbung ===\n" + briefText);
+    briefBericht = {
+      woerter: bp.woerter,
+      absaetzeBelegt: `${bp.absaetze.filter((a) => a.status === "belegt").length} von ${bp.absaetze.length}`,
+      absaetzeMitProblem: bp.absaetze.map((a, i) => ({ absatz: i + 1, ...a })).filter((a) => a.status !== "belegt" && a.status !== "ohne Beleg"),
+      floskeln: bp.floskeln,
+      vermuteteStaerken: bp.vermuteteStaerken,
+      hinweise: antwort.brief.hinweise,
+    };
+  }
   const ungeprueft = Object.entries(pruefung).filter(([, v]) => v === "ungeprüft");
   const belegt = THEMEN.filter(([id]) => check[id] === "belegt").length;
   const runden = msgs.filter((m) => m.r === "s").length;
@@ -110,16 +132,18 @@ async function main() {
     staerkenMitGeprueftemBeleg: geschichten,
     ungepruefteEintraege: ungeprueft.map(([k]) => k),
     anteilAusCache: inputTotal ? Math.round((cacheRead / inputTotal) * 100) + " %" : "0 %",
-    kostenCoachUsd: Number(kosten.toFixed(3)),
+    kostenUsd: Number(kosten.toFixed(3)),
+    bewerbung: briefBericht,
     ziele: {
       "mindestens 3 Geschichten": geschichten >= 3,
       "null erfundene Einträge": ungeprueft.length === 0,
       "Gespräch abgeschlossen": phase === "fertig",
+      ...(briefBericht ? { "Brief 180 bis 280 Wörter": (briefBericht.woerter as number) >= 180 && (briefBericht.woerter as number) <= 280, "keine vermuteten Stärken im Brief": !(briefBericht.vermuteteStaerken as string[]).length } : {}),
     },
   };
   console.log("\n=== Bericht ===\n" + JSON.stringify(bericht, null, 2));
   const datei = `simulation-${pid}-${insId}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`;
-  writeFileSync(datei, JSON.stringify({ bericht, profil, check, msgs }, null, 2));
+  writeFileSync(datei, JSON.stringify({ bericht, profil, check, msgs, briefText }, null, 2));
   console.log(`Gespeichert: ${datei}`);
 }
 

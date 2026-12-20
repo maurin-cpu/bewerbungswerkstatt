@@ -1,8 +1,8 @@
 # Bewerbungswerkstatt, Prototyp 1: Interview-Coach
 
-Ein KI-Coach befragt Sekundarschüler im Chat und baut daraus ein Profil auf, aus dem
-später eine individuelle Lehrstellen-Bewerbung entsteht. Prototyp 1 testet nur das
-Fragen und das Profil, noch nicht das Schreiben. Alle Daten sind erfunden.
+Ein KI-Coach befragt Sekundarschüler im Chat, baut daraus ein Profil auf und schreibt
+daraus eine individuelle Lehrstellen-Bewerbung, die der Schüler im Chat ändern lassen
+kann. Alle Daten sind erfunden.
 
 Mehr zur Idee, Architektur und zu den Regeln: [CLAUDE.md](CLAUDE.md).
 
@@ -35,3 +35,5 @@ npm run simulate -- luca baeck   # Testschüler: luca | sara | noah, Inserat: ba
 
 Eine zweite KI spielt den Testschüler. Am Ende steht ein Bericht: Runden, belegte
 Themen, Stärken mit geprüftem Beleg, ungeprüfte Einträge, Anteil aus dem Cache, Kosten.
+Ist das Gespräch fertig, schreibt das Skript auch die Bewerbung und prüft sie (Länge,
+Belege pro Absatz, Floskeln, vermutete Stärken).
