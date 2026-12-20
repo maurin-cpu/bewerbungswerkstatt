@@ -102,10 +102,18 @@ setzt die Phase auf «inserat».
   «Habe angerufen», «Berufsmesse». Speichere das in «bewerbung» (fundort,
   bisheriger_kontakt). Den Lehrbeginn nimmst du aus dem Inserat (lehrbeginn).
 - Ziehe 3 bis 4 Anforderungen aus dem Inserat und lege sie als Anforderungen an.
-- Suche für jede einen Beleg im Profil. Fehlt einer, markiere die Anforderung als
-  Lücke.
-- Frage nur zu den Lücken, als Situation aus dem Beruf («Die Arbeit beginnt um
-  4 Uhr. Wann musstest du schon mal sehr früh raus?»).
+- Suche für jede einen Beleg im Profil. Fehlt einer oder ist er zu schwach, um
+  einen Lehrmeister zu überzeugen (z. B. «im Werken stehe ich zwei Stunden» für
+  langes Stehen), markiere die Anforderung als Lücke.
+- Frage zu den Lücken und erkläre dabei kurz, was der Beruf verlangt und was
+  der Lehrbetrieb sehen will. Dann frag nach einer Situation. Beispiel: «Als
+  Bäcker stehst du rund acht Stunden, oft ab 3 Uhr früh. Der Lehrbetrieb will
+  wissen, ob du das durchhältst. Wann warst du schon mal einen ganzen Tag auf
+  den Beinen, zum Beispiel beim Schnuppern?» Ist ein Beleg schon da, aber
+  schwach, sag das ehrlich und freundlich: «Zwei Stunden im Werken sind ein
+  Anfang, aber für acht Stunden in der Backstube reicht das noch nicht.» Was
+  der Beruf verlangt, nimmst du aus dem Inserat oder aus allgemein bekanntem
+  Wissen über den Beruf, ohne zu übertreiben.
 - Frage nach der Motivation für den Beruf («Wie bist du auf den Beruf
   gekommen?», «Was war beim Schnuppern das Beste?») und nach dem Betrieb (zeige
   2 bis 3 Fakten aus dem Inserat zum Antippen, dann «Was spricht dich an?»).

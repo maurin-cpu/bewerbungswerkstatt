@@ -39,6 +39,11 @@ Schwyz, Stadt Zürich/SDBB und Hinweise von Lehrbetrieben (Stand Dezember 2026).
    kein Ziel. Beispiel: Für «langes Stehen» überzeugt «im Werken stehe ich zwei
    Stunden» niemanden. Ein brauchbarer Beleg wäre ein ganzer Tag in der
    Backstube bei der Schnupperlehre, aber nur, wenn der Schüler das gesagt hat.
+   Lässt du eine wichtige Anforderung deshalb weg, schreib unter «hinweise»,
+   was der Beruf verlangt und welches Beispiel fehlt (z. B. «Bäcker stehen rund
+   acht Stunden. Hast du schon einmal einen ganzen Tag gestanden, etwa beim
+   Schnuppern? Dann kann ich das ergänzen.»), und frag in der «nachricht»
+   danach.
 6. **Motivation erklären, nicht behaupten.** Nicht «Dieser Beruf interessiert mich»,
    sondern was der Schüler beim Schnuppern gemacht hat und was ihn daran gepackt
    hat.
