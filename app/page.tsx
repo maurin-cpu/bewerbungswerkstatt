@@ -15,6 +15,7 @@ const FEHLER: Record<string, string> = {
   kein_schluessel: "Auf dem Server fehlt der API-Schlüssel (ANTHROPIC_API_KEY).",
   zu_viele_anfragen: "Gerade zu viele Anfragen. Bitte kurz warten und nochmals senden.",
   antwort_ungueltig: "Die Antwort der KI war unvollständig. Bitte nochmals senden.",
+  kein_inserat: "Es ist noch kein Inserat gespeichert. Füge es im Feld «Inserat einfügen» ein (Testansicht: Phase B starten).",
 };
 
 /** Genauer Grund für die Testphase, damit das Team Fehler auf Vercel findet. */
@@ -22,7 +23,7 @@ function kiFehlerText(d: { fehler?: string; status?: number | null; detail?: str
   const grund =
     d.status === 401 ? "Der API-Schlüssel ist ungültig." :
     d.status === 403 ? "Der API-Schlüssel darf dieses Modell nicht benutzen." :
-    d.status === 404 ? "Das Modell wurde nicht gefunden (COACH_MODEL prüfen)." :
+    d.status === 404 ? "Das Modell wurde nicht gefunden (COACH_MODEL oder BRIEF_MODEL prüfen)." :
     d.status === 400 && d.detail?.includes("credit") ? "Auf dem Anthropic-Konto ist kein Guthaben." :
     d.status == null && d.fehler === "ki_fehler" ? "Der Server erreicht die Anthropic API nicht." :
     "";

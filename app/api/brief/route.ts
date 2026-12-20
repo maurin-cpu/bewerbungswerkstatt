@@ -15,7 +15,7 @@ const Anfrage = z.object({
   pid: z.string().max(40),
   msgs: z.array(Nachricht).max(200),
   profil: z.unknown(),
-  inserat: z.string().min(1).max(6000),
+  inserat: z.string().max(20000),
   brief: BriefInhalt.optional(),
   version: z.number().int().min(0).max(1000).optional(),
   wunsch: z.string().max(1000).optional(),
@@ -27,10 +27,18 @@ export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ fehler: "kein_schluessel" }, { status: 500 });
 
   const a = Anfrage.safeParse(await req.json().catch(() => null));
-  if (!a.success) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
+  if (!a.success) {
+    const detail = a.error.issues
+      .slice(0, 3)
+      .map((i) => `${i.path.join(".")}: ${i.message}`)
+      .join("; ");
+    console.error("Brief: ungültige Anfrage", detail);
+    return Response.json({ fehler: "ungueltige_anfrage", detail }, { status: 400 });
+  }
+  if (!a.data.inserat.trim()) return Response.json({ fehler: "kein_inserat" }, { status: 400 });
   const schueler = findeSchueler(a.data.pid);
   if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
-  if (a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
+  if (a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage", detail: "Änderungswunsch fehlt" }, { status: 400 });
 
   const profil = profilBereinigen(a.data.profil);
   try {

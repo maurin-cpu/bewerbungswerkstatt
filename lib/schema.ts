@@ -189,7 +189,7 @@ export const Anfrage = z.object({
   profil: z.unknown(),
   check: Checkliste,
   phase: Phase,
-  inserat: z.string().max(6000),
+  inserat: z.string().max(20000),
   hinweis: z.string().max(300).optional(),
 });
 export type Anfrage = z.infer<typeof Anfrage>;
