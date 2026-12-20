@@ -62,7 +62,11 @@ export function laden(): Zustand | null {
     const roh = localStorage.getItem(KEY);
     if (!roh) return null;
     const z = JSON.parse(roh) as Zustand;
-    return z && typeof z.pid === "string" && Array.isArray(z.msgs) ? { ...neuerZustand(z.pid), ...z } : null;
+    if (!(z && typeof z.pid === "string" && Array.isArray(z.msgs))) return null;
+    const stand = { ...neuerZustand(z.pid), ...z };
+    // Gespeicherter Stand ohne Inserat, aber schon in Phase B oder fertig: zurück zum Feld fürs Inserat.
+    if ((stand.phase === "B" || stand.phase === "fertig") && !stand.inserat?.trim() && !stand.brief) stand.phase = "inserat";
+    return stand;
   } catch {
     return null;
   }
