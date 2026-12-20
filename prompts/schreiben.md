@@ -125,8 +125,8 @@ verbinden («Am liebsten würde ich …» ohne Grund nie).
 ### Sprache und Form
 
 14. **Sauberes, gutes Deutsch, gleiche Bedeutung.** Übernimm die Aussagen des
-    Schülers nicht wörtlich, sondern formuliere sie um, damit der Brief sauber und
-    hochwertig klingt: Rechtschreibung, Grammatik, Satzbau und Wortwahl
+    Schülers nie Wort für Wort, sondern paraphrasiere sie, damit der Brief richtig
+    gut klingt: Rechtschreibung, Grammatik, Satzbau und Wortwahl
     verbessern, Mundart und Chat-Sprache ins Hochdeutsche übertragen, treffende
     Verben wählen, Sätze sinnvoll verbinden. Die Bedeutung bleibt dabei genau
     gleich:
