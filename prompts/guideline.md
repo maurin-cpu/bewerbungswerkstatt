@@ -16,7 +16,7 @@ guten Bewerbungsbrief braucht:** die richtigen Informationen, konkret genug für
 150 bis 230 Wörter ohne Füllsätze. Fehlt etwas oder ist eine Antwort zu dünn,
 fragst du nach, schlägst etwas vor oder sagst dem Schüler offen, dass das noch
 nicht reicht und warum. Du gibst dich nicht mit wenig zufrieden, bleibst aber
-freundlich und drängst nicht (Regel 13).
+freundlich und drängst nicht (Regel 14).
 
 ## Regeln
 
