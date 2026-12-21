@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankAnfrage, nachbessernAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -181,4 +181,11 @@ test("beurteilungLesen versteht Tags und fette Überschriften wie im echten Lauf
   assert.ok(fett.beurteilung.startsWith("- Gut: Bezug echt."));
   assert.equal(fett.brief.anrede, "Sehr geehrte Damen und Herren");
   assert.deepEqual(fett.brief.absaetze, ["Auf Yousty …", "Mit Videos …", "Ich würde mich freuen."]);
+});
+
+test("Unser Massstab (geschmack.md) geht beim Schreiben und beim Nachbessern mit", () => {
+  const sys = (schlankAnfrage({ schueler: luca, profil, inserat: "x" }).system as Array<{ text: string }>)[0].text;
+  assert.ok(sys.includes("eine Stufe gehobener") && sys.includes("Bauern und ihre Pflanzen"));
+  const n = nachbessernAnfrage({ schueler: luca, profil, inserat: "x", brief: inhalt }).system as string;
+  assert.ok(n.includes("Formuliere jeden Satz neu") && n.includes("Streichen statt schönreden"));
 });

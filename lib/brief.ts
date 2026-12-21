@@ -267,7 +267,7 @@ export function redaktionAnfrage(absaetze: string[]): Anthropic.MessageCreatePar
     model: BRIEF_MODELL,
     max_tokens: 16000,
     output_config: { effort: "high" },
-    system: promptDatei("redaktion.md"),
+    system: mitGeschmack("redaktion.md"),
     messages: [{ role: "user", content: absaetze.join("\n\n") }],
   } as Anthropic.MessageCreateParamsNonStreaming;
 }
@@ -361,6 +361,9 @@ async function redigieren(
 
 /* ---------- Ablauf «schlank» ---------- */
 
+/** Ein kurzer Auftrag plus unser Massstab mit Vorher-Nachher-Beispielen (prompts/geschmack.md). */
+const mitGeschmack = (datei: string) => `${promptDatei(datei).trim()}\n\n${promptDatei("geschmack.md").trim()}\n`;
+
 /** Ein Opus-Aufruf: kurzer Auftrag, Unterlagen, Story-Plan und Profil, Antwort als freier Text. */
 export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStreaming {
   const cc = { type: "ephemeral" as const, ttl: TTL };
@@ -374,7 +377,7 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
     max_tokens: 16000,
     output_config: { effort: "high" },
     system: [
-      { type: "text", text: promptDatei("schlank.md"), cache_control: cc },
+      { type: "text", text: mitGeschmack("schlank.md"), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
     ],
     messages: [
@@ -506,7 +509,7 @@ export function nachbessernAnfrage(a: Auftrag & { brief: BriefInhalt }): Anthrop
     model: BRIEF_MODELL,
     max_tokens: 16000,
     output_config: { effort: "high" },
-    system: promptDatei("beurteilen.md"),
+    system: mitGeschmack("beurteilen.md"),
     messages: [
       {
         role: "user",

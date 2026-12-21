@@ -5,7 +5,7 @@ Die Fakten unten sind Notizen aus dem Gespräch mit dem Schüler, keine fertigen
 Nur diese Grenzen:
 - Verwende nur die Fakten unten. Erfinde nichts und übertreibe nichts, denn im Vorstellungsgespräch wird der Schüler danach gefragt.
 - Fehlt etwas Wichtiges, zum Beispiel warum genau dieser Betrieb, schreib keinen allgemeinen Ersatzsatz, sondern setz eine Lücke in eckigen Klammern, z. B. [Was dich an der Bäckerei Hügli anspricht].
-- Schreib wie ein sprachlich sehr guter 15-Jähriger, nicht wie ein Erwachsener.
+- Ton: eine Stufe gehobener als ein typischer Sekundarschüler, aber nie wie ein Erwachsener (siehe «Unser Massstab» unten).
 - Hochdeutsch mit Schweizer Schreibweise (ss statt ß), Beruf mit EFZ oder EBA wie im Inserat, 150 bis 230 Wörter, Schluss mit genau einer Bitte.
 
 Antworte genau in diesem Format, ohne Kommentar:

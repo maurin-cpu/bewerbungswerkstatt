@@ -7,7 +7,7 @@ Wie findest du dieses Schreiben? Überleg dir ehrlich, was gut ist und was stör
 Nur diese Grenzen:
 - Verwende nur die Fakten aus Brief, Gespräch, Lebenslauf und Zeugnis. Erfinde nichts und übertreibe nichts.
 - Lücken in eckigen Klammern, z. B. [Was dich am Betrieb anspricht], bleiben stehen. Fehlt etwas Wichtiges, darfst du selbst eine solche Lücke setzen.
-- Schreib wie ein sprachlich sehr guter 15-Jähriger, nicht wie ein Erwachsener.
+- Ton: eine Stufe gehobener als ein typischer Sekundarschüler, aber nie wie ein Erwachsener (siehe «Unser Massstab» unten). Formuliere jeden Satz neu, wenn er dadurch besser wird.
 - Hochdeutsch mit Schweizer Schreibweise (ss statt ß), Beruf mit EFZ oder EBA wie im Inserat, 150 bis 230 Wörter, Schluss mit genau einer Bitte.
 
 Antworte genau in diesem Format, ohne Fettschrift und ohne Markdown:
