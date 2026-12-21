@@ -9,7 +9,7 @@ import { Nachricht , Story } from "@/lib/schema";
 
 export const runtime = "nodejs";
 // Zwei Aufrufe (Schreiben, Prüfen) mit Opus brauchen mehr Zeit.
-export const maxDuration = 180;
+export const maxDuration = 300;
 
 const Anfrage = z.object({
   pid: z.string().max(40),

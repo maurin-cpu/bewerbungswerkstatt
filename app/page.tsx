@@ -32,6 +32,21 @@ function kiFehlerText(d: { fehler?: string; status?: number | null; detail?: str
   return `Etwas ist schiefgelaufen. ${grund} (${technisch || "ohne Angabe"})`.replace(/\s+\(/, " (");
 }
 
+/** Liest die Antwort des Servers. Kommt statt JSON eine Fehlerseite (z. B. Zeitüberschreitung), gibt es eine klare Meldung. */
+async function antwortLesen(r: Response) {
+  const text = await r.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    const zeit = r.status === 504 || /TIMEOUT|timed out/i.test(text);
+    return {
+      fehler: zeit ? "zeitueberschreitung" : "keine_json_antwort",
+      status: r.status,
+      detail: zeit ? "Der Server hat zu lange gebraucht. Bitte nochmals versuchen." : "Der Server hat eine Fehlerseite statt einer Antwort geschickt. Bitte nochmals versuchen.",
+    };
+  }
+}
+
 type Doc = { titel: string; hinweis: string; text: string } | null;
 
 // Spracherkennung des Browsers (Chrome, Edge, Safari). Typen sind nicht überall vorhanden.
@@ -103,7 +118,7 @@ export default function Seite() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis, story: stand.story ?? null, beruf: testDaten(stand.pid).beruf || null }),
       });
-      const d = await r.json();
+      const d = await antwortLesen(r);
       if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
       setZ((alt) => ({
         ...alt,
@@ -152,7 +167,7 @@ export default function Seite() {
           mitPlan,
         }),
       });
-      const d = await r.json();
+      const d = await antwortLesen(r);
       if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
       setZ((alt) => ({
         ...alt,
@@ -292,7 +307,7 @@ export default function Seite() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ pid: z.pid, msgs: z.msgs, vorschlaege: z.sugg ?? [], beruf: td.beruf || null }),
         });
-        const d = await r.json();
+        const d = await antwortLesen(r);
         if (!r.ok) throw new Error(kiFehlerText(d));
         setKiZaehler((n) => n + 1);
         senden(d.text);
