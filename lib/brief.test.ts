@@ -185,7 +185,7 @@ test("beurteilungLesen versteht Tags und fette Überschriften wie im echten Lauf
 
 test("Unser Massstab (geschmack.md) geht beim Schreiben und beim Nachbessern mit", () => {
   const sys = (schlankAnfrage({ schueler: luca, profil, inserat: "x" }).system as Array<{ text: string }>)[0].text;
-  assert.ok(sys.includes("eine Stufe gehobener") && sys.includes("Bauern und ihre Pflanzen"));
+  assert.ok(sys.includes("eine Stufe gehobener") && sys.includes("So wird ein Satz besser"));
   const n = nachbessernAnfrage({ schueler: luca, profil, inserat: "x", brief: inhalt }).system as string;
   assert.ok(n.includes("Formuliere jeden Satz neu") && n.includes("Streichen statt schönreden"));
 });

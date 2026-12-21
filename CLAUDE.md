@@ -92,7 +92,7 @@ Person, Datenbank.
 | `prompts/schreiben.md` | Systemprompt fürs Bewerbungsschreiben: 23 Regeln nach Merkblättern der Berufsberatungen, Aufbau, Ändern |
 | `prompts/muster/` | Musterbriefe erfundener Schüler, werden automatisch an den Schreib-Prompt angehängt (siehe LIESMICH.md) |
 | `prompts/schlank.md` | Kurzer Schreibauftrag (Standard): schreib den Brief, wie du es tun würdest, mit wenigen Grenzen |
-| `prompts/geschmack.md` | Unser Massstab: eine Stufe gehobener als ein typischer Sek-Schüler, Vorher-Nachher-Beispiele. Geht beim Schreiben, Nachbessern und in der Redaktion mit. Neue Beispiele hier ergänzen. |
+| `prompts/geschmack.md` | Unser Massstab: eine Stufe gehobener als ein typischer Sek-Schüler, fünf Prinzipien, was gestrichen wird. Geht beim Schreiben, Nachbessern und in der Redaktion mit. Kurz halten: Prinzipien statt Einzelbeispiele. |
 | `prompts/beurteilen.md` | Nachbessern: Opus beurteilt den fertigen Brief und schreibt ihn neu (Knopf in der Testansicht) |
 | `prompts/redaktion.md` | Redaktion: kurzer Prompt, der den Entwurf sprachlich überarbeitet (Standard) |
 | `prompts/pruefen.md` | Zweiter Durchgang: Prüfliste fürs Lektorat, Liste der Umformulierungen zur Bestätigung |
