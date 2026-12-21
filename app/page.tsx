@@ -119,7 +119,7 @@ export default function Seite() {
         body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis, story: stand.story ?? null, beruf: testDaten(stand.pid).beruf || null }),
       });
       const d = await antwortLesen(r);
-      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
+      if (!r.ok || d.fehler) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
       setZ((alt) => ({
         ...alt,
         msgs: [...stand.msgs, { r: "c", t: d.nachricht }],
@@ -168,7 +168,7 @@ export default function Seite() {
         }),
       });
       const d = await antwortLesen(r);
-      if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
+      if (!r.ok || d.fehler) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
       setZ((alt) => ({
         ...alt,
         msgs: [...stand.msgs, { r: "c", t: d.nachricht, b: d.brief.version }],

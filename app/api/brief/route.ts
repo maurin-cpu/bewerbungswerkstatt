@@ -51,26 +51,50 @@ export async function POST(req: Request) {
   if (a.data.modus !== "nachbessern" && a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage", detail: "Änderungswunsch fehlt" }, { status: 400 });
 
   const profil = profilBereinigen(a.data.profil);
+  const daten = a.data;
+  const arbeiten = async (): Promise<Record<string, unknown>> => {
   try {
-    const auftrag = { schueler, profil, inserat: a.data.inserat, brief: a.data.brief, wunsch: a.data.wunsch, story: a.data.story ?? null, msgs: a.data.mitChat ? a.data.msgs : undefined, plan: !!a.data.mitPlan };
+    const auftrag = { schueler, profil, inserat: daten.inserat, brief: daten.brief, wunsch: daten.wunsch, story: daten.story ?? null, msgs: daten.mitChat ? daten.msgs : undefined, plan: !!daten.mitPlan };
     let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined, plan: string | undefined;
-    if (a.data.modus === "nachbessern" && a.data.brief) {
-      ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: a.data.brief }));
-      entwurf = a.data.brief.absaetze.map((x) => x.text);
+    if (daten.modus === "nachbessern" && daten.brief) {
+      ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: daten.brief }));
+      entwurf = daten.brief.absaetze.map((x) => x.text);
     } else {
       ({ antwort, entwurf, verbrauch, plan } = await briefSchreiben(auftrag));
     }
-    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1), entwurf, beurteilung, plan };
-    const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, a.data.msgs, schueler));
-    return Response.json({ nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch });
+    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (daten.version ?? 0) + 1), entwurf, beurteilung, plan };
+    const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, daten.msgs, schueler));
+    return { nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch };
   } catch (e) {
-    if (e instanceof UngueltigeAntwort) return Response.json({ fehler: "antwort_ungueltig" }, { status: 502 });
-    if (e instanceof Anthropic.RateLimitError) return Response.json({ fehler: "zu_viele_anfragen" }, { status: 429 });
+    if (e instanceof UngueltigeAntwort) return { fehler: "antwort_ungueltig", http: 502 };
+    if (e instanceof Anthropic.RateLimitError) return { fehler: "zu_viele_anfragen", http: 429 };
     if (e instanceof Anthropic.APIError) {
       console.error("Anthropic API", e.status, e.message);
-      return Response.json({ fehler: "ki_fehler", status: e.status ?? null, detail: e.message.slice(0, 300) }, { status: 502 });
+      return { ...{ fehler: "ki_fehler", status: e.status ?? null, detail: e.message.slice(0, 300) }, http: 502 };
     }
     console.error(e);
-    return Response.json({ fehler: "unbekannt", detail: e instanceof Error ? e.message.slice(0, 300) : null }, { status: 500 });
+    return { ...{ fehler: "unbekannt", detail: e instanceof Error ? e.message.slice(0, 300) : null }, http: 500 };
   }
+  };
+
+  // Der Brief braucht oft über eine Minute. Damit die Verbindung nicht abbricht, schickt der Server
+  // alle paar Sekunden ein Leerzeichen und am Schluss das JSON (führende Leerzeichen stören JSON nicht).
+  // Fehler stehen im Feld «fehler», der HTTP-Status ist dann trotzdem 200.
+  const enc = new TextEncoder();
+  const stream = new ReadableStream<Uint8Array>({
+    async start(c) {
+      const takt = setInterval(() => c.enqueue(enc.encode(" ")), 5000);
+      c.enqueue(enc.encode(" "));
+      try {
+        c.enqueue(enc.encode(JSON.stringify(await arbeiten())));
+      } catch (e) {
+        console.error(e);
+        c.enqueue(enc.encode(JSON.stringify({ fehler: "unbekannt", http: 500 })));
+      } finally {
+        clearInterval(takt);
+        c.close();
+      }
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
 }
