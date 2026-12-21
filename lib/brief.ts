@@ -519,11 +519,22 @@ export function nachbessernAnfrage(a: Auftrag & { brief: BriefInhalt }): Anthrop
   } as Anthropic.MessageCreateParamsNonStreaming;
 }
 
-/** Trennt «BEURTEILUNG:» und «BRIEF:». */
+/**
+ * Trennt Beurteilung und Brief. Erwartet <beurteilung> und <brief>; versteht zur Sicherheit auch
+ * Überschriften wie «BEURTEILUNG:» und «**BRIEF:**» (mit oder ohne Fettschrift).
+ */
 export function beurteilungLesen(text: string): { beurteilung: string; brief: ReturnType<typeof schlankLesen> } {
-  const m = text.match(/BRIEF\s*:\s*\n([\s\S]*)$/i);
-  const beurteilung = (m ? text.slice(0, m.index) : "").replace(/^[\s\S]*?BEURTEILUNG\s*:\s*/i, "").trim();
-  return { beurteilung, brief: schlankLesen(m ? m[1] : text) };
+  const tagB = text.match(/<beurteilung>([\s\S]*?)<\/beurteilung>/i);
+  const tagF = text.match(/<brief>([\s\S]*?)(<\/brief>|$)/i);
+  if (tagF) return { beurteilung: (tagB?.[1] ?? "").trim(), brief: schlankLesen(tagF[1]) };
+  const ohneFett = text.replace(/\*\*/g, "");
+  const kopf = /^[ \t]*#*[ \t]*BRIEF[ \t]*:?[ \t]*$/im;
+  const inline = /(^|\n)[ \t]*#*[ \t]*BRIEF[ \t]*:[ \t]*/i;
+  const m = ohneFett.match(kopf) ?? ohneFett.match(inline);
+  const vor = m ? ohneFett.slice(0, m.index) : "";
+  const nach = m ? ohneFett.slice((m.index ?? 0) + m[0].length) : ohneFett;
+  const beurteilung = vor.replace(/^[\s\S]*?BEURTEILUNG[ \t]*:?/i, "").trim();
+  return { beurteilung, brief: schlankLesen(nach) };
 }
 
 export async function briefNachbessern(
@@ -532,7 +543,8 @@ export async function briefNachbessern(
 ): Promise<{ antwort: BriefAntwort; beurteilung: string; verbrauch: Verbrauch }> {
   const r = await client.messages.create(nachbessernAnfrage(a));
   const { beurteilung, brief } = beurteilungLesen(textAus(r));
-  if (brief.absaetze.length < 2) throw new UngueltigeAntwort("Die Überarbeitung von Opus hatte keine lesbaren Absätze.");
+  if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /BEURTEILUNG|<\/?brief>|^BRIEF\s*:/i.test(t)))
+    throw new UngueltigeAntwort("Die Überarbeitung von Opus liess sich nicht sauber vom Kommentar trennen.");
   const { antwort, verbrauch } = await umTextStrukturieren({ ...a, wunsch: undefined }, brief, zaehlen(r.usage), client);
   return { antwort, beurteilung, verbrauch };
 }

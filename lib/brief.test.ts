@@ -171,3 +171,14 @@ test("Nachbessern: Opus beurteilt und schreibt neu, Beurteilung und Brief werden
   assert.deepEqual(r.antwort.brief.absaetze.map((x) => x.text), ["Neu eins.", "Neu zwei.", "Neu drei."]);
   assert.ok(r.beurteilung.includes("überladen"));
 });
+
+test("beurteilungLesen versteht Tags und fette Überschriften wie im echten Lauf", () => {
+  const mitTags = beurteilungLesen("<beurteilung>\n- gut\n</beurteilung>\n<brief>\nBetreff: B\nAnrede: A\n\nEins.\n\nZwei.\n</brief>");
+  assert.equal(mitTags.beurteilung, "- gut");
+  assert.deepEqual(mitTags.brief.absaetze, ["Eins.", "Zwei."]);
+  assert.equal(mitTags.brief.betreff, "B");
+  const fett = beurteilungLesen("**BEURTEILUNG:** - **Gut:** Bezug echt. - **Schief:** Satz.\n**BRIEF:**\nBetreff: Bewerbung\nAnrede: Sehr geehrte Damen und Herren\n\nAuf Yousty …\n\nMit Videos …\n\nIch würde mich freuen.");
+  assert.ok(fett.beurteilung.startsWith("- Gut: Bezug echt."));
+  assert.equal(fett.brief.anrede, "Sehr geehrte Damen und Herren");
+  assert.deepEqual(fett.brief.absaetze, ["Auf Yousty …", "Mit Videos …", "Ich würde mich freuen."]);
+});

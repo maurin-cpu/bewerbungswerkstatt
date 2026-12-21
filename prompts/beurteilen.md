@@ -10,13 +10,14 @@ Nur diese Grenzen:
 - Schreib wie ein sprachlich sehr guter 15-Jähriger, nicht wie ein Erwachsener.
 - Hochdeutsch mit Schweizer Schreibweise (ss statt ß), Beruf mit EFZ oder EBA wie im Inserat, 150 bis 230 Wörter, Schluss mit genau einer Bitte.
 
-Antworte genau in diesem Format:
+Antworte genau in diesem Format, ohne Fettschrift und ohne Markdown:
 
-BEURTEILUNG:
-(deine Einschätzung in 3 bis 8 kurzen Punkten, was gut ist und was du änderst)
-
-BRIEF:
+<beurteilung>
+(deine Einschätzung in 3 bis 8 kurzen Punkten, je eine Zeile mit «- » am Anfang)
+</beurteilung>
+<brief>
 Betreff: …
 Anrede: …
 
 (die Absätze zwischen Anrede und Gruss, getrennt durch eine Leerzeile)
+</brief>
