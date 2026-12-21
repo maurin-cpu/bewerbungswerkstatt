@@ -182,16 +182,12 @@ export default function Seite() {
   /** Bewerbung schreiben (ohne Wunsch) oder nach dem Wunsch des Schülers ändern. */
   async function briefAnfordern(stand: Zustand, wunsch?: string, modus?: "nachbessern") {
     let letzter: Stand | null = null;
+    let wo = "die Anfrage wurde noch nicht geschickt";
     setBriefStand(null);
     setBusy(true);
     setFehler("");
     try {
-      const r = await fetch("/api/brief", {
-        method: "POST",
-        // Nach fünf Minuten gibt die App auf, statt endlos zu warten.
-        signal: AbortSignal.timeout(300_000),
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+      const koerper = JSON.stringify({
           pid: stand.pid,
           msgs: stand.msgs,
           profil: stand.profil,
@@ -204,8 +200,16 @@ export default function Seite() {
           modus,
           mitChat,
           mitPlan,
-        }),
+        });
+      wo = `Anfrage (${Math.round(koerper.length / 1024)} KB) geschickt, der Server hat nicht einmal begonnen zu antworten`;
+      const r = await fetch("/api/brief", {
+        method: "POST",
+        // Nach fünf Minuten gibt die App auf, statt endlos zu warten.
+        signal: AbortSignal.timeout(300_000),
+        headers: { "content-type": "application/json" },
+        body: koerper,
       });
+      wo = `der Server hat mit ${r.status} (${r.headers.get("content-type") ?? "ohne Typ"}) begonnen zu antworten, aber keine Zeile geschickt`;
       const d = await briefAntwortLesen(r, (s) => {
         letzter = s;
         setBriefStand(s);
@@ -223,7 +227,7 @@ export default function Seite() {
         log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}${mitChat ? " (Opus las den Chat mit)" : ""}${mitPlan ? " (mit Plan)" : ""}`, ...alt.log],
       }));
     } catch (e) {
-      setFehler(e instanceof DOMException && e.name === "TimeoutError" ? `Der Brief hat länger als fünf Minuten gebraucht. Letzter Stand: ${letzter ? standText(letzter) : "keine Antwort vom Server"}.` : e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
+      setFehler(e instanceof DOMException && e.name === "TimeoutError" ? `Der Brief hat länger als fünf Minuten gebraucht. Letzter Stand: ${letzter ? standText(letzter) : wo}.` : e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
     } finally {
       setBusy(false);
       setBriefStand(null);
