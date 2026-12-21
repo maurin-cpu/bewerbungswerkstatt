@@ -17,6 +17,11 @@ type Props = {
   briefOeffnen: () => void;
   /** Opus fragt «Wie findest du dieses Schreiben?», beurteilt und schreibt den Brief neu. */
   nachbessern?: () => void;
+  /** Testmodus: KI spielt den Schüler. */
+  kiSchueler: boolean;
+  kiUmschalten: () => void;
+  kiZaehler: number;
+  kiHinweis: string;
 };
 
 function Pruef({ p }: { p?: Pruefung }) {
@@ -97,6 +102,13 @@ export function Testansicht(p: Props) {
             Zeugnis ansehen
           </button>
         </div>
+        <div className="ctrl">
+          <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Die KI spielt den gewählten Testschüler als mittelmässigen Realschüler und antwortet automatisch auf den Coach. Hält beim Inserat, beim fertigen Profil und beim Brief an, spätestens nach 40 Antworten.">
+            <input type="checkbox" checked={p.kiSchueler} onChange={p.kiUmschalten} />
+            KI antwortet als Schüler{p.kiSchueler ? ` (${p.kiZaehler} Antworten)` : ""}
+          </label>
+        </div>
+        {p.kiHinweis && <p className="legend">{p.kiHinweis}</p>}
         <div className="ctrl">
           <button className="sbtn" onClick={p.phaseB}>
             Phase B jetzt

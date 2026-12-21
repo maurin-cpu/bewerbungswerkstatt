@@ -13,6 +13,7 @@ import { runde, MODELL } from "../lib/coach";
 import { briefPruefen, briefSchreiben, briefZusammensetzen } from "../lib/brief";
 import { briefAlsText } from "../lib/briefText";
 import { findeSchueler } from "../lib/daten";
+import { schuelerAntworten } from "../lib/schuelerKi";
 import { aenderungenAnwenden, checklisteAnwenden, profilPruefen } from "../lib/profil";
 import { leeresProfil, THEMEN, type Checkliste, type Nachricht, type Phase, type Story } from "../lib/schema";
 
@@ -34,25 +35,10 @@ const inserat = { label: inseratDatei, text: readFileSync(inseratDatei, "utf8").
 
 const client = new Anthropic();
 
+// Dieselbe Rolle wie im Testmodus der App (prompts/schueler.md): mittelmässiger Realschüler.
 async function schuelerAntwort(msgs: Nachricht[], vorschlaege: string[]): Promise<string> {
-  const verlauf = msgs.map((m) => (m.r === "c" ? `Coach: ${m.t}` : `Du: ${m.t}`)).join("\n");
-  const res = await client.messages.create({
-    model: MODELL,
-    max_tokens: 200,
-    system:
-      `Du spielst einen Schweizer Sekundarschüler in einem Test. ${schueler!.rolle}\n` +
-      `Dein Lebenslauf:\n${schueler!.lebenslauf}\nDein Zeugnis:\n${schueler!.zeugnis}\n` +
-      "Erfinde passende, realistische Details zu deinem Alltag, bleib dabei aber bei deiner Rolle. " +
-      "Schreib wie ein 14-Jähriger am Handy: kurz, locker, manchmal in Mundart. Antworte nur mit deiner Nachricht.",
-    messages: [
-      {
-        role: "user",
-        content: `${verlauf}\n\n${vorschlaege.length ? `Antippvorschläge: ${vorschlaege.join(" | ")}\n` : ""}Deine nächste Nachricht:`,
-      },
-    ],
-  });
-  const b = res.content.find((x) => x.type === "text");
-  return b && "text" in b ? b.text.trim() : "weiss nicht";
+  const { text } = await schuelerAntworten(schueler!, msgs, vorschlaege, client);
+  return text;
 }
 
 async function main() {

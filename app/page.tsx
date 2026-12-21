@@ -51,6 +51,12 @@ export default function Seite() {
   const [sprache, setSprache] = useState(false);
   const chat = useRef<HTMLElement>(null);
   const erkenner = useRef<Erkenner | null>(null);
+  // Testmodus: Die KI spielt den Schüler (standardmässig aus, nur in der Testansicht einschaltbar).
+  const [kiSchueler, setKiSchueler] = useState(false);
+  const [kiZaehler, setKiZaehler] = useState(0);
+  const [kiHinweis, setKiHinweis] = useState("");
+  const [kiDenkt, setKiDenkt] = useState(false);
+  const kiLetzte = useRef(-1);
 
   useEffect(() => {
     fetch("/api/login")
@@ -243,6 +249,45 @@ export default function Seite() {
   if (zugang === "pruefe") return null;
   if (zugang === "nein") return <Anmeldung fertig={() => setZugang("ja")} />;
 
+  // KI-Schüler: antwortet automatisch auf jede neue Coach-Nachricht, bis Inserat, Profil fertig oder Brief.
+  useEffect(() => {
+    if (!kiSchueler || busy || kiDenkt || !geladen) return;
+    const letzte = z.msgs[z.msgs.length - 1];
+    if (!letzte || letzte.r !== "c") return;
+    if (z.brief) return setKiHinweis("Der Brief ist da. Der KI-Schüler macht Pause.");
+    if (z.phase === "inserat") return setKiHinweis("Bitte das Inserat einfügen, danach antwortet die KI weiter.");
+    if (z.phase === "fertig") return setKiHinweis("Profil fertig. Jetzt «Bewerbung schreiben lassen».");
+    if (kiLetzte.current === z.msgs.length) return;
+    if (kiZaehler >= 40) {
+      setKiSchueler(false);
+      return setKiHinweis("Nach 40 Antworten angehalten. Zum Weitermachen wieder einschalten.");
+    }
+    kiLetzte.current = z.msgs.length;
+    setKiHinweis("");
+    const t = setTimeout(async () => {
+      setKiDenkt(true);
+      try {
+        const r = await fetch("/api/schueler", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ pid: z.pid, msgs: z.msgs, vorschlaege: z.sugg ?? [] }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(kiFehlerText(d));
+        setKiZaehler((n) => n + 1);
+        senden(d.text);
+        setZ((alt) => ({ ...alt, verbrauch: [...alt.verbrauch, d.verbrauch] }));
+      } catch (e) {
+        setKiSchueler(false);
+        setKiHinweis(`KI-Schüler angehalten: ${e instanceof Error ? e.message : "Fehler"}`);
+      } finally {
+        setKiDenkt(false);
+      }
+    }, 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kiSchueler, busy, kiDenkt, geladen, z.msgs.length, z.phase, z.brief]);
+
   // Den fertigen Brief sieht der Schüler erst, wenn er die umformulierten Sätze bestätigt hat.
   const briefFreigegeben = !!z.brief && (z.brief.bestaetigt || !(z.brief.umformuliert?.length ?? 0));
   const aus = busy || z.phase === "inserat" || !z.started || (z.phase === "fertig" && !z.brief);
@@ -425,6 +470,15 @@ export default function Seite() {
           zeigeNachricht={zeigeNachricht}
           briefJetzt={z.inserat && !busy ? briefStarten : undefined}
           nachbessern={z.brief && z.inserat && !busy ? () => briefAnfordern(z, undefined, "nachbessern") : undefined}
+          kiSchueler={kiSchueler}
+          kiUmschalten={() => {
+            setKiSchueler((an) => !an);
+            setKiZaehler(0);
+            setKiHinweis("");
+            kiLetzte.current = -1;
+          }}
+          kiZaehler={kiZaehler}
+          kiHinweis={kiDenkt ? "Die KI schreibt als Schüler …" : kiHinweis}
           briefOeffnen={() => setBriefOffen(true)}
         />
       )}

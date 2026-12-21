@@ -67,6 +67,10 @@ Person, Datenbank.
 - **Nachbessern** (Knopf in der Testansicht, `prompts/beurteilen.md`): Opus bekommt den fertigen
   Brief mit der Frage «Wie findest du dieses Schreiben?», beurteilt ihn und schreibt ihn neu. Die
   Beurteilung steht in der Testansicht. Manueller Schritt fürs Team, nicht für Schüler.
+- **KI-Schüler** (Testmodus, Schalter in der Testansicht, standardmässig aus): Die KI spielt den
+  gewählten Testschüler als mittelmässigen Realschüler (`prompts/schueler.md`, `lib/schuelerKi.ts`,
+  `app/api/schueler`) und antwortet automatisch auf den Coach. Hält beim Inserat, beim fertigen
+  Profil und beim Brief an, spätestens nach 40 Antworten. Modell über `SCHUELER_MODEL`.
 - **Story-Plan** (`Story` in `lib/schema.ts`): Der Coach führt Leitgedanke, Betrieb, Motivation und
   2–3 Belegszenen mit je vier Teilen (Situation, Handlung, Ergebnis, Bezug). Die Testansicht zeigt,
   welche Teile fehlen. Umformulierte Sätze bestätigt der Schüler,
@@ -96,6 +100,8 @@ Person, Datenbank.
 | `components/BriefDokument.tsx` | Brief als A4-Seite, Text kopieren |
 | `app/page.tsx` | Schülersicht (Chat) |
 | `components/Testansicht.tsx` | Testansicht fürs Team |
+| `prompts/schueler.md` | Rolle des KI-Schülers im Testmodus: mittelmässiger Realschüler, antwortet nicht immer perfekt |
+| `lib/schuelerKi.ts` | Antwort des KI-Schülers (Testmodus und Simulation) |
 | `scripts/simulate.ts` | Automatischer Test: eine zweite KI spielt einen Testschüler |
 
 ## Befehle
