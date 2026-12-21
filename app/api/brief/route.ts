@@ -23,6 +23,8 @@ const Anfrage = z.object({
   beruf: z.string().max(120).nullish(),
   /** «nachbessern»: Opus beurteilt den Brief und schreibt ihn neu (Knopf in der Testansicht). */
   modus: z.enum(["schreiben", "nachbessern"]).optional(),
+  /** Testschalter: Opus bekommt beim Schreiben den Chatverlauf als Hauptquelle. */
+  mitChat: z.boolean().optional(),
 });
 
 /** Schreibt das Bewerbungsschreiben aus dem Profil, oder ändert es nach dem Wunsch des Schülers. */
@@ -48,7 +50,7 @@ export async function POST(req: Request) {
 
   const profil = profilBereinigen(a.data.profil);
   try {
-    const auftrag = { schueler, profil, inserat: a.data.inserat, brief: a.data.brief, wunsch: a.data.wunsch, story: a.data.story ?? null };
+    const auftrag = { schueler, profil, inserat: a.data.inserat, brief: a.data.brief, wunsch: a.data.wunsch, story: a.data.story ?? null, msgs: a.data.mitChat ? a.data.msgs : undefined };
     let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined;
     if (a.data.modus === "nachbessern" && a.data.brief) {
       ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: a.data.brief }));

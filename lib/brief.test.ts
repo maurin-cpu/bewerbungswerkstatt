@@ -189,3 +189,11 @@ test("Unser Massstab (geschmack.md) geht beim Schreiben und beim Nachbessern mit
   const n = nachbessernAnfrage({ schueler: luca, profil, inserat: "x", brief: inhalt }).system as string;
   assert.ok(n.includes("Formuliere jeden Satz neu") && n.includes("Streichen statt schönreden"));
 });
+
+test("Schalter «Opus liest den Chat mit»: Chatverlauf als Hauptquelle, sonst nicht", () => {
+  const msgs = [{ r: "c" as const, t: "Was machst du gern?" }, { r: "s" as const, t: "fifa und so" }, { r: "s" as const, t: "(Inserat eingefügt)" }];
+  const inhalt2 = (a: ReturnType<typeof schlankAnfrage>) => a.messages[0].content as string;
+  const mit = inhalt2(schlankAnfrage({ schueler: luca, profil, inserat: "x", msgs }));
+  assert.ok(mit.includes("Schüler (N1): fifa und so") && mit.includes("Hauptquelle") && !mit.includes("Inserat eingefügt"));
+  assert.ok(!inhalt2(schlankAnfrage({ schueler: luca, profil, inserat: "x" })).includes("Hauptquelle"));
+});

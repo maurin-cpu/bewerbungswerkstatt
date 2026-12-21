@@ -18,6 +18,8 @@ type Props = {
   /** Opus fragt «Wie findest du dieses Schreiben?», beurteilt und schreibt den Brief neu. */
   nachbessern?: () => void;
   /** Testmodus: KI spielt den Schüler. */
+  mitChat: boolean;
+  mitChatUmschalten: () => void;
   kiSchueler: boolean;
   kiUmschalten: () => void;
   kiZaehler: number;
@@ -144,6 +146,12 @@ export function Testansicht(p: Props) {
           </label>
         </div>
         {p.kiHinweis && <p className="legend">{p.kiHinweis}</p>}
+        <div className="ctrl">
+          <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Opus bekommt beim Schreiben den ganzen Chatverlauf als Hauptquelle und wählt die Szenen selbst nach dem Inserat aus. Ohne Häkchen schreibt es nur aus Story-Plan und Profil. Gilt für den nächsten Brief.">
+            <input type="checkbox" checked={p.mitChat} onChange={p.mitChatUmschalten} />
+            Opus liest den Chat mit
+          </label>
+        </div>
         <div className="ctrl">
           <button className="sbtn" onClick={p.phaseB}>
             Phase B jetzt

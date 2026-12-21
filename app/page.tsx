@@ -58,6 +58,8 @@ export default function Seite() {
   const [kiHinweis, setKiHinweis] = useState("");
   const [kiDenkt, setKiDenkt] = useState(false);
   const kiLetzte = useRef(-1);
+  // Testschalter: Opus bekommt beim Schreiben den Chatverlauf mit (standardmässig aus).
+  const [mitChat, setMitChat] = useState(false);
   // Testdaten pro Testschüler (Beruf, Inserat), in der Testansicht gesetzt.
   const [td, setTd] = useState<TestDaten>({ beruf: "", inserat: "" });
   useEffect(() => {
@@ -145,6 +147,7 @@ export default function Seite() {
           version: stand.brief?.version ?? 0,
           wunsch,
           modus,
+          mitChat,
         }),
       });
       const d = await r.json();
@@ -157,7 +160,7 @@ export default function Seite() {
         sugg: d.vorschlaege?.length ? d.vorschlaege : d.brief.umformuliert?.length ? BESTAETIGEN : BRIEF_VORSCHLAEGE,
         multi: false,
         verbrauch: [...alt.verbrauch, d.verbrauch],
-        log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}`, ...alt.log],
+        log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}${mitChat ? " (Opus las den Chat mit)" : ""}`, ...alt.log],
       }));
     } catch (e) {
       setFehler(e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
@@ -489,6 +492,8 @@ export default function Seite() {
           zeigeNachricht={zeigeNachricht}
           briefJetzt={z.inserat && !busy ? briefStarten : undefined}
           nachbessern={z.brief && z.inserat && !busy ? () => briefAnfordern(z, undefined, "nachbessern") : undefined}
+          mitChat={mitChat}
+          mitChatUmschalten={() => setMitChat((an) => !an)}
           kiSchueler={kiSchueler}
           kiUmschalten={() => {
             setKiSchueler((an) => !an);

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { kosten, MODELL, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
 import type { Testschueler } from "./daten";
 import type { Pruefung } from "./profil";
-import type { Profil, Story } from "./schema";
+import type { Nachricht, Profil, Story } from "./schema";
 
 /** Modell fürs Schreiben. Standard: Opus 5.5, weil hier Sprache und Auswahl am meisten zählen. Der Chat bleibt bei COACH_MODEL. */
 export const BRIEF_MODELL = process.env.BRIEF_MODEL || "claude-opus-5-5";
@@ -141,7 +141,18 @@ export type Auftrag = {
   brief?: BriefInhalt;
   wunsch?: string;
   story?: Story | null;
+  /** Testschalter «Opus liest den Chat mit»: der Chatverlauf als Hauptquelle fürs Schreiben. */
+  msgs?: Nachricht[];
 };
+
+/** Chatverlauf für Opus: Schülernachrichten nummeriert, technische Zeilen weggelassen. */
+export function chatFuerBrief(msgs: Nachricht[]): string {
+  let n = 0;
+  return msgs
+    .filter((m) => m.t.trim() && !m.b && m.t !== "(Inserat eingefügt)")
+    .map((m) => (m.r === "c" ? `Coach: ${m.t}` : `Schüler (N${++n}): ${m.t}`))
+    .join("\n");
+}
 
 /**
  * Baut die Anfrage. Feste Teile zuerst (Schreib-Guideline, Unterlagen und Inserat), damit
@@ -384,6 +395,12 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
       {
         role: "user",
         content:
+          (a.msgs?.length
+            ? `GESPRÄCH MIT DEM SCHÜLER (deine Hauptquelle):\n${chatFuerBrief(a.msgs)}\n\n` +
+              "Wähl selbst aus dem Gespräch die Szenen, die am besten zu dem passen, was der Betrieb laut Inserat am meisten sucht. " +
+              "Fakten über den Schüler sind nur seine eigenen Aussagen, nicht die des Coachs. Verwende nichts Heikles (Familie, Gesundheit, Herkunft) " +
+              "und nichts, was der Schüler zurückgenommen oder korrigiert hat. Story-Plan und Profil unten sind nur Notizen des Coachs.\n\n"
+            : "") +
           `STORY-PLAN AUS DEM GESPRÄCH: ${a.story ? JSON.stringify(a.story) : "(keiner)"}\n\n` +
           `FAKTEN AUS DEM GESPRÄCH (Profil): ${JSON.stringify(profilFuerBrief(a.profil))}` +
           bisher,

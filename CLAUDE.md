@@ -75,6 +75,9 @@ Person, Datenbank.
   gespeichert, bleiben nach «Neu starten». Der Beruf ersetzt den Wunschberuf im Lebenslauf
   (`mitBeruf` in `lib/daten.ts`) für Coach, KI-Schüler und Brief. Das Inserat wird eingefügt,
   sobald der Coach danach fragt (automatisch im Modus «KI antwortet als Schüler», sonst per Knopf).
+- **Testschalter «Opus liest den Chat mit»** (Testansicht, standardmässig aus): Opus bekommt beim
+  Schreiben zusätzlich den Chatverlauf als Hauptquelle (`chatFuerBrief` in `lib/brief.ts`) und wählt
+  die Szenen selbst nach dem Inserat. Zum Vergleichen mit dem Schreiben nur aus Story-Plan und Profil.
 - **Story-Plan** (`Story` in `lib/schema.ts`): Der Coach führt Leitgedanke, Betrieb, Motivation und
   2–3 Belegszenen mit je vier Teilen (Situation, Handlung, Ergebnis, Bezug). Die Testansicht zeigt,
   welche Teile fehlen. Umformulierte Sätze bestätigt der Schüler,
