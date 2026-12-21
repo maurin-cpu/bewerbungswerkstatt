@@ -78,6 +78,9 @@ Person, Datenbank.
 - **Testschalter «Opus liest den Chat mit»** (Testansicht, standardmässig aus): Opus bekommt beim
   Schreiben zusätzlich den Chatverlauf als Hauptquelle (`chatFuerBrief` in `lib/brief.ts`) und wählt
   die Szenen selbst nach dem Inserat. Zum Vergleichen mit dem Schreiben nur aus Story-Plan und Profil.
+- **Testschalter «Opus plant zuerst»** (Testansicht, standardmässig aus, `prompts/plan.md`): Opus
+  füllt vor dem Brief ein festes Gerüst aus (Betrieb sucht, warum dieser Betrieb, warum dieser Beruf,
+  pro Anforderung die beste Szene, Weggelassenes, Lücken). Der Plan steht in der Testansicht.
 - **Story-Plan** (`Story` in `lib/schema.ts`): Der Coach führt Leitgedanke, Betrieb, Motivation und
   2–3 Belegszenen mit je vier Teilen (Situation, Handlung, Ergebnis, Bezug). Die Testansicht zeigt,
   welche Teile fehlen. Umformulierte Sätze bestätigt der Schüler,

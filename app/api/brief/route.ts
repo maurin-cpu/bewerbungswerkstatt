@@ -25,6 +25,8 @@ const Anfrage = z.object({
   modus: z.enum(["schreiben", "nachbessern"]).optional(),
   /** Testschalter: Opus bekommt beim Schreiben den Chatverlauf als Hauptquelle. */
   mitChat: z.boolean().optional(),
+  /** Testschalter: Opus füllt vor dem Brief ein festes Gerüst (Plan) aus. */
+  mitPlan: z.boolean().optional(),
 });
 
 /** Schreibt das Bewerbungsschreiben aus dem Profil, oder ändert es nach dem Wunsch des Schülers. */
@@ -50,15 +52,15 @@ export async function POST(req: Request) {
 
   const profil = profilBereinigen(a.data.profil);
   try {
-    const auftrag = { schueler, profil, inserat: a.data.inserat, brief: a.data.brief, wunsch: a.data.wunsch, story: a.data.story ?? null, msgs: a.data.mitChat ? a.data.msgs : undefined };
-    let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined;
+    const auftrag = { schueler, profil, inserat: a.data.inserat, brief: a.data.brief, wunsch: a.data.wunsch, story: a.data.story ?? null, msgs: a.data.mitChat ? a.data.msgs : undefined, plan: !!a.data.mitPlan };
+    let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined, plan: string | undefined;
     if (a.data.modus === "nachbessern" && a.data.brief) {
       ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: a.data.brief }));
       entwurf = a.data.brief.absaetze.map((x) => x.text);
     } else {
-      ({ antwort, entwurf, verbrauch } = await briefSchreiben(auftrag));
+      ({ antwort, entwurf, verbrauch, plan } = await briefSchreiben(auftrag));
     }
-    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1), entwurf, beurteilung };
+    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1), entwurf, beurteilung, plan };
     const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, a.data.msgs, schueler));
     return Response.json({ nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch });
   } catch (e) {

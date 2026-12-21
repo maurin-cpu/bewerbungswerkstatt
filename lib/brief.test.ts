@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankAnfrage, nachbessernAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, planLesen, schlankAnfrage, nachbessernAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -196,4 +196,14 @@ test("Schalter «Opus liest den Chat mit»: Chatverlauf als Hauptquelle, sonst n
   const mit = inhalt2(schlankAnfrage({ schueler: luca, profil, inserat: "x", msgs }));
   assert.ok(mit.includes("Schüler (N1): fifa und so") && mit.includes("Hauptquelle") && !mit.includes("Inserat eingefügt"));
   assert.ok(!inhalt2(schlankAnfrage({ schueler: luca, profil, inserat: "x" })).includes("Hauptquelle"));
+});
+
+test("Schalter «Opus plant zuerst»: Gerüst im Auftrag, Plan und Brief werden getrennt", () => {
+  const inh = (a: ReturnType<typeof schlankAnfrage>) => a.messages[0].content as string;
+  assert.ok(inh(schlankAnfrage({ schueler: luca, profil, inserat: "x", plan: true })).includes("<plan>"));
+  assert.ok(!inh(schlankAnfrage({ schueler: luca, profil, inserat: "x" })).includes("<plan>"));
+  const l = planLesen("<plan>\nBetrieb sucht: 1. Beratung\nZu 1: Neuer im Training (N13)\n</plan>\n<brief>\nBetreff: B\nAnrede: A\n\nEins.\n\nZwei.\n</brief>");
+  assert.ok(l.plan.startsWith("Betrieb sucht") && l.plan.includes("N13"));
+  assert.deepEqual(l.brief.absaetze, ["Eins.", "Zwei."]);
+  assert.equal(planLesen("Betreff: B\nAnrede: A\n\nEins.\n\nZwei.").plan, "");
 });

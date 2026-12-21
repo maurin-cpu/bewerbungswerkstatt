@@ -20,6 +20,8 @@ type Props = {
   /** Testmodus: KI spielt den Schüler. */
   mitChat: boolean;
   mitChatUmschalten: () => void;
+  mitPlan: boolean;
+  mitPlanUmschalten: () => void;
   kiSchueler: boolean;
   kiUmschalten: () => void;
   kiZaehler: number;
@@ -150,6 +152,10 @@ export function Testansicht(p: Props) {
           <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Opus bekommt beim Schreiben den ganzen Chatverlauf als Hauptquelle und wählt die Szenen selbst nach dem Inserat aus. Ohne Häkchen schreibt es nur aus Story-Plan und Profil. Gilt für den nächsten Brief.">
             <input type="checkbox" checked={p.mitChat} onChange={p.mitChatUmschalten} />
             Opus liest den Chat mit
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Opus füllt vor dem Brief ein festes Gerüst aus: was der Betrieb sucht, warum dieser Betrieb, warum dieser Beruf, pro Anforderung die beste Szene. Der Plan steht danach unter dem Brief in der Testansicht. Am besten zusammen mit «Opus liest den Chat mit».">
+            <input type="checkbox" checked={p.mitPlan} onChange={p.mitPlanUmschalten} />
+            Opus plant zuerst
           </label>
         </div>
         <div className="ctrl">
@@ -448,6 +454,14 @@ export function Testansicht(p: Props) {
                 Opus beurteilen und nachbessern lassen
               </button>
             </div>
+            {z.brief.plan && (
+              <details className="item" open>
+                <summary>Plan von Opus (Version {z.brief.version})</summary>
+                <div className="q" style={{ whiteSpace: "pre-wrap" }}>
+                  {z.brief.plan}
+                </div>
+              </details>
+            )}
             {z.brief.beurteilung && (
               <details className="item" open>
                 <summary>Beurteilung von Opus (Version {z.brief.version})</summary>

@@ -92,6 +92,8 @@ export type Brief = BriefInhalt & {
   entwurf?: string[];
   /** Beurteilung von Opus beim Nachbessern (Knopf in der Testansicht). */
   beurteilung?: string;
+  /** Plan von Opus vor dem Schreiben (Testschalter «Opus plant zuerst»). */
+  plan?: string;
   version: number;
 };
 
@@ -143,6 +145,8 @@ export type Auftrag = {
   story?: Story | null;
   /** Testschalter «Opus liest den Chat mit»: der Chatverlauf als Hauptquelle fürs Schreiben. */
   msgs?: Nachricht[];
+  /** Testschalter «Opus plant zuerst»: Opus füllt vor dem Brief ein festes Gerüst aus. */
+  plan?: boolean;
 };
 
 /** Chatverlauf für Opus: Schülernachrichten nummeriert, technische Zeilen weggelassen. */
@@ -403,7 +407,8 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
             : "") +
           `STORY-PLAN AUS DEM GESPRÄCH: ${a.story ? JSON.stringify(a.story) : "(keiner)"}\n\n` +
           `FAKTEN AUS DEM GESPRÄCH (Profil): ${JSON.stringify(profilFuerBrief(a.profil))}` +
-          bisher,
+          bisher +
+          (a.plan ? `\n\n${promptDatei("plan.md").trim()}` : ""),
       },
     ],
   } as Anthropic.MessageCreateParamsNonStreaming;
@@ -509,12 +514,23 @@ const textAus = (r: Anthropic.Message) =>
     .trim();
 
 /** Ablauf «schlank»: Opus schreibt frei, Sonnet füllt das Schema, der Code übernimmt den Text von Opus unverändert. */
-async function schlankSchreiben(a: Auftrag, client: Anthropic): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch }> {
+/** Trennt <plan> und <brief>. Ohne Tags gilt der ganze Text als Brief. */
+export function planLesen(text: string): { plan: string; brief: ReturnType<typeof schlankLesen> } {
+  const plan = text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1].trim() ?? "";
+  const b = text.match(/<brief>([\s\S]*?)(<\/brief>|$)/i)?.[1] ?? text.replace(/<plan>[\s\S]*?<\/plan>/i, "");
+  return { plan, brief: schlankLesen(b) };
+}
+
+async function schlankSchreiben(
+  a: Auftrag,
+  client: Anthropic,
+): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
   const r = await client.messages.create(schlankAnfrage(a));
-  const brief = schlankLesen(textAus(r));
-  if (brief.absaetze.length < 2) throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
+  const { plan, brief } = planLesen(textAus(r));
+  if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /<\/?(plan|brief)>/i.test(t)))
+    throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
   const { antwort, verbrauch } = await umTextStrukturieren(a, brief, zaehlen(r.usage), client);
-  return { antwort, entwurf: [], verbrauch };
+  return { antwort, entwurf: [], verbrauch, plan: plan || undefined };
 }
 
 /* ---------- Nachbessern (Knopf in der Testansicht) ---------- */
@@ -573,7 +589,7 @@ export async function briefNachbessern(
 export async function briefSchreiben(
   a: Auftrag,
   client = new Anthropic(),
-): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch }> {
+): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
   if (briefAblauf() === "schlank") return schlankSchreiben(a, client);
   const e = await rufen(briefAnfrage(a), client);
   const opus = { ...e.u };
