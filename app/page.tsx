@@ -111,7 +111,7 @@ export default function Seite() {
   }, []);
 
   /** Bewerbung schreiben (ohne Wunsch) oder nach dem Wunsch des Schülers ändern. */
-  async function briefAnfordern(stand: Zustand, wunsch?: string) {
+  async function briefAnfordern(stand: Zustand, wunsch?: string, modus?: "nachbessern") {
     setBusy(true);
     setFehler("");
     try {
@@ -124,9 +124,10 @@ export default function Seite() {
           profil: stand.profil,
           inserat: stand.inserat,
           story: stand.story ?? null,
-          brief: wunsch && stand.brief ? stand.brief : undefined,
+          brief: (wunsch || modus) && stand.brief ? stand.brief : undefined,
           version: stand.brief?.version ?? 0,
           wunsch,
+          modus,
         }),
       });
       const d = await r.json();
@@ -139,7 +140,7 @@ export default function Seite() {
         sugg: d.vorschlaege?.length ? d.vorschlaege : d.brief.umformuliert?.length ? BESTAETIGEN : BRIEF_VORSCHLAEGE,
         multi: false,
         verbrauch: [...alt.verbrauch, d.verbrauch],
-        log: [`Bewerbung Version ${d.brief.version}${wunsch ? `: ${wunsch}` : " geschrieben"}`, ...alt.log],
+        log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}`, ...alt.log],
       }));
     } catch (e) {
       setFehler(e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
@@ -423,6 +424,7 @@ export default function Seite() {
           }
           zeigeNachricht={zeigeNachricht}
           briefJetzt={z.inserat && !busy ? briefStarten : undefined}
+          nachbessern={z.brief && z.inserat && !busy ? () => briefAnfordern(z, undefined, "nachbessern") : undefined}
           briefOeffnen={() => setBriefOffen(true)}
         />
       )}

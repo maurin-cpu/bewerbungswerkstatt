@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankLesen, beilagenErgaenzen, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -152,4 +152,22 @@ test("Beilagen: Lebenslauf und Zeugnisse werden immer ergänzt", () => {
   assert.deepEqual(beilagenErgaenzen(["Lebenslauf"]), ["Lebenslauf", "Zeugnisse"]);
   assert.deepEqual(beilagenErgaenzen([]), ["Lebenslauf", "Zeugnisse"]);
   assert.deepEqual(beilagenErgaenzen(["Lebenslauf", "Zeugnis 2. Sek", "Multicheck"]), ["Lebenslauf", "Zeugnis 2. Sek", "Multicheck"]);
+});
+
+test("Nachbessern: Opus beurteilt und schreibt neu, Beurteilung und Brief werden getrennt", async () => {
+  const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const opusText = "BEURTEILUNG:\n- Bezug zum Betrieb gut\n- dritter Absatz überladen\n\nBRIEF:\nBetreff: Bewerbung\nAnrede: Sehr geehrte Damen und Herren\n\nNeu eins.\n\nNeu zwei.\n\nNeu drei.";
+  const l = beurteilungLesen(opusText);
+  assert.ok(l.beurteilung.startsWith("- Bezug zum Betrieb gut") && !l.beurteilung.includes("BRIEF"));
+  assert.deepEqual(l.brief.absaetze, ["Neu eins.", "Neu zwei.", "Neu drei."]);
+  const antworten = [
+    { content: [{ type: "text", text: opusText }], usage },
+    { content: [{ type: "tool_use", id: "s", name: "bewerbung", input: { nachricht: "Stimmt das so?", brief: inhalt } }], usage },
+  ];
+  const anfragen: Array<Record<string, unknown>> = [];
+  const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
+  const r = await briefNachbessern({ schueler: luca, profil, inserat: "Inserat", brief: inhalt }, client as never);
+  assert.ok(JSON.stringify(anfragen[0].messages).includes("Wie findest du dieses Schreiben?"));
+  assert.deepEqual(r.antwort.brief.absaetze.map((x) => x.text), ["Neu eins.", "Neu zwei.", "Neu drei."]);
+  assert.ok(r.beurteilung.includes("überladen"));
 });

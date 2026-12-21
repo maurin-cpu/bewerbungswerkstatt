@@ -64,6 +64,9 @@ Person, Datenbank.
   Mit `BRIEF_ABLAUF=redaktion` läuft der Entwurf mit allen Regeln (`prompts/schreiben.md`) plus
   Redaktion (`prompts/redaktion.md`), mit `BRIEF_ABLAUF=lektorat` der Entwurf plus Prüfliste
   (`prompts/pruefen.md`).
+- **Nachbessern** (Knopf in der Testansicht, `prompts/beurteilen.md`): Opus bekommt den fertigen
+  Brief mit der Frage «Wie findest du dieses Schreiben?», beurteilt ihn und schreibt ihn neu. Die
+  Beurteilung steht in der Testansicht. Manueller Schritt fürs Team, nicht für Schüler.
 - **Story-Plan** (`Story` in `lib/schema.ts`): Der Coach führt Leitgedanke, Betrieb, Motivation und
   2–3 Belegszenen mit je vier Teilen (Situation, Handlung, Ergebnis, Bezug). Die Testansicht zeigt,
   welche Teile fehlen. Umformulierte Sätze bestätigt der Schüler,
@@ -81,6 +84,7 @@ Person, Datenbank.
 | `prompts/schreiben.md` | Systemprompt fürs Bewerbungsschreiben: 23 Regeln nach Merkblättern der Berufsberatungen, Aufbau, Ändern |
 | `prompts/muster/` | Musterbriefe erfundener Schüler, werden automatisch an den Schreib-Prompt angehängt (siehe LIESMICH.md) |
 | `prompts/schlank.md` | Kurzer Schreibauftrag (Standard): schreib den Brief, wie du es tun würdest, mit wenigen Grenzen |
+| `prompts/beurteilen.md` | Nachbessern: Opus beurteilt den fertigen Brief und schreibt ihn neu (Knopf in der Testansicht) |
 | `prompts/redaktion.md` | Redaktion: kurzer Prompt, der den Entwurf sprachlich überarbeitet (Standard) |
 | `prompts/pruefen.md` | Zweiter Durchgang: Prüfliste fürs Lektorat, Liste der Umformulierungen zur Bestätigung |
 | `data/testschueler.json` | Drei Testschüler: Luca (gesprächig), Sara (einsilbig), Noah (schwaches Zeugnis) |

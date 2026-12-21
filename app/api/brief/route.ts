@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { angemeldet } from "@/lib/auth";
-import { BriefInhalt, briefPruefen, briefSchreiben, briefZusammensetzen } from "@/lib/brief";
+import { BriefInhalt, briefPruefen, briefSchreiben, briefNachbessern, briefZusammensetzen } from "@/lib/brief";
 import { UngueltigeAntwort } from "@/lib/coach";
 import { findeSchueler } from "@/lib/daten";
 import { profilBereinigen, profilPruefen } from "@/lib/profil";
@@ -20,6 +20,8 @@ const Anfrage = z.object({
   version: z.number().int().min(0).max(1000).optional(),
   wunsch: z.string().max(1000).optional(),
   story: Story.nullish(),
+  /** «nachbessern»: Opus beurteilt den Brief und schreibt ihn neu (Knopf in der Testansicht). */
+  modus: z.enum(["schreiben", "nachbessern"]).optional(),
 });
 
 /** Schreibt das Bewerbungsschreiben aus dem Profil, oder ändert es nach dem Wunsch des Schülers. */
@@ -39,19 +41,20 @@ export async function POST(req: Request) {
   if (!a.data.inserat.trim()) return Response.json({ fehler: "kein_inserat" }, { status: 400 });
   const schueler = findeSchueler(a.data.pid);
   if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
-  if (a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage", detail: "Änderungswunsch fehlt" }, { status: 400 });
+  if (a.data.modus === "nachbessern" && !a.data.brief) return Response.json({ fehler: "ungueltige_anfrage", detail: "Kein Brief zum Nachbessern" }, { status: 400 });
+  if (a.data.modus !== "nachbessern" && a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage", detail: "Änderungswunsch fehlt" }, { status: 400 });
 
   const profil = profilBereinigen(a.data.profil);
   try {
-    const { antwort, entwurf, verbrauch } = await briefSchreiben({
-      schueler,
-      profil,
-      inserat: a.data.inserat,
-      brief: a.data.brief,
-      wunsch: a.data.wunsch,
-      story: a.data.story ?? null,
-    });
-    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1), entwurf };
+    const auftrag = { schueler, profil, inserat: a.data.inserat, brief: a.data.brief, wunsch: a.data.wunsch, story: a.data.story ?? null };
+    let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined;
+    if (a.data.modus === "nachbessern" && a.data.brief) {
+      ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: a.data.brief }));
+      entwurf = a.data.brief.absaetze.map((x) => x.text);
+    } else {
+      ({ antwort, entwurf, verbrauch } = await briefSchreiben(auftrag));
+    }
+    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1), entwurf, beurteilung };
     const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, a.data.msgs, schueler));
     return Response.json({ nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch });
   } catch (e) {

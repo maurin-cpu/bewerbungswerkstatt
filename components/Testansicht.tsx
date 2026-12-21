@@ -15,6 +15,8 @@ type Props = {
   /** Bewerbung direkt schreiben lassen (nur wenn ein Inserat da ist). */
   briefJetzt?: () => void;
   briefOeffnen: () => void;
+  /** Opus fragt «Wie findest du dieses Schreiben?», beurteilt und schreibt den Brief neu. */
+  nachbessern?: () => void;
 };
 
 function Pruef({ p }: { p?: Pruefung }) {
@@ -345,7 +347,7 @@ export function Testansicht(p: Props) {
             )}
             {z.brief.entwurf?.length ? (
               <details className="item">
-                <summary>Erster Entwurf vor der Überarbeitung</summary>
+                <summary>{z.brief.beurteilung ? "Brief vor dem Nachbessern" : "Erster Entwurf vor der Überarbeitung"}</summary>
                 {z.brief.entwurf.map((t, i) => (
                   <div key={i} className="q">
                     {t}
@@ -387,7 +389,18 @@ export function Testansicht(p: Props) {
               <button className="sbtn" onClick={p.briefOeffnen}>
                 Brief öffnen
               </button>
+              <button className="sbtn" onClick={p.nachbessern} disabled={!p.nachbessern} title="Opus 5.5 bekommt den Brief mit der Frage «Wie findest du dieses Schreiben?», beurteilt ihn und schreibt ihn neu.">
+                Opus beurteilen und nachbessern lassen
+              </button>
             </div>
+            {z.brief.beurteilung && (
+              <details className="item" open>
+                <summary>Beurteilung von Opus (Version {z.brief.version})</summary>
+                <div className="q" style={{ whiteSpace: "pre-wrap" }}>
+                  {z.brief.beurteilung}
+                </div>
+              </details>
+            )}
           </>
         ) : (
           <p className="empty">Erscheint, sobald der Coach die Bewerbung geschrieben hat. «Ohne Beleg» ist bei Einstieg und Schluss erlaubt.</p>

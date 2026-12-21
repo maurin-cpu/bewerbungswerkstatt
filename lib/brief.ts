@@ -90,6 +90,8 @@ export type Brief = BriefInhalt & {
   bestaetigt?: boolean;
   /** Absätze des ersten Entwurfs vor der zweiten Prüfung, für die Testansicht. */
   entwurf?: string[];
+  /** Beurteilung von Opus beim Nachbessern (Knopf in der Testansicht). */
+  beurteilung?: string;
   version: number;
 };
 
@@ -447,17 +449,13 @@ export function beilagenErgaenzen(beilagen: string[]): string[] {
   return liste.slice(0, 6);
 }
 
-/** Ablauf «schlank»: Opus schreibt frei, Sonnet füllt das Schema, der Code übernimmt den Text von Opus unverändert. */
-async function schlankSchreiben(a: Auftrag, client: Anthropic): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch }> {
-  const r = await client.messages.create(schlankAnfrage(a));
-  const opus = zaehlen(r.usage);
-  const text = r.content
-    .filter((b): b is Anthropic.TextBlock => b.type === "text")
-    .map((b) => b.text)
-    .join("\n")
-    .trim();
-  const brief = schlankLesen(text);
-  if (brief.absaetze.length < 2) throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
+/** Sonnet füllt das Schema um den Text von Opus; der Text bleibt wörtlich. */
+async function umTextStrukturieren(
+  a: Auftrag,
+  brief: { betreff: string; anrede: string; absaetze: string[] },
+  opus: Zaehler,
+  client: Anthropic,
+): Promise<{ antwort: BriefAntwort; verbrauch: Verbrauch }> {
   const s = await rufen(strukturAnfrage(a, brief), client);
   const absaetze = brief.absaetze.map((t, i) => ({ text: t, belege: s.antwort.brief.absaetze[i]?.belege ?? [] }));
   const antwort: BriefAntwort = {
@@ -472,7 +470,6 @@ async function schlankSchreiben(a: Auftrag, client: Anthropic): Promise<{ antwor
   };
   return {
     antwort,
-    entwurf: [],
     verbrauch: {
       input: opus.input + s.u.input,
       cacheWrite: opus.cacheWrite + s.u.cacheWrite,
@@ -482,6 +479,62 @@ async function schlankSchreiben(a: Auftrag, client: Anthropic): Promise<{ antwor
       versuche: 1 + s.versuche,
     },
   };
+}
+
+const textAus = (r: Anthropic.Message) =>
+  r.content
+    .filter((b): b is Anthropic.TextBlock => b.type === "text")
+    .map((b) => b.text)
+    .join("\n")
+    .trim();
+
+/** Ablauf «schlank»: Opus schreibt frei, Sonnet füllt das Schema, der Code übernimmt den Text von Opus unverändert. */
+async function schlankSchreiben(a: Auftrag, client: Anthropic): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch }> {
+  const r = await client.messages.create(schlankAnfrage(a));
+  const brief = schlankLesen(textAus(r));
+  if (brief.absaetze.length < 2) throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
+  const { antwort, verbrauch } = await umTextStrukturieren(a, brief, zaehlen(r.usage), client);
+  return { antwort, entwurf: [], verbrauch };
+}
+
+/* ---------- Nachbessern (Knopf in der Testansicht) ---------- */
+
+/** Opus bekommt den fertigen Brief und die Frage «Wie findest du dieses Schreiben?», beurteilt und schreibt neu. */
+export function nachbessernAnfrage(a: Auftrag & { brief: BriefInhalt }): Anthropic.MessageCreateParamsNonStreaming {
+  const brieftext = `Betreff: ${a.brief.betreff}\nAnrede: ${a.brief.anrede}\n\n${a.brief.absaetze.map((x) => x.text).join("\n\n")}`;
+  return {
+    model: BRIEF_MODELL,
+    max_tokens: 16000,
+    output_config: { effort: "high" },
+    system: promptDatei("beurteilen.md"),
+    messages: [
+      {
+        role: "user",
+        content:
+          `INSERAT:\n${a.inserat}\n\nLEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\n` +
+          `FAKTEN AUS DEM GESPRÄCH: ${JSON.stringify({ story: a.story ?? null, profil: profilFuerBrief(a.profil) })}\n\n` +
+          `BEWERBUNGSSCHREIBEN:\n${brieftext}\n\nWie findest du dieses Schreiben?`,
+      },
+    ],
+  } as Anthropic.MessageCreateParamsNonStreaming;
+}
+
+/** Trennt «BEURTEILUNG:» und «BRIEF:». */
+export function beurteilungLesen(text: string): { beurteilung: string; brief: ReturnType<typeof schlankLesen> } {
+  const m = text.match(/BRIEF\s*:\s*\n([\s\S]*)$/i);
+  const beurteilung = (m ? text.slice(0, m.index) : "").replace(/^[\s\S]*?BEURTEILUNG\s*:\s*/i, "").trim();
+  return { beurteilung, brief: schlankLesen(m ? m[1] : text) };
+}
+
+export async function briefNachbessern(
+  a: Auftrag & { brief: BriefInhalt },
+  client = new Anthropic(),
+): Promise<{ antwort: BriefAntwort; beurteilung: string; verbrauch: Verbrauch }> {
+  const r = await client.messages.create(nachbessernAnfrage(a));
+  const { beurteilung, brief } = beurteilungLesen(textAus(r));
+  if (brief.absaetze.length < 2) throw new UngueltigeAntwort("Die Überarbeitung von Opus hatte keine lesbaren Absätze.");
+  const { antwort, verbrauch } = await umTextStrukturieren({ ...a, wunsch: undefined }, brief, zaehlen(r.usage), client);
+  return { antwort, beurteilung, verbrauch };
 }
 
 /** Schreibt (oder ändert) den Brief, danach Redaktion (Standard) oder Lektorat (BRIEF_ABLAUF=lektorat). */
