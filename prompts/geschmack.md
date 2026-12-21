@@ -27,8 +27,8 @@ schon korrekt ist. Die Fakten bleiben dabei gleich.
 
 ## Was wir sonst nicht wollen
 
-- Gaming nur erwähnen, wenn es etwas für den Beruf zeigt, dann aber gern (z. B. einem
-  Kollegen passende Spieler empfehlen als Beleg für Beratung).
+- Hobbys nur erwähnen, wenn sie etwas für den Beruf zeigen, und ein Hobby nicht über
+  mehrere Absätze ausbreiten.
 - Keine Aufzählung von Tätigkeiten.
 - Höchstens zwei Themen pro Absatz.
 - Nicht zwei Absätze hintereinander gleich beginnen.
