@@ -99,6 +99,9 @@ export type Brief = BriefInhalt & {
 
 const WERKZEUG = "bewerbung";
 
+/** Client fürs Schreiben: Ein Aufruf darf höchstens 120 Sekunden dauern, ohne automatischen zweiten Versuch, damit die ganze Anfrage unter fünf Minuten bleibt. */
+const briefClient = () => new Anthropic({ timeout: 120_000, maxRetries: 0 });
+
 let schreibPromptCache: string | null = null;
 /** Schreib-Guideline plus alle Musterbriefe aus prompts/muster/ (Dateien, die mit einer Zahl beginnen). */
 export function schreibPrompt(): string {
@@ -390,7 +393,7 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
   return {
     model: BRIEF_MODELL,
     max_tokens: 16000,
-    output_config: { effort: "high" },
+    output_config: { effort: BRIEF_EFFORT },
     system: [
       { type: "text", text: mitGeschmack("schlank.md"), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
@@ -541,7 +544,7 @@ export function nachbessernAnfrage(a: Auftrag & { brief: BriefInhalt }): Anthrop
   return {
     model: BRIEF_MODELL,
     max_tokens: 16000,
-    output_config: { effort: "high" },
+    output_config: { effort: BRIEF_EFFORT },
     system: mitGeschmack("beurteilen.md"),
     messages: [
       {
@@ -575,7 +578,7 @@ export function beurteilungLesen(text: string): { beurteilung: string; brief: Re
 
 export async function briefNachbessern(
   a: Auftrag & { brief: BriefInhalt },
-  client = new Anthropic(),
+  client = briefClient(),
 ): Promise<{ antwort: BriefAntwort; beurteilung: string; verbrauch: Verbrauch }> {
   const r = await client.messages.create(nachbessernAnfrage(a));
   const { beurteilung, brief } = beurteilungLesen(textAus(r));
@@ -588,7 +591,7 @@ export async function briefNachbessern(
 /** Schreibt (oder ändert) den Brief, danach Redaktion (Standard) oder Lektorat (BRIEF_ABLAUF=lektorat). */
 export async function briefSchreiben(
   a: Auftrag,
-  client = new Anthropic(),
+  client = briefClient(),
 ): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
   if (briefAblauf() === "schlank") return schlankSchreiben(a, client);
   const e = await rufen(briefAnfrage(a), client);

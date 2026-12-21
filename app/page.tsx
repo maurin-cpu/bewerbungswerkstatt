@@ -16,6 +16,7 @@ const FEHLER: Record<string, string> = {
   kein_schluessel: "Auf dem Server fehlt der API-Schlüssel (ANTHROPIC_API_KEY).",
   zu_viele_anfragen: "Gerade zu viele Anfragen. Bitte kurz warten und nochmals senden.",
   antwort_ungueltig: "Die Antwort der KI war unvollständig. Bitte nochmals senden.",
+  ki_zu_langsam: "Die KI hat für den Brief zu lange gebraucht (über zwei Minuten). Bitte nochmals versuchen.",
   kein_inserat: "Es ist noch kein Inserat gespeichert. Füge es im Feld «Inserat einfügen» ein (Testansicht: Phase B starten).",
 };
 
@@ -151,6 +152,8 @@ export default function Seite() {
     try {
       const r = await fetch("/api/brief", {
         method: "POST",
+        // Nach fünf Minuten gibt die App auf, statt endlos zu warten.
+        signal: AbortSignal.timeout(300_000),
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           pid: stand.pid,
@@ -180,7 +183,7 @@ export default function Seite() {
         log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}${mitChat ? " (Opus las den Chat mit)" : ""}${mitPlan ? " (mit Plan)" : ""}`, ...alt.log],
       }));
     } catch (e) {
-      setFehler(e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
+      setFehler(e instanceof DOMException && e.name === "TimeoutError" ? "Der Brief hat länger als fünf Minuten gebraucht. Bitte nochmals versuchen." : e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
     } finally {
       setBusy(false);
     }

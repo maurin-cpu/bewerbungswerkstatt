@@ -67,6 +67,7 @@ export async function POST(req: Request) {
     return { nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch };
   } catch (e) {
     if (e instanceof UngueltigeAntwort) return { fehler: "antwort_ungueltig", http: 502 };
+    if (e instanceof Anthropic.APIConnectionTimeoutError) return { fehler: "ki_zu_langsam", http: 504 };
     if (e instanceof Anthropic.RateLimitError) return { fehler: "zu_viele_anfragen", http: 429 };
     if (e instanceof Anthropic.APIError) {
       console.error("Anthropic API", e.status, e.message);
