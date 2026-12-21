@@ -1,7 +1,7 @@
 "use client";
 import { TESTSCHUELER } from "@/lib/daten";
 import type { Pruefung } from "@/lib/profil";
-import { THEMEN, type Profil } from "@/lib/schema";
+import { szeneVollstaendig, THEMEN, type Profil } from "@/lib/schema";
 import type { Zustand } from "@/lib/zustand";
 
 type Props = {
@@ -126,6 +126,34 @@ export function Testansicht(p: Props) {
             <b>Für einen guten Brief fehlt:</b>{" "}
             {z.fehlt?.length ? z.fehlt.join(" · ") : "nichts, laut Coach ist alles da"}
           </p>
+        )}
+        {z.story && (
+          <div className="item">
+            <div className="q">
+              <b>Story-Plan</b> · Leitgedanke: {z.story.leitgedanke || "noch offen"}
+            </div>
+            {(
+              [
+                ["Betrieb", z.story.betrieb],
+                ["Motivation", z.story.motivation],
+                ...z.story.belege.map((b, i) => [`Beleg ${i + 1}`, b] as const),
+              ] as const
+            ).map(([name, s]) => (
+              <div key={name} className={`ev ${szeneVollstaendig(s) ? "ok" : "gap"}`} style={{ marginTop: 4 }}>
+                {szeneVollstaendig(s) ? "✓" : "○"} <b>{name}:</b> {s ? s.titel : "fehlt"}
+                {s && !szeneVollstaendig(s) && (
+                  <span>
+                    {" "}
+                    (es fehlt:{" "}
+                    {[!s.situation && "Situation", !s.handlung && "Handlung", !s.ergebnis && "Ergebnis", !s.bezug && "Bezug zum Beruf"]
+                      .filter(Boolean)
+                      .join(", ")}
+                    )
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
         )}
       </div>
 

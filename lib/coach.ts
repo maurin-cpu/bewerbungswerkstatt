@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Antwort, antwortJsonSchema, type Checkliste, type Nachricht, type Phase, type Profil } from "./schema";
+import { Antwort, antwortJsonSchema, type Checkliste, type Nachricht, type Phase, type Profil, type Story } from "./schema";
 import type { Testschueler } from "./daten";
 
 export const MODELL = process.env.COACH_MODEL || "claude-sonnet-5-5";
@@ -34,6 +34,7 @@ export type Runde = {
   phase: Phase;
   inserat: string;
   hinweis?: string;
+  story?: Story | null;
 };
 
 export type Verbrauch = {
@@ -72,6 +73,7 @@ export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreamin
     `AKTUELLE PHASE: ${r.phase}\n` +
     `AKTUELLES PROFIL: ${JSON.stringify(r.profil)}\n` +
     `AKTUELLE CHECKLISTE: ${JSON.stringify(r.check)}\n` +
+    `AKTUELLER STORY-PLAN: ${r.story ? JSON.stringify(r.story) : "(noch leer)"}\n` +
     (r.hinweis ? `HINWEIS: ${r.hinweis}\n` : "") +
     `Antworte jetzt ausschliesslich mit einem Aufruf des Werkzeugs «${WERKZEUG}», ohne Text davor oder danach. Melde nur Änderungen am Profil und an der Checkliste.`;
 

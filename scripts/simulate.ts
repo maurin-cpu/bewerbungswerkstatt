@@ -14,7 +14,7 @@ import { briefPruefen, briefSchreiben, briefZusammensetzen } from "../lib/brief"
 import { briefAlsText } from "../lib/briefText";
 import { findeSchueler } from "../lib/daten";
 import { aenderungenAnwenden, checklisteAnwenden, profilPruefen } from "../lib/profil";
-import { leeresProfil, THEMEN, type Checkliste, type Nachricht, type Phase } from "../lib/schema";
+import { leeresProfil, THEMEN, type Checkliste, type Nachricht, type Phase, type Story } from "../lib/schema";
 
 if (existsSync(".env.local")) {
   for (const z of readFileSync(".env.local", "utf8").split("\n")) {
@@ -60,6 +60,7 @@ async function main() {
   let profil = leeresProfil();
   let check: Checkliste = {};
   let phase = "A" as Phase;
+  let story: Story | null = null;
   let ins = "";
   let vorschlaege: string[] = [];
   let kosten = 0;
@@ -69,7 +70,8 @@ async function main() {
   const t0 = Date.now();
 
   for (let i = 0; i < MAX_RUNDEN && phase !== "fertig"; i++) {
-    const { antwort, verbrauch } = await runde({ schueler: schueler!, msgs, profil, check, phase, inserat: ins, hinweis }, client);
+    const { antwort, verbrauch } = await runde({ schueler: schueler!, msgs, profil, check, phase, inserat: ins, hinweis, story }, client);
+    story = antwort.story ?? story;
     hinweis = undefined;
     kosten += verbrauch.kostenUsd;
     cacheRead += verbrauch.cacheRead;
@@ -102,7 +104,7 @@ async function main() {
   let briefBericht: Record<string, unknown> | null = null;
   let briefText = "";
   if (phase === "fertig" && ins) {
-    const { antwort, entwurf, verbrauch } = await briefSchreiben({ schueler: schueler!, profil, inserat: ins }, client);
+    const { antwort, entwurf, verbrauch } = await briefSchreiben({ schueler: schueler!, profil, inserat: ins, story }, client);
     kosten += verbrauch.kostenUsd;
     const brief = briefZusammensetzen(antwort.brief, schueler!, 1);
     const bp = briefPruefen(antwort.brief, profil, pruefung);

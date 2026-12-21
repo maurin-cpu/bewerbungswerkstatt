@@ -1,3 +1,4 @@
+import type { Story } from "./schema";
 import { leeresProfil, type Checkliste, type Nachricht, type Phase, type Profil } from "./schema";
 import type { Pruefung } from "./profil";
 import type { Brief, BriefPruefung } from "./brief";
@@ -32,6 +33,8 @@ export type Zustand = {
   briefPruefung: BriefPruefung | null;
   /** Was laut Coach für einen guten Brief noch fehlt (ab Phase B). */
   fehlt?: string[];
+  /** Story-Plan des Coachs: Leitgedanke, Betrieb, Motivation, Belegszenen. */
+  story?: Story | null;
 };
 
 export function neuerZustand(pid: string): Zustand {

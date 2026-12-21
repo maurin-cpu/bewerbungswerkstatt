@@ -5,7 +5,7 @@ import { BriefInhalt, briefPruefen, briefSchreiben, briefZusammensetzen } from "
 import { UngueltigeAntwort } from "@/lib/coach";
 import { findeSchueler } from "@/lib/daten";
 import { profilBereinigen, profilPruefen } from "@/lib/profil";
-import { Nachricht } from "@/lib/schema";
+import { Nachricht , Story } from "@/lib/schema";
 
 export const runtime = "nodejs";
 // Zwei Aufrufe (Schreiben, Prüfen) mit Opus brauchen mehr Zeit.
@@ -19,6 +19,7 @@ const Anfrage = z.object({
   brief: BriefInhalt.optional(),
   version: z.number().int().min(0).max(1000).optional(),
   wunsch: z.string().max(1000).optional(),
+  story: Story.nullish(),
 });
 
 /** Schreibt das Bewerbungsschreiben aus dem Profil, oder ändert es nach dem Wunsch des Schülers. */
@@ -48,6 +49,7 @@ export async function POST(req: Request) {
       inserat: a.data.inserat,
       brief: a.data.brief,
       wunsch: a.data.wunsch,
+      story: a.data.story ?? null,
     });
     const brief = { ...briefZusammensetzen(antwort.brief, schueler, (a.data.version ?? 0) + 1), entwurf };
     const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, a.data.msgs, schueler));

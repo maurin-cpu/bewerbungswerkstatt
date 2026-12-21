@@ -82,7 +82,7 @@ export default function Seite() {
       const r = await fetch("/api/coach", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis }),
+        body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis, story: stand.story ?? null }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
@@ -98,6 +98,7 @@ export default function Seite() {
         neu: d.neu,
         pruefung: d.pruefung,
         fehlt: d.fehlt ?? [],
+        story: d.story ?? alt.story ?? null,
         verbrauch: [...alt.verbrauch, d.verbrauch],
         log: d.verlauf ? [`Runde ${stand.msgs.filter((m) => m.r === "s").length}: ${d.verlauf}`, ...alt.log] : alt.log,
       }));
@@ -122,6 +123,7 @@ export default function Seite() {
           msgs: stand.msgs,
           profil: stand.profil,
           inserat: stand.inserat,
+          story: stand.story ?? null,
           brief: wunsch && stand.brief ? stand.brief : undefined,
           version: stand.brief?.version ?? 0,
           wunsch,

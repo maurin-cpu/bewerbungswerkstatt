@@ -31,6 +31,7 @@ export async function POST(req: Request) {
       phase: antwort.phase,
       verlauf: antwort.verlauf,
       fehlt: antwort.fuer_brief_fehlt,
+      story: antwort.story ?? a.data.story ?? null,
       profil: neuesProfil,
       check,
       neu,

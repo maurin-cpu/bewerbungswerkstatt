@@ -145,6 +145,31 @@ export const Aenderung = z.discriminatedUnion("bereich", [
 export type Aenderung = z.infer<typeof Aenderung>;
 
 /** Das feste Schema der Antwort. Die KI muss es über das Werkzeug «antworten» ausfüllen. */
+/* ---------- Story-Plan: das Material für den Brief ---------- */
+
+const kurz2 = z.string().max(300);
+/** Eine Szene braucht vier Teile, sonst ist sie für den Brief zu dünn. */
+export const Szene = z.object({
+  titel: z.string().max(80).describe("Stichwort, z. B. «Zopf flechten in der Schnupperlehre»"),
+  situation: kurz2.optional().describe("Was war die Situation? (wo, wann)"),
+  handlung: kurz2.optional().describe("Was hat der Schüler selbst gemacht?"),
+  ergebnis: kurz2.optional().describe("Was ist passiert, wie hat jemand reagiert?"),
+  bezug: kurz2.optional().describe("Warum zählt das für diesen Beruf oder Betrieb?"),
+  quellen: z.array(z.string().max(30)).max(6).describe("Nummern der Schülernachrichten oder Profil-IDs, z. B. «N12», «staerken:s1»"),
+});
+export type Szene = z.infer<typeof Szene>;
+
+export const Story = z.object({
+  leitgedanke: z.string().max(160).optional().describe("roter Faden, z. B. «arbeitet gern genau mit den Händen»"),
+  betrieb: Szene.optional().describe("Bezug zu genau diesem Betrieb"),
+  motivation: Szene.optional().describe("Moment, der zeigt, warum dieser Beruf (Schnupperlehre, Hobby, Bekannte im Beruf, Berufsmesse …)"),
+  belege: z.array(Szene).max(3).describe("2 bis 3 Szenen zu den Anforderungen im Inserat"),
+});
+export type Story = z.infer<typeof Story>;
+
+/** Ist eine Szene vollständig (alle vier Teile)? */
+export const szeneVollstaendig = (s?: Szene) => !!(s && s.situation && s.handlung && s.ergebnis && s.bezug);
+
 export const Antwort = z.object({
   nachricht: z.string().min(1).max(1200).describe("deine nächste Nachricht an den Schüler, auf Hochdeutsch"),
   vorschlaege: z.array(z.string().min(1).max(80)).max(12).describe("Antippvorschläge nur für Fakten, Bestätigungen und Themenwahl, nie als Antwort auf persönliche Fragen; meist leer"),
@@ -160,6 +185,7 @@ export const Antwort = z.object({
     .max(6)
     .default([])
     .describe("ab Phase B: vollständige Liste, was für einen guten Brief noch fehlt oder zu dünn ist; leer, wenn alles da ist"),
+  story: Story.optional().describe("der ganze Story-Plan, nur wenn er sich in dieser Runde geändert hat"),
 });
 export type Antwort = z.infer<typeof Antwort>;
 
@@ -191,5 +217,6 @@ export const Anfrage = z.object({
   phase: Phase,
   inserat: z.string().max(20000),
   hinweis: z.string().max(300).optional(),
+  story: Story.nullish(),
 });
 export type Anfrage = z.infer<typeof Anfrage>;

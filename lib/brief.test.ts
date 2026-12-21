@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankLesen, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -101,7 +101,9 @@ test("Lektorat-Anfrage enthält Entwurf und Code-Prüfung; Redaktion ersetzt den
   ];
   const anfragen: Array<Record<string, unknown>> = [];
   const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
+  process.env.BRIEF_ABLAUF = "redaktion";
   const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Keller" }, client as never);
+  delete process.env.BRIEF_ABLAUF;
   assert.equal(anfragen.length, 3);
   assert.equal(typeof anfragen[1].system, "string", "Redaktion mit kurzem Prompt ohne Regelwerk");
   assert.ok(!("tools" in anfragen[1]), "Redaktion schreibt freien Text");
@@ -117,4 +119,31 @@ test("Musterbriefe werden an den Schreib-Prompt angehängt, LIESMICH nicht", () 
   const sys = (a.system as Array<{ text: string }>)[0].text;
   assert.ok(sys.includes("## Musterbriefe") && sys.includes("Lea Muster") && sys.includes("Jonas Beispiel") && sys.includes("Lara Beispiel"));
   assert.ok(!sys.includes("wird automatisch hinten"));
+});
+
+test("Ablauf schlank: ein Opus-Aufruf mit freiem Text, Sonnet füllt das Schema, Text bleibt wörtlich", async () => {
+  const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const opusText = "Betreff: Bewerbung um die Lehrstelle als Bäcker-Konditor-Confiseur EBA\nAnrede: Sehr geehrter Herr Hügli\n\nErster Absatz.\n\nZweiter Absatz.\n\nGerne zeige ich Ihnen, wie ich arbeite.";
+  const sonnetBrief = { ...inhalt, absaetze: [{ text: "anders", belege: ["staerken:s1"] }, { text: "x", belege: [] }, { text: "y", belege: [] }] };
+  const antworten = [
+    { content: [{ type: "text", text: opusText }], usage },
+    { content: [{ type: "tool_use", id: "s", name: "bewerbung", input: { nachricht: "Stimmt das so?", brief: sonnetBrief } }], usage },
+  ];
+  const anfragen: Array<Record<string, unknown>> = [];
+  const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
+  const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Hügli", story: { leitgedanke: "genau mit den Händen", belege: [] } }, client as never);
+  assert.equal(anfragen.length, 2);
+  assert.ok(!("tools" in anfragen[0]), "Opus schreibt freien Text");
+  assert.ok(JSON.stringify(anfragen[0].messages).includes("genau mit den Händen"), "Story-Plan geht an Opus");
+  assert.deepEqual(r.antwort.brief.absaetze.map((x) => x.text), ["Erster Absatz.", "Zweiter Absatz.", "Gerne zeige ich Ihnen, wie ich arbeite."]);
+  assert.deepEqual(r.antwort.brief.absaetze[0].belege, ["staerken:s1"]);
+  assert.equal(r.antwort.brief.anrede, "Sehr geehrter Herr Hügli");
+  assert.equal(r.verbrauch.input, 20);
+});
+
+test("schlankLesen erkennt Betreff, Anrede und Absätze, auch mit Fettschrift und Gruss", () => {
+  const l = schlankLesen("**Betreff:** Bewerbung\n**Anrede:** Sehr geehrte Frau Rossi\n\nA eins.\nnoch A.\n\nB zwei.\n\nFreundliche Grüsse");
+  assert.equal(l.betreff, "Bewerbung");
+  assert.equal(l.anrede, "Sehr geehrte Frau Rossi");
+  assert.deepEqual(l.absaetze, ["A eins. noch A.", "B zwei."]);
 });
