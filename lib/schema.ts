@@ -218,5 +218,6 @@ export const Anfrage = z.object({
   inserat: z.string().max(20000),
   hinweis: z.string().max(300).optional(),
   story: Story.nullish(),
+  beruf: z.string().max(120).nullish(),
 });
 export type Anfrage = z.infer<typeof Anfrage>;

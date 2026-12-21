@@ -22,6 +22,10 @@ type Props = {
   kiUmschalten: () => void;
   kiZaehler: number;
   kiHinweis: string;
+  /** Beruf und Inserat für diesen Testschüler. */
+  testDaten: { beruf: string; inserat: string };
+  testDatenAendern: (d: { beruf: string; inserat: string }) => void;
+  inseratEinsetzen?: () => void;
 };
 
 function Pruef({ p }: { p?: Pruefung }) {
@@ -101,6 +105,37 @@ export function Testansicht(p: Props) {
           <button className="sbtn" onClick={() => p.zeigeUnterlage("zeugnis")}>
             Zeugnis ansehen
           </button>
+        </div>
+        <div className="item">
+          <div className="q">
+            <b>Testdaten für {TESTSCHUELER.find((s) => s.id === p.z.pid)?.name}</b> (bleiben auch nach «Neu starten»)
+          </div>
+          <label style={{ display: "block", marginTop: 6 }}>
+            Beruf
+            <input
+              type="text"
+              value={p.testDaten.beruf}
+              placeholder={(TESTSCHUELER.find((s) => s.id === p.z.pid)?.lebenslauf.match(/^Wunschberuf:\s*(.*)$/m)?.[1] ?? "") + " (aus dem Lebenslauf)"}
+              onChange={(e) => p.testDatenAendern({ ...p.testDaten, beruf: e.target.value })}
+              style={{ display: "block", width: "100%", marginTop: 2 }}
+            />
+          </label>
+          <label style={{ display: "block", marginTop: 6 }}>
+            Inserat
+            <textarea
+              value={p.testDaten.inserat}
+              placeholder="Text eines echten Inserats, z. B. von Yousty. Wird eingefügt, sobald der Coach danach fragt (automatisch im Modus «KI antwortet als Schüler»)."
+              rows={4}
+              onChange={(e) => p.testDatenAendern({ ...p.testDaten, inserat: e.target.value })}
+              style={{ display: "block", width: "100%", marginTop: 2 }}
+            />
+          </label>
+          <div className="ctrl">
+            <button className="sbtn" onClick={p.inseratEinsetzen} disabled={!p.inseratEinsetzen}>
+              Hinterlegtes Inserat jetzt einfügen
+            </button>
+          </div>
+          <p className="legend">Der Beruf ersetzt den Wunschberuf im Lebenslauf, für Coach, KI-Schüler und Brief. Wirkt ab der nächsten Nachricht; für einen sauberen Test «Neu starten».</p>
         </div>
         <div className="ctrl">
           <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Die KI spielt den gewählten Testschüler als mittelmässigen Realschüler und antwortet automatisch auf den Coach. Hält beim Inserat, beim fertigen Profil und beim Brief an, spätestens nach 40 Antworten.">

@@ -71,6 +71,10 @@ Person, Datenbank.
   gewählten Testschüler als mittelmässigen Realschüler (`prompts/schueler.md`, `lib/schuelerKi.ts`,
   `app/api/schueler`) und antwortet automatisch auf den Coach. Hält beim Inserat, beim fertigen
   Profil und beim Brief an, spätestens nach 40 Antworten. Modell über `SCHUELER_MODEL`.
+- **Testdaten pro Testschüler** (Testansicht, `lib/testdaten.ts`): Beruf und Inserat, im Browser
+  gespeichert, bleiben nach «Neu starten». Der Beruf ersetzt den Wunschberuf im Lebenslauf
+  (`mitBeruf` in `lib/daten.ts`) für Coach, KI-Schüler und Brief. Das Inserat wird eingefügt,
+  sobald der Coach danach fragt (automatisch im Modus «KI antwortet als Schüler», sonst per Knopf).
 - **Story-Plan** (`Story` in `lib/schema.ts`): Der Coach führt Leitgedanke, Betrieb, Motivation und
   2–3 Belegszenen mit je vier Teilen (Situation, Handlung, Ergebnis, Bezug). Die Testansicht zeigt,
   welche Teile fehlen. Umformulierte Sätze bestätigt der Schüler,

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { angemeldet } from "@/lib/auth";
 import { BriefInhalt, briefPruefen, briefSchreiben, briefNachbessern, briefZusammensetzen } from "@/lib/brief";
 import { UngueltigeAntwort } from "@/lib/coach";
-import { findeSchueler } from "@/lib/daten";
+import { findeSchueler, mitBeruf } from "@/lib/daten";
 import { profilBereinigen, profilPruefen } from "@/lib/profil";
 import { Nachricht , Story } from "@/lib/schema";
 
@@ -20,6 +20,7 @@ const Anfrage = z.object({
   version: z.number().int().min(0).max(1000).optional(),
   wunsch: z.string().max(1000).optional(),
   story: Story.nullish(),
+  beruf: z.string().max(120).nullish(),
   /** «nachbessern»: Opus beurteilt den Brief und schreibt ihn neu (Knopf in der Testansicht). */
   modus: z.enum(["schreiben", "nachbessern"]).optional(),
 });
@@ -39,7 +40,8 @@ export async function POST(req: Request) {
     return Response.json({ fehler: "ungueltige_anfrage", detail }, { status: 400 });
   }
   if (!a.data.inserat.trim()) return Response.json({ fehler: "kein_inserat" }, { status: 400 });
-  const schueler = findeSchueler(a.data.pid);
+  const gefunden = findeSchueler(a.data.pid);
+  const schueler = gefunden && mitBeruf(gefunden, a.data.beruf);
   if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
   if (a.data.modus === "nachbessern" && !a.data.brief) return Response.json({ fehler: "ungueltige_anfrage", detail: "Kein Brief zum Nachbessern" }, { status: 400 });
   if (a.data.modus !== "nachbessern" && a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage", detail: "Änderungswunsch fehlt" }, { status: 400 });

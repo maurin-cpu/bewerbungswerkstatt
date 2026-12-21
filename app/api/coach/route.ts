@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { angemeldet } from "@/lib/auth";
 import { runde, UngueltigeAntwort } from "@/lib/coach";
-import { findeSchueler } from "@/lib/daten";
+import { findeSchueler, mitBeruf } from "@/lib/daten";
 import { aenderungenAnwenden, checklisteAnwenden, profilBereinigen, profilPruefen } from "@/lib/profil";
 import { Anfrage } from "@/lib/schema";
 
@@ -15,7 +15,8 @@ export async function POST(req: Request) {
   const roh = await req.json().catch(() => null);
   const a = Anfrage.safeParse(roh);
   if (!a.success) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
-  const schueler = findeSchueler(a.data.pid);
+  const gefunden = findeSchueler(a.data.pid);
+  const schueler = gefunden && mitBeruf(gefunden, a.data.beruf);
   if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
 
   const profil = profilBereinigen(a.data.profil);

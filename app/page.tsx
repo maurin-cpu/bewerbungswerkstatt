@@ -4,7 +4,8 @@ import { Anmeldung } from "@/components/Anmeldung";
 import { BriefDokument } from "@/components/BriefDokument";
 import { Testansicht } from "@/components/Testansicht";
 import { Unterlage } from "@/components/Unterlage";
-import { TESTSCHUELER } from "@/lib/daten";
+import { mitBeruf, TESTSCHUELER } from "@/lib/daten";
+import { testDaten, testDatenSpeichern, type TestDaten } from "@/lib/testdaten";
 import { laden, neuerZustand, speichern, type Zustand } from "@/lib/zustand";
 
 const PHASE_TEXT = { A: "Phase A: Kennenlernen", inserat: "Inserat einfügen", B: "Phase B: Bewerbung", fertig: "Profil bereit" } as const;
@@ -57,6 +58,15 @@ export default function Seite() {
   const [kiHinweis, setKiHinweis] = useState("");
   const [kiDenkt, setKiDenkt] = useState(false);
   const kiLetzte = useRef(-1);
+  // Testdaten pro Testschüler (Beruf, Inserat), in der Testansicht gesetzt.
+  const [td, setTd] = useState<TestDaten>({ beruf: "", inserat: "" });
+  useEffect(() => {
+    if (geladen) setTd(testDaten(z.pid));
+  }, [z.pid, geladen]);
+  const tdAendern = (d: TestDaten) => {
+    setTd(d);
+    testDatenSpeichern(z.pid, d);
+  };
 
   useEffect(() => {
     fetch("/api/login")
@@ -79,7 +89,7 @@ export default function Seite() {
     chat.current?.scrollTo({ top: chat.current.scrollHeight });
   }, [z.msgs.length, busy, z.phase]);
 
-  const schueler = TESTSCHUELER.find((s) => s.id === z.pid) ?? TESTSCHUELER[0];
+  const schueler = mitBeruf(TESTSCHUELER.find((s) => s.id === z.pid) ?? TESTSCHUELER[0], td.beruf);
 
   const fragen = useCallback(async (stand: Zustand, hinweis?: string) => {
     setBusy(true);
@@ -88,7 +98,7 @@ export default function Seite() {
       const r = await fetch("/api/coach", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis, story: stand.story ?? null }),
+        body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis, story: stand.story ?? null, beruf: testDaten(stand.pid).beruf || null }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
@@ -130,6 +140,7 @@ export default function Seite() {
           profil: stand.profil,
           inserat: stand.inserat,
           story: stand.story ?? null,
+          beruf: testDaten(stand.pid).beruf || null,
           brief: (wunsch || modus) && stand.brief ? stand.brief : undefined,
           version: stand.brief?.version ?? 0,
           wunsch,
@@ -203,8 +214,8 @@ export default function Seite() {
     fragen(stand);
   }
 
-  function inseratUebernehmen() {
-    const v = z.insDraft.trim();
+  function inseratUebernehmen(text?: string) {
+    const v = (text ?? z.insDraft).trim();
     if (!v) return;
     const n = z.msgs.filter((m) => m.r === "s").length + 1;
     const stand: Zustand = { ...z, inserat: v, insDraft: "", phase: "B", msgs: [...z.msgs, { r: "s", t: "(Inserat eingefügt)", n }] };
@@ -255,7 +266,14 @@ export default function Seite() {
     const letzte = z.msgs[z.msgs.length - 1];
     if (!letzte || letzte.r !== "c") return;
     if (z.brief) return setKiHinweis("Der Brief ist da. Der KI-Schüler macht Pause.");
-    if (z.phase === "inserat") return setKiHinweis("Bitte das Inserat einfügen, danach antwortet die KI weiter.");
+    if (z.phase === "inserat") {
+      if (td.inserat.trim()) {
+        kiLetzte.current = z.msgs.length;
+        const t = setTimeout(() => inseratUebernehmen(td.inserat), 1200);
+        return () => clearTimeout(t);
+      }
+      return setKiHinweis("Bitte das Inserat einfügen oder in der Testansicht hinterlegen, danach antwortet die KI weiter.");
+    }
     if (z.phase === "fertig") return setKiHinweis("Profil fertig. Jetzt «Bewerbung schreiben lassen».");
     if (kiLetzte.current === z.msgs.length) return;
     if (kiZaehler >= 40) {
@@ -270,7 +288,7 @@ export default function Seite() {
         const r = await fetch("/api/schueler", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ pid: z.pid, msgs: z.msgs, vorschlaege: z.sugg ?? [] }),
+          body: JSON.stringify({ pid: z.pid, msgs: z.msgs, vorschlaege: z.sugg ?? [], beruf: td.beruf || null }),
         });
         const d = await r.json();
         if (!r.ok) throw new Error(kiFehlerText(d));
@@ -286,7 +304,7 @@ export default function Seite() {
     }, 1200);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kiSchueler, busy, kiDenkt, geladen, z.msgs.length, z.phase, z.brief]);
+  }, [kiSchueler, busy, kiDenkt, geladen, z.msgs.length, z.phase, z.brief, td.inserat]);
 
   // Den fertigen Brief sieht der Schüler erst, wenn er die umformulierten Sätze bestätigt hat.
   const briefFreigegeben = !!z.brief && (z.brief.bestaetigt || !(z.brief.umformuliert?.length ?? 0));
@@ -376,7 +394,7 @@ export default function Seite() {
                 <b>Inserat einfügen</b>
                 <span className="s">Kopiere den Text der Lehrstelle hier hinein.</span>
                 <textarea aria-label="Text des Inserats" value={z.insDraft} onChange={(e) => setZ({ ...z, insDraft: e.target.value })} />
-                <button className="big" type="button" onClick={inseratUebernehmen} disabled={!z.insDraft.trim()}>
+                <button className="big" type="button" onClick={() => inseratUebernehmen()} disabled={!z.insDraft.trim()}>
                   Inserat übernehmen
                 </button>
               </div>
@@ -478,6 +496,9 @@ export default function Seite() {
             kiLetzte.current = -1;
           }}
           kiZaehler={kiZaehler}
+          testDaten={td}
+          testDatenAendern={tdAendern}
+          inseratEinsetzen={z.phase === "inserat" && td.inserat.trim() && !busy ? () => inseratUebernehmen(td.inserat) : undefined}
           kiHinweis={kiDenkt ? "Die KI schreibt als Schüler …" : kiHinweis}
           briefOeffnen={() => setBriefOffen(true)}
         />
