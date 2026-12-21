@@ -99,8 +99,18 @@ export type Brief = BriefInhalt & {
 
 const WERKZEUG = "bewerbung";
 
-/** Client fürs Schreiben: Ein Aufruf darf höchstens 120 Sekunden dauern, ohne automatischen zweiten Versuch, damit die ganze Anfrage unter fünf Minuten bleibt. */
-const briefClient = () => new Anthropic({ timeout: 120_000, maxRetries: 0 });
+/**
+ * Schickt eine Anfrage mit Streaming und wartet auf die fertige Nachricht. Bei langen Antworten bleibt
+ * so die Verbindung zur KI aktiv; ohne Streaming kann sie unterwegs still abreissen und die Anfrage hängt.
+ * (Test-Clients ohne stream() werden direkt aufgerufen.)
+ */
+async function senden(client: Anthropic, anfrage: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> {
+  if (typeof client.messages.stream !== "function") return client.messages.create(anfrage);
+  return client.messages.stream(anfrage).finalMessage();
+}
+
+/** Client fürs Schreiben: Ein Aufruf darf höchstens 200 Sekunden dauern, ohne automatischen zweiten Versuch, damit die ganze Anfrage unter fünf Minuten bleibt. */
+const briefClient = () => new Anthropic({ timeout: 200_000, maxRetries: 0 });
 
 let schreibPromptCache: string | null = null;
 /** Schreib-Guideline plus alle Musterbriefe aus prompts/muster/ (Dateien, die mit einer Zahl beginnen). */
@@ -227,7 +237,7 @@ async function rufen(anfrage: Anthropic.MessageCreateParamsNonStreaming, client:
           ],
         }
       : anfrage;
-    const res = await client.messages.create(req);
+    const res = await senden(client, req);
     u.input += res.usage.input_tokens;
     u.cacheWrite += res.usage.cache_creation_input_tokens ?? 0;
     u.cacheRead += res.usage.cache_read_input_tokens ?? 0;
@@ -341,7 +351,7 @@ async function redigieren(
   const opus: Zaehler = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
   const sonnet: Zaehler = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
   try {
-    const r = await client.messages.create(redaktionAnfrage(entwurf.brief.absaetze.map((x) => x.text)));
+    const r = await senden(client, redaktionAnfrage(entwurf.brief.absaetze.map((x) => x.text)));
     addieren(opus, zaehlen(r.usage));
     const text = r.content
       .filter((b): b is Anthropic.TextBlock => b.type === "text")
@@ -358,7 +368,7 @@ async function redigieren(
     let belege = neu.length === entwurf.brief.absaetze.length ? entwurf.brief.absaetze.map((x) => x.belege) : null;
     let umformuliert = entwurf.brief.umformuliert;
     try {
-      const g = await client.messages.create(abgleichAnfrage(entwurf.brief, neu));
+      const g = await senden(client, abgleichAnfrage(entwurf.brief, neu));
       addieren(sonnet, zaehlen(g.usage));
       const block = g.content.find((b) => b.type === "tool_use");
       const ok = Abgleich.safeParse(block && "input" in block ? block.input : null);
@@ -528,7 +538,7 @@ async function schlankSchreiben(
   a: Auftrag,
   client: Anthropic,
 ): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
-  const r = await client.messages.create(schlankAnfrage(a));
+  const r = await senden(client, schlankAnfrage(a));
   const { plan, brief } = planLesen(textAus(r));
   if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /<\/?(plan|brief)>/i.test(t)))
     throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
@@ -580,7 +590,7 @@ export async function briefNachbessern(
   a: Auftrag & { brief: BriefInhalt },
   client = briefClient(),
 ): Promise<{ antwort: BriefAntwort; beurteilung: string; verbrauch: Verbrauch }> {
-  const r = await client.messages.create(nachbessernAnfrage(a));
+  const r = await senden(client, nachbessernAnfrage(a));
   const { beurteilung, brief } = beurteilungLesen(textAus(r));
   if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /BEURTEILUNG|<\/?brief>|^BRIEF\s*:/i.test(t)))
     throw new UngueltigeAntwort("Die Überarbeitung von Opus liess sich nicht sauber vom Kommentar trennen.");

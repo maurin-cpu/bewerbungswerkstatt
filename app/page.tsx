@@ -16,7 +16,7 @@ const FEHLER: Record<string, string> = {
   kein_schluessel: "Auf dem Server fehlt der API-Schlüssel (ANTHROPIC_API_KEY).",
   zu_viele_anfragen: "Gerade zu viele Anfragen. Bitte kurz warten und nochmals senden.",
   antwort_ungueltig: "Die Antwort der KI war unvollständig. Bitte nochmals senden.",
-  ki_zu_langsam: "Die KI hat für den Brief zu lange gebraucht (über zwei Minuten). Bitte nochmals versuchen.",
+  ki_zu_langsam: "Die KI hat für den Brief zu lange gebraucht (über drei Minuten). Bitte nochmals versuchen.",
   kein_inserat: "Es ist noch kein Inserat gespeichert. Füge es im Feld «Inserat einfügen» ein (Testansicht: Phase B starten).",
 };
 
