@@ -8,4 +8,5 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 simulation-*.json
+data/laeufe/
 .DS_Store

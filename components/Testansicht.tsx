@@ -1,5 +1,7 @@
 "use client";
+import { useState } from "react";
 import { TESTSCHUELER } from "@/lib/daten";
+import { LAUF_ORDNER, laufDateiname, laufDaten, laufSpeichern } from "@/lib/lauf";
 import type { Pruefung } from "@/lib/profil";
 import { szeneVollstaendig, THEMEN, type Profil } from "@/lib/schema";
 import type { Zustand } from "@/lib/zustand";
@@ -43,6 +45,12 @@ export function Testansicht(p: Props) {
   const schueler = TESTSCHUELER.find((s) => s.id === z.pid)!;
   const belegt = THEMEN.filter(([id]) => z.check[id] === "belegt").length;
   const pr = z.profil;
+  const [laufMeldung, setLaufMeldung] = useState("");
+  // Speichert nur auf Knopfdruck: Chat, Inserat, Unterlagen, Profil, Story-Plan, Brief und Prüfungen.
+  const laufSichern = async () => {
+    const daten = laufDaten(z, schueler, p.testDaten.beruf, { kiSchueler: p.kiSchueler, mitChat: p.mitChat, mitPlan: p.mitPlan });
+    setLaufMeldung(await laufSpeichern(z.pid, laufDateiname(z, p.testDaten.beruf), daten));
+  };
   const quelle = (q?: string) =>
     q && /^\d+$/.test(q) ? (
       <button className="src" onClick={() => p.zeigeNachricht(q)}>
@@ -167,6 +175,14 @@ export function Testansicht(p: Props) {
           </button>
         </div>
         <p className="legend">Das Inserat-Feld erscheint im Chat, sobald der Coach danach fragt. «Phase B jetzt» springt direkt dorthin. Füge dort ein echtes Inserat ein, z. B. von Yousty oder LENA.</p>
+        <div className="ctrl">
+          <button className="sbtn" onClick={laufSichern} disabled={!z.msgs.length} title="Speichert Chatverlauf, Inserat, Unterlagen, Profil, Story-Plan, Brief und Prüfungen als eine Datei im Projekt, mit einem Unterordner pro Testschüler.">
+            Lauf speichern
+          </button>
+        </div>
+        <p className="legend">
+          {laufMeldung || `Speichert den ganzen Lauf im Projekt unter ${LAUF_ORDNER}/${z.pid}/. Gespeichert wird nur, wenn du den Knopf drückst.`}
+        </p>
       </div>
 
       <div className="card">
