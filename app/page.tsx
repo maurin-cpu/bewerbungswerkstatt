@@ -16,6 +16,7 @@ const FEHLER: Record<string, string> = {
   kein_schluessel: "Auf dem Server fehlt der API-Schlüssel (ANTHROPIC_API_KEY).",
   zu_viele_anfragen: "Gerade zu viele Anfragen. Bitte kurz warten und nochmals senden.",
   antwort_ungueltig: "Die Antwort der KI war unvollständig. Bitte nochmals senden.",
+  verbindung_abgebrochen: "Die Verbindung zum Server ist abgebrochen, bevor der Brief fertig war.",
   ki_zu_langsam: "Die KI hat für den Brief zu lange gebraucht (über drei Minuten). Bitte nochmals versuchen.",
   kein_inserat: "Es ist noch kein Inserat gespeichert. Füge es im Feld «Inserat einfügen» ein (Testansicht: Phase B starten).",
 };
@@ -48,6 +49,38 @@ async function antwortLesen(r: Response) {
   }
 }
 
+type Stand = { schritt: string; sek: number; zeichen: number };
+const standText = (s: Stand) => `${s.schritt} (${s.sek} s${s.zeichen ? `, ${s.zeichen} Zeichen` : ", noch kein Text"})`;
+
+/** Liest die Antwort von /api/brief Zeile für Zeile: Zwischenstände melden, die letzte Zeile ist das Ergebnis. */
+async function briefAntwortLesen(r: Response, melden: (s: Stand) => void) {
+  if (!r.body || !r.headers.get("content-type")?.includes("ndjson")) return antwortLesen(r);
+  const leser = r.body.getReader();
+  const dec = new TextDecoder();
+  let rest = "";
+  let ergebnis: any = null;
+  const lesen = (z: string) => {
+    if (!z.trim()) return;
+    try {
+      const o = JSON.parse(z);
+      if (o.status) melden(o.status);
+      else ergebnis = o;
+    } catch {
+      /* unvollständige Zeile */
+    }
+  };
+  for (;;) {
+    const { done, value } = await leser.read();
+    if (done) break;
+    rest += dec.decode(value, { stream: true });
+    const teile = rest.split("\n");
+    rest = teile.pop() ?? "";
+    teile.forEach(lesen);
+  }
+  lesen(rest);
+  return ergebnis ?? { fehler: "verbindung_abgebrochen" };
+}
+
 type Doc = { titel: string; hinweis: string; text: string } | null;
 
 // Spracherkennung des Browsers (Chrome, Edge, Safari). Typen sind nicht überall vorhanden.
@@ -57,6 +90,7 @@ export default function Seite() {
   const [zugang, setZugang] = useState<"pruefe" | "ja" | "nein">("pruefe");
   const [z, setZ] = useState<Zustand>(() => neuerZustand("luca"));
   const [geladen, setGeladen] = useState(false);
+  const [briefStand, setBriefStand] = useState<Stand | null>(null);
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState("");
   const [eingabe, setEingabe] = useState("");
@@ -147,6 +181,8 @@ export default function Seite() {
 
   /** Bewerbung schreiben (ohne Wunsch) oder nach dem Wunsch des Schülers ändern. */
   async function briefAnfordern(stand: Zustand, wunsch?: string, modus?: "nachbessern") {
+    let letzter: Stand | null = null;
+    setBriefStand(null);
     setBusy(true);
     setFehler("");
     try {
@@ -170,8 +206,12 @@ export default function Seite() {
           mitPlan,
         }),
       });
-      const d = await antwortLesen(r);
-      if (!r.ok || d.fehler) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
+      const d = await briefAntwortLesen(r, (s) => {
+        letzter = s;
+        setBriefStand(s);
+      });
+      if (d.fehler === "schritt_zu_langsam" && d.stand) throw new Error(`Zu langsam: ${standText(d.stand)}. Der Server hat diesen Schritt abgebrochen. Bitte nochmals versuchen.`);
+      if (!r.ok || d.fehler) throw new Error((FEHLER[d.fehler] ?? kiFehlerText(d)) + (letzter ? ` Letzter Stand: ${standText(letzter)}.` : ""));
       setZ((alt) => ({
         ...alt,
         msgs: [...stand.msgs, { r: "c", t: d.nachricht, b: d.brief.version }],
@@ -183,9 +223,10 @@ export default function Seite() {
         log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}${mitChat ? " (Opus las den Chat mit)" : ""}${mitPlan ? " (mit Plan)" : ""}`, ...alt.log],
       }));
     } catch (e) {
-      setFehler(e instanceof DOMException && e.name === "TimeoutError" ? "Der Brief hat länger als fünf Minuten gebraucht. Bitte nochmals versuchen." : e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
+      setFehler(e instanceof DOMException && e.name === "TimeoutError" ? `Der Brief hat länger als fünf Minuten gebraucht. Letzter Stand: ${letzter ? standText(letzter) : "keine Antwort vom Server"}.` : e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
     } finally {
       setBusy(false);
+      setBriefStand(null);
     }
   }
 
@@ -430,6 +471,7 @@ export default function Seite() {
                 <i />
               </div>
             )}
+            {busy && briefStand && <div className="s" data-test="briefstand">{standText(briefStand)}</div>}
             {fehler && <div className="err">{fehler}</div>}
             {z.phase === "fertig" && !busy && !z.brief && (
               <button className="big schreib" type="button" onClick={briefStarten}>

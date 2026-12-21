@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { kosten, MODELL, promptDatei, TTL, UngueltigeAntwort, type Verbrauch } from "./coach";
 import type { Testschueler } from "./daten";
 import type { Pruefung } from "./profil";
@@ -99,14 +100,59 @@ export type Brief = BriefInhalt & {
 
 const WERKZEUG = "bewerbung";
 
+/** Zwischenstand eines KI-Aufrufs, für die Anzeige in der App und die Fehlermeldung. */
+export type Fortschritt = { schritt: string; sek: number; zeichen: number };
+const melder = new AsyncLocalStorage<(f: Fortschritt) => void>();
+/** Führt die Arbeit aus und meldet laufend, bei welchem Schritt die KI steht. */
+export const mitFortschritt = <T>(melden: (f: Fortschritt) => void, arbeit: () => Promise<T>) => melder.run(melden, arbeit);
+
+/** Ein KI-Aufruf hat seine Zeitgrenze überschritten. Nennt den Schritt und wie weit die Antwort war. */
+export class ZuLangsam extends Error {
+  constructor(public stand: Fortschritt) {
+    super(`${stand.schritt}: nach ${stand.sek} s abgebrochen, bis dahin ${stand.zeichen} Zeichen`);
+  }
+}
+
+/** Zeitgrenzen pro Schritt in Sekunden. Zusammen unter den fünf Minuten, die Vercel erlaubt. */
+const GRENZE_OPUS = 170;
+const GRENZE_SCHEMA = 50;
+
 /**
- * Schickt eine Anfrage mit Streaming und wartet auf die fertige Nachricht. Bei langen Antworten bleibt
- * so die Verbindung zur KI aktiv; ohne Streaming kann sie unterwegs still abreissen und die Anfrage hängt.
- * (Test-Clients ohne stream() werden direkt aufgerufen.)
+ * Schickt eine Anfrage mit Streaming und wartet auf die fertige Nachricht. Zählt mit, wie viele Zeichen
+ * (Denken, Text, Werkzeug) schon gekommen sind, meldet das alle paar Sekunden und bricht an der Zeitgrenze
+ * mit einer genauen Meldung ab. (Test-Clients ohne stream() werden direkt aufgerufen.)
  */
-async function senden(client: Anthropic, anfrage: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> {
+async function senden(client: Anthropic, anfrage: Anthropic.MessageCreateParamsNonStreaming, schritt = "KI", grenze = GRENZE_OPUS): Promise<Anthropic.Message> {
   if (typeof client.messages.stream !== "function") return client.messages.create(anfrage);
-  return client.messages.stream(anfrage).finalMessage();
+  const melden = melder.getStore();
+  const start = Date.now();
+  let zeichen = 0;
+  const stand = (): Fortschritt => ({ schritt, sek: Math.round((Date.now() - start) / 1000), zeichen });
+  const stream = client.messages.stream(anfrage);
+  stream.on("streamEvent", (e) => {
+    if (e.type !== "content_block_delta") return;
+    const d = e.delta as { text?: string; thinking?: string; partial_json?: string };
+    zeichen += (d.text ?? d.thinking ?? d.partial_json ?? "").length;
+  });
+  let zuSpaet = false;
+  melden?.(stand());
+  const takt = setInterval(() => melden?.(stand()), 3000);
+  const wecker = setTimeout(() => {
+    zuSpaet = true;
+    stream.abort();
+  }, grenze * 1000);
+  try {
+    const m = await stream.finalMessage();
+    console.log(`Brief: ${schritt} fertig nach ${stand().sek} s, ${zeichen} Zeichen, ${m.usage.output_tokens} Tokens, Ende: ${m.stop_reason}`);
+    return m;
+  } catch (e) {
+    console.error(`Brief: ${schritt} gescheitert nach ${stand().sek} s, ${zeichen} Zeichen`, zuSpaet ? "(Zeitgrenze)" : e);
+    if (zuSpaet) throw new ZuLangsam(stand());
+    throw e;
+  } finally {
+    clearInterval(takt);
+    clearTimeout(wecker);
+  }
 }
 
 /** Client fürs Schreiben: Ein Aufruf darf höchstens 200 Sekunden dauern, ohne automatischen zweiten Versuch, damit die ganze Anfrage unter fünf Minuten bleibt. */
@@ -237,7 +283,7 @@ async function rufen(anfrage: Anthropic.MessageCreateParamsNonStreaming, client:
           ],
         }
       : anfrage;
-    const res = await senden(client, req);
+    const res = await senden(client, req, "Sonnet setzt den Brief ins Schema", GRENZE_SCHEMA);
     u.input += res.usage.input_tokens;
     u.cacheWrite += res.usage.cache_creation_input_tokens ?? 0;
     u.cacheRead += res.usage.cache_read_input_tokens ?? 0;
@@ -538,7 +584,7 @@ async function schlankSchreiben(
   a: Auftrag,
   client: Anthropic,
 ): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
-  const r = await senden(client, schlankAnfrage(a));
+  const r = await senden(client, schlankAnfrage(a), "Opus schreibt den Brief");
   const { plan, brief } = planLesen(textAus(r));
   if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /<\/?(plan|brief)>/i.test(t)))
     throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
@@ -590,7 +636,7 @@ export async function briefNachbessern(
   a: Auftrag & { brief: BriefInhalt },
   client = briefClient(),
 ): Promise<{ antwort: BriefAntwort; beurteilung: string; verbrauch: Verbrauch }> {
-  const r = await senden(client, nachbessernAnfrage(a));
+  const r = await senden(client, nachbessernAnfrage(a), "Opus beurteilt und schreibt neu");
   const { beurteilung, brief } = beurteilungLesen(textAus(r));
   if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /BEURTEILUNG|<\/?brief>|^BRIEF\s*:/i.test(t)))
     throw new UngueltigeAntwort("Die Überarbeitung von Opus liess sich nicht sauber vom Kommentar trennen.");

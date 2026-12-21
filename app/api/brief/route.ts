@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { angemeldet } from "@/lib/auth";
-import { BriefInhalt, briefPruefen, briefSchreiben, briefNachbessern, briefZusammensetzen } from "@/lib/brief";
+import { BriefInhalt, briefPruefen, briefSchreiben, briefNachbessern, briefZusammensetzen, mitFortschritt, ZuLangsam } from "@/lib/brief";
 import { UngueltigeAntwort } from "@/lib/coach";
 import { findeSchueler, mitBeruf } from "@/lib/daten";
 import { profilBereinigen, profilPruefen } from "@/lib/profil";
@@ -67,6 +67,7 @@ export async function POST(req: Request) {
     return { nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch };
   } catch (e) {
     if (e instanceof UngueltigeAntwort) return { fehler: "antwort_ungueltig", http: 502 };
+    if (e instanceof ZuLangsam) return { fehler: "schritt_zu_langsam", stand: e.stand, http: 504 };
     if (e instanceof Anthropic.APIConnectionTimeoutError) return { fehler: "ki_zu_langsam", http: 504 };
     if (e instanceof Anthropic.RateLimitError) return { fehler: "zu_viele_anfragen", http: 429 };
     if (e instanceof Anthropic.APIError) {
@@ -78,24 +79,32 @@ export async function POST(req: Request) {
   }
   };
 
-  // Der Brief braucht oft über eine Minute. Damit die Verbindung nicht abbricht, schickt der Server
-  // alle paar Sekunden ein Leerzeichen und am Schluss das JSON (führende Leerzeichen stören JSON nicht).
-  // Fehler stehen im Feld «fehler», der HTTP-Status ist dann trotzdem 200.
+  // Der Brief braucht oft über eine Minute. Der Server schickt deshalb Zeile für Zeile JSON: alle paar
+  // Sekunden den Zwischenstand ({"status": …}), in der letzten Zeile das Ergebnis. So bleibt die Verbindung
+  // offen und die App zeigt, bei welchem Schritt die KI steht. Fehler stehen im Feld «fehler» (HTTP 200).
   const enc = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(c) {
-      const takt = setInterval(() => c.enqueue(enc.encode(" ")), 5000);
-      c.enqueue(enc.encode(" "));
+      let offen = true;
+      const zeile = (o: unknown) => {
+        if (!offen) return;
+        try {
+          c.enqueue(enc.encode(JSON.stringify(o) + "\n"));
+        } catch {
+          offen = false;
+        }
+      };
+      zeile({ status: { schritt: "Anfrage angekommen", sek: 0, zeichen: 0 } });
       try {
-        c.enqueue(enc.encode(JSON.stringify(await arbeiten())));
+        zeile(await mitFortschritt((f) => zeile({ status: f }), arbeiten));
       } catch (e) {
         console.error(e);
-        c.enqueue(enc.encode(JSON.stringify({ fehler: "unbekannt", http: 500 })));
+        zeile({ fehler: "unbekannt", http: 500 });
       } finally {
-        clearInterval(takt);
+        offen = false;
         c.close();
       }
     },
   });
-  return new Response(stream, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
 }
