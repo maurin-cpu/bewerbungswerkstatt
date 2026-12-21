@@ -257,9 +257,6 @@ export default function Seite() {
     el.classList.add("flash");
   }
 
-  if (zugang === "pruefe") return null;
-  if (zugang === "nein") return <Anmeldung fertig={() => setZugang("ja")} />;
-
   // KI-Schüler: antwortet automatisch auf jede neue Coach-Nachricht, bis Inserat, Profil fertig oder Brief.
   useEffect(() => {
     if (!kiSchueler || busy || kiDenkt || !geladen) return;
@@ -305,6 +302,10 @@ export default function Seite() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kiSchueler, busy, kiDenkt, geladen, z.msgs.length, z.phase, z.brief, td.inserat]);
+
+
+  if (zugang === "pruefe") return null;
+  if (zugang === "nein") return <Anmeldung fertig={() => setZugang("ja")} />;
 
   // Den fertigen Brief sieht der Schüler erst, wenn er die umformulierten Sätze bestätigt hat.
   const briefFreigegeben = !!z.brief && (z.brief.bestaetigt || !(z.brief.umformuliert?.length ?? 0));
