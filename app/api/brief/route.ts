@@ -20,6 +20,8 @@ const Anfrage = z.object({
   version: z.number().int().min(0).max(1000).optional(),
   wunsch: z.string().max(1000).optional(),
   story: Story.nullish(),
+  /** Was laut Coach für einen guten Brief noch fehlt («fuer_brief_fehlt»). */
+  fehlt: z.array(z.string().max(200)).max(10).optional(),
   beruf: z.string().max(120).nullish(),
   /** «nachbessern»: Opus beurteilt den Brief und schreibt ihn neu (Knopf in der Testansicht). */
   modus: z.enum(["schreiben", "nachbessern"]).optional(),
@@ -54,7 +56,7 @@ export async function POST(req: Request) {
   const daten = a.data;
   const arbeiten = async (): Promise<Record<string, unknown>> => {
   try {
-    const auftrag = { schueler, profil, inserat: daten.inserat, brief: daten.brief, wunsch: daten.wunsch, story: daten.story ?? null, msgs: daten.mitChat ? daten.msgs : undefined, plan: !!daten.mitPlan };
+    const auftrag = { schueler, profil, inserat: daten.inserat, brief: daten.brief, wunsch: daten.wunsch, story: daten.story ?? null, fehlt: daten.fehlt, msgs: daten.mitChat ? daten.msgs : undefined, plan: !!daten.mitPlan };
     let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined, plan: string | undefined;
     if (daten.modus === "nachbessern" && daten.brief) {
       ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: daten.brief }));

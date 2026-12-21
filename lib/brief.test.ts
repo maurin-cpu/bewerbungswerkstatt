@@ -124,10 +124,9 @@ test("Musterbriefe werden an den Schreib-Prompt angehängt, LIESMICH nicht", () 
 test("Ablauf schlank: ein Opus-Aufruf mit freiem Text, Sonnet füllt das Schema, Text bleibt wörtlich", async () => {
   const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
   const opusText = "Betreff: Bewerbung um die Lehrstelle als Bäcker-Konditor-Confiseur EBA\nAnrede: Sehr geehrter Herr Hügli\n\nErster Absatz.\n\nZweiter Absatz.\n\nGerne zeige ich Ihnen, wie ich arbeite.";
-  const sonnetBrief = { ...inhalt, absaetze: [{ text: "anders", belege: ["staerken:s1"] }, { text: "x", belege: [] }, { text: "y", belege: [] }] };
   const antworten = [
     { content: [{ type: "text", text: opusText }], usage },
-    { content: [{ type: "tool_use", id: "s", name: "bewerbung", input: { nachricht: "Stimmt das so?", brief: sonnetBrief } }], usage },
+    { content: [{ type: "tool_use", id: "s", name: "angaben", input: { nachricht: "Stimmt das so?", empfaenger: inhalt.empfaenger, auswahl: inhalt.auswahl, belege: [["staerken:s1"], [], []], beilagen: [], hinweise: [], umformuliert: [] } }], usage },
   ];
   const anfragen: Array<Record<string, unknown>> = [];
   const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
@@ -135,6 +134,10 @@ test("Ablauf schlank: ein Opus-Aufruf mit freiem Text, Sonnet füllt das Schema,
   assert.equal(anfragen.length, 2);
   assert.ok(!("tools" in anfragen[0]), "Opus schreibt freien Text");
   assert.ok(JSON.stringify(anfragen[0].messages).includes("genau mit den Händen"), "Story-Plan geht an Opus");
+  const sonnet = JSON.stringify(anfragen[1]);
+  assert.ok(sonnet.includes("ZEUGNIS:") && sonnet.includes("Absatz 1: Erster Absatz."), "Sonnet sieht Zeugnis und Brief");
+  assert.ok(!sonnet.includes('"absaetze"'), "Sonnet schreibt den Brief nicht ab");
+  assert.equal(r.antwort.brief.gruss, "Freundliche Grüsse");
   assert.deepEqual(r.antwort.brief.absaetze.map((x) => x.text), ["Erster Absatz.", "Zweiter Absatz.", "Gerne zeige ich Ihnen, wie ich arbeite."]);
   assert.deepEqual(r.antwort.brief.absaetze[0].belege, ["staerken:s1"]);
   assert.equal(r.antwort.brief.anrede, "Sehr geehrter Herr Hügli");
@@ -162,7 +165,7 @@ test("Nachbessern: Opus beurteilt und schreibt neu, Beurteilung und Brief werden
   assert.deepEqual(l.brief.absaetze, ["Neu eins.", "Neu zwei.", "Neu drei."]);
   const antworten = [
     { content: [{ type: "text", text: opusText }], usage },
-    { content: [{ type: "tool_use", id: "s", name: "bewerbung", input: { nachricht: "Stimmt das so?", brief: inhalt } }], usage },
+    { content: [{ type: "tool_use", id: "s", name: "angaben", input: { nachricht: "Stimmt das so?", empfaenger: inhalt.empfaenger, auswahl: inhalt.auswahl, belege: [[], [], []], beilagen: [], hinweise: [], umformuliert: [] } }], usage },
   ];
   const anfragen: Array<Record<string, unknown>> = [];
   const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
@@ -206,4 +209,18 @@ test("Schalter «Opus plant zuerst»: Gerüst im Auftrag, Plan und Brief werden 
   assert.ok(l.plan.startsWith("Betrieb sucht") && l.plan.includes("N13"));
   assert.deepEqual(l.brief.absaetze, ["Eins.", "Zwei."]);
   assert.equal(planLesen("Betreff: B\nAnrede: A\n\nEins.\n\nZwei.").plan, "");
+});
+
+test("Was laut Coach fehlt, geht an Opus mit", () => {
+  const inh = (a: ReturnType<typeof schlankAnfrage>) => a.messages[0].content as string;
+  assert.ok(inh(schlankAnfrage({ schueler: luca, profil, inserat: "x", fehlt: ["Betrieb: kein Grund"] })).includes("LAUT COACH FEHLT NOCH ODER IST ZU DÜNN: Betrieb: kein Grund"));
+  assert.ok(!inh(schlankAnfrage({ schueler: luca, profil, inserat: "x", fehlt: [] })).includes("LAUT COACH"));
+});
+
+test("planLesen: Entwurf wird übergangen, die Prüfung hängt am Plan, der fertige Brief zählt", () => {
+  const l = planLesen("<plan>\nBetrieb sucht: 1. Beratung\n</plan>\n<entwurf>\nBetreff: B\nAnrede: A\n\nAlt eins.\n\nAlt zwei.\n</entwurf>\n<pruefung>\nWahrheit: alles belegt\n</pruefung>\n<brief>\nBetreff: B\nAnrede: A\n\nNeu eins.\n\nNeu zwei.\n</brief>");
+  assert.deepEqual(l.brief.absaetze, ["Neu eins.", "Neu zwei."]);
+  assert.ok(l.plan.startsWith("Betrieb sucht") && l.plan.includes("Prüfung des Entwurfs:\nWahrheit: alles belegt"));
+  const ohne = planLesen("<plan>\nP\n</plan>\n<entwurf>\nBetreff: B\nAnrede: A\n\nAlt eins.\n\nAlt zwei.\n</entwurf>\n<pruefung>\nWahrheit: alles belegt\n</pruefung>\n<brief>\n(wie Entwurf)\n</brief>");
+  assert.deepEqual(ohne.brief.absaetze, ["Alt eins.", "Alt zwei."], "ohne fertigen Brief gilt der Entwurf");
 });

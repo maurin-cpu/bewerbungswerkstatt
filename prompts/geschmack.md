@@ -32,3 +32,4 @@ schon korrekt ist. Die Fakten bleiben dabei gleich.
 - Keine Aufzählung von Tätigkeiten.
 - Höchstens zwei Themen pro Absatz.
 - Nicht zwei Absätze hintereinander gleich beginnen.
+- Nichts Abwertendes über andere Berufe, Betriebe oder Schnupperlehren: Der Brief sagt, was zum neuen Beruf zieht, nicht, was am alten störte.

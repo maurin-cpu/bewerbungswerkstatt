@@ -108,9 +108,9 @@ export default function Seite() {
   const [kiHinweis, setKiHinweis] = useState("");
   const [kiDenkt, setKiDenkt] = useState(false);
   const kiLetzte = useRef(-1);
-  // Testschalter: Opus bekommt beim Schreiben den Chatverlauf mit (standardmässig aus).
-  const [mitChat, setMitChat] = useState(false);
-  const [mitPlan, setMitPlan] = useState(false);
+  // Testschalter: Opus bekommt beim Schreiben den Chatverlauf mit und plant zuerst (beide standardmässig an).
+  const [mitChat, setMitChat] = useState(true);
+  const [mitPlan, setMitPlan] = useState(true);
   // Testdaten pro Testschüler (Beruf, Inserat), in der Testansicht gesetzt.
   const [td, setTd] = useState<TestDaten>({ beruf: "", inserat: "" });
   useEffect(() => {
@@ -193,6 +193,7 @@ export default function Seite() {
           profil: stand.profil,
           inserat: stand.inserat,
           story: stand.story ?? null,
+          fehlt: stand.fehlt ?? [],
           beruf: testDaten(stand.pid).beruf || null,
           brief: (wunsch || modus) && stand.brief ? stand.brief : undefined,
           version: stand.brief?.version ?? 0,

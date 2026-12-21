@@ -158,19 +158,23 @@ async function senden(client: Anthropic, anfrage: Anthropic.MessageCreateParamsN
 /** Client fürs Schreiben: Ein Aufruf darf höchstens 200 Sekunden dauern, ohne automatischen zweiten Versuch, damit die ganze Anfrage unter fünf Minuten bleibt. */
 const briefClient = () => new Anthropic({ timeout: 200_000, maxRetries: 0 });
 
-let schreibPromptCache: string | null = null;
-/** Schreib-Guideline plus alle Musterbriefe aus prompts/muster/ (Dateien, die mit einer Zahl beginnen). */
-export function schreibPrompt(): string {
-  if (schreibPromptCache) return schreibPromptCache;
-  let muster: string[] = [];
+/** Alle Musterbriefe aus prompts/muster/ (Dateien, die mit einer Zahl beginnen). */
+function musterbriefe(): string[] {
   try {
-    muster = readdirSync(join(process.cwd(), "prompts", "muster"))
+    return readdirSync(join(process.cwd(), "prompts", "muster"))
       .filter((f) => /^\d.*\.md$/.test(f))
       .sort()
       .map((f) => promptDatei(`muster/${f}`).trim());
   } catch {
-    muster = [];
+    return [];
   }
+}
+
+let schreibPromptCache: string | null = null;
+/** Schreib-Guideline plus alle Musterbriefe. */
+export function schreibPrompt(): string {
+  if (schreibPromptCache) return schreibPromptCache;
+  const muster = musterbriefe();
   schreibPromptCache = muster.length
     ? `${promptDatei("schreiben.md")}\n\n## Musterbriefe\n\n${muster.join("\n\n---\n\n")}\n`
     : promptDatei("schreiben.md");
@@ -206,6 +210,8 @@ export type Auftrag = {
   msgs?: Nachricht[];
   /** Testschalter «Opus plant zuerst»: Opus füllt vor dem Brief ein festes Gerüst aus. */
   plan?: boolean;
+  /** Was laut Coach für einen guten Brief noch fehlt oder zu dünn ist («fuer_brief_fehlt»). */
+  fehlt?: string[];
 };
 
 /** Chatverlauf für Opus: Schülernachrichten nummeriert, technische Zeilen weggelassen. */
@@ -213,7 +219,8 @@ export function chatFuerBrief(msgs: Nachricht[]): string {
   let n = 0;
   return msgs
     .filter((m) => m.t.trim() && !m.b && m.t !== "(Inserat eingefügt)")
-    .map((m) => (m.r === "c" ? `Coach: ${m.t}` : `Schüler (N${++n}): ${m.t}`))
+    // Dieselbe Nummer wie in den Quellen des Profils (m.n); ohne Nummer wird gezählt.
+    .map((m) => (m.r === "c" ? `Coach: ${m.t}` : `Schüler (N${m.n ?? ++n}): ${m.t}`))
     .join("\n");
 }
 
@@ -262,10 +269,16 @@ export function profilFuerBrief(p: Profil): Record<string, unknown> {
   return o;
 }
 
-type Ergebnis = { antwort: BriefAntwort; u: { input: number; cacheWrite: number; cacheRead: number; output: number }; versuche: number };
+type Ergebnis<T> = { antwort: T; u: { input: number; cacheWrite: number; cacheRead: number; output: number }; versuche: number };
+type Pruefer<T> = { safeParse: (x: unknown) => { success: true; data: T } | { success: false; error: z.ZodError } };
 
 /** Ruft Claude auf und prüft die Antwort mit Zod. Bei einer kaputten Antwort fragt es einmal nach. */
-async function rufen(anfrage: Anthropic.MessageCreateParamsNonStreaming, client: Anthropic): Promise<Ergebnis> {
+async function rufen<T = BriefAntwort>(
+  anfrage: Anthropic.MessageCreateParamsNonStreaming,
+  client: Anthropic,
+  schema: Pruefer<T> = BriefAntwort as unknown as Pruefer<T>,
+  werkzeug = WERKZEUG,
+): Promise<Ergebnis<T>> {
   const u = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
   let fehler = "";
   for (let versuch = 1; versuch <= 2; versuch++) {
@@ -289,10 +302,10 @@ async function rufen(anfrage: Anthropic.MessageCreateParamsNonStreaming, client:
     u.cacheRead += res.usage.cache_read_input_tokens ?? 0;
     u.output += res.usage.output_tokens;
     const block = res.content.find((b) => b.type === "tool_use");
-    const ok = BriefAntwort.safeParse(block && "input" in block ? block.input : null);
+    const ok = schema.safeParse(block && "input" in block ? block.input : null);
     if (ok.success) return { antwort: ok.data, u, versuche: versuch };
     fehler = !block
-      ? `Du hast das Werkzeug «${WERKZEUG}» nicht benutzt. Antworte nur mit dem Werkzeug`
+      ? `Du hast das Werkzeug «${werkzeug}» nicht benutzt. Antworte nur mit dem Werkzeug`
       : ok.error.issues
           .slice(0, 5)
           .map((i) => `${i.path.join(".")}: ${i.message}`)
@@ -438,6 +451,17 @@ async function redigieren(
 /** Ein kurzer Auftrag plus unser Massstab mit Vorher-Nachher-Beispielen (prompts/geschmack.md). */
 const mitGeschmack = (datei: string) => `${promptDatei(datei).trim()}\n\n${promptDatei("geschmack.md").trim()}\n`;
 
+/** Kurzer Schreibauftrag, unser Massstab und die Musterbriefe als Bild davon, wie ein fertiger Brief aussieht. */
+function schlankPrompt(): string {
+  const muster = musterbriefe();
+  if (!muster.length) return mitGeschmack("schlank.md");
+  return (
+    `${mitGeschmack("schlank.md")}\n## Musterbriefe\n\n` +
+    "Die folgenden Briefe erfundener Schüler zeigen Niveau, Aufbau und Länge, die wir meinen. Übernimm daraus keine Sätze und keine Inhalte.\n\n" +
+    `${muster.join("\n\n---\n\n")}\n`
+  );
+}
+
 /** Ein Opus-Aufruf: kurzer Auftrag, Unterlagen, Story-Plan und Profil, Antwort als freier Text. */
 export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStreaming {
   const cc = { type: "ephemeral" as const, ttl: TTL };
@@ -451,7 +475,7 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
     max_tokens: 16000,
     output_config: { effort: BRIEF_EFFORT },
     system: [
-      { type: "text", text: mitGeschmack("schlank.md"), cache_control: cc },
+      { type: "text", text: schlankPrompt(), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
     ],
     messages: [
@@ -466,6 +490,8 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
             : "") +
           `STORY-PLAN AUS DEM GESPRÄCH: ${a.story ? JSON.stringify(a.story) : "(keiner)"}\n\n` +
           `FAKTEN AUS DEM GESPRÄCH (Profil): ${JSON.stringify(profilFuerBrief(a.profil))}` +
+          `\n\nHEUTIGES DATUM: ${datumZeile("")}` +
+          (a.fehlt?.length ? `\n\nLAUT COACH FEHLT NOCH ODER IST ZU DÜNN: ${a.fehlt.join(" · ")}` : "") +
           bisher +
           (a.plan ? `\n\n${promptDatei("plan.md").trim()}` : ""),
       },
@@ -493,31 +519,57 @@ export function schlankLesen(text: string): { betreff: string; anrede: string; a
   return { betreff, anrede, absaetze };
 }
 
-/** Sonnet füllt das feste Schema um den fertigen Text herum: Empfänger, Belege, Auswahl, Bestätigung, Nachricht. */
+const ANGABEN = "angaben";
+
+/**
+ * Was Sonnet um den fertigen Text herum liefert: flach und ohne den Brieftext. So bleibt die Antwort kurz,
+ * und das Modell kann weder den Brief ändern noch ein verschachteltes Schema mittendrin abbrechen.
+ */
+export const Struktur = z.object({
+  nachricht: BriefAntwort.shape.nachricht,
+  empfaenger: BriefInhalt.shape.empfaenger,
+  auswahl: BriefInhalt.shape.auswahl,
+  belege: z
+    .array(z.array(z.string().max(40)).max(8))
+    .max(8)
+    .describe("pro Absatz des Briefs, in derselben Reihenfolge: die Profil-IDs, auf die er sich stützt; leere Liste, wenn keiner passt"),
+  beilagen: BriefInhalt.shape.beilagen,
+  hinweise: BriefInhalt.shape.hinweise,
+  umformuliert: BriefInhalt.shape.umformuliert,
+});
+export type Struktur = z.infer<typeof Struktur>;
+
+/** Sonnet liefert die Angaben um den fertigen Text herum: Empfänger, Belege, Auswahl, Bestätigung, Nachricht. */
 export function strukturAnfrage(a: Auftrag, brief: { betreff: string; anrede: string; absaetze: string[] }): Anthropic.MessageCreateParamsNonStreaming {
+  const schema = z.toJSONSchema(Struktur, { target: "draft-7" }) as Record<string, unknown>;
+  delete schema.$schema;
   return {
     model: MODELL,
     max_tokens: 6000,
-    tools: [{ name: WERKZEUG, description: "Das Bewerbungsschreiben im festen Schema.", input_schema: jsonSchema() as Anthropic.Tool.InputSchema }],
+    tools: [{ name: ANGABEN, description: "Die Angaben rund um den fertigen Brief.", input_schema: schema as Anthropic.Tool.InputSchema }],
     tool_choice: { type: "auto" },
     messages: [
       {
         role: "user",
         content: [
-          { type: "text", text: `INSERAT:\n${a.inserat}` },
+          { type: "text", text: `LEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\nINSERAT:\n${a.inserat}` },
           { type: "text", text: `PROFIL MIT IDS: ${JSON.stringify(profilFuerBrief(a.profil))}\n\nSTORY-PLAN: ${a.story ? JSON.stringify(a.story) : "(keiner)"}` },
+          // Hat Opus den Chat mitgelesen, braucht ihn auch dieser Schritt, sonst meldet er Aussagen des Schülers als unbelegt.
+          ...(a.msgs?.length ? [{ type: "text" as const, text: `GESPRÄCH MIT DEM SCHÜLER:\n${chatFuerBrief(a.msgs)}` }] : []),
           {
             type: "text",
             text:
-              `${a.wunsch ? `LETZTE NACHRICHT DES SCHÜLERS: ${a.wunsch}\n\n` : ""}FERTIGER BRIEF: ${JSON.stringify(brief)}\n\n` +
-              "Fülle das Schema um diesen Brief. Übernimm Betreff, Anrede und Absätze wörtlich, ändere keinen Satz. Bestimme: " +
-              "«empfaenger» aus Inserat oder Profil (Unbekanntes leer lassen); «belege» pro Absatz mit den Profil-IDs, auf die er sich stützt " +
-              "(«chat» für Information aus der letzten Nachricht des Schülers); «auswahl» mit den 1 bis 3 wichtigsten Belegen und der passenden Anforderung; " +
+              `${a.wunsch ? `LETZTE NACHRICHT DES SCHÜLERS: ${a.wunsch}\n\n` : ""}FERTIGER BRIEF\nBetreff: ${brief.betreff}\nAnrede: ${brief.anrede}\n` +
+              `${brief.absaetze.map((t, i) => `Absatz ${i + 1}: ${t}`).join("\n")}\n\n` +
+              "Der Brief ist fertig und wird nicht mehr geändert. Liefere nur die Angaben darum herum: " +
+              "«empfaenger» aus Inserat oder Profil (Unbekanntes leer lassen); «belege»: pro Absatz, in derselben Reihenfolge, die Profil-IDs, auf die er sich stützt " +
+              "(«chat» für Information aus der letzten Nachricht des Schülers, leere Liste für Absätze ohne Beleg); «auswahl» mit den 1 bis 3 wichtigsten Belegen und der passenden Anforderung; " +
               "«beilagen» (Lebenslauf, Zeugnisse und was es laut Profil gibt); «hinweise» für den Schüler (z. B. was eine Lücke in eckigen Klammern braucht); " +
               "«umformuliert» mit bis zu 6 Aussagen über den Schüler: was er gesagt hat und wie es jetzt im Brief steht; " +
               "«nachricht» auf Hochdeutsch in Du-Form: Bitte, diese Aussagen zu prüfen («Stimmt das so, wie du es gemeint hast?»), und bei Lücken eine Frage dazu " +
-              "mit Ideen aus dem, was im Profil über ihn steht; «gruss»: Freundliche Grüsse; «vorschlaege» leer. " +
-              `Antworte ausschliesslich mit einem Aufruf des Werkzeugs «${WERKZEUG}».`,
+              "mit Ideen aus dem, was im Profil über ihn steht. " +
+              "Was im Lebenslauf oder im Zeugnis steht (Noten, Arbeits- und Lernverhalten, Absenzen, Schnupperlehren) oder was der Schüler im Gespräch selbst gesagt hat, gilt als belegt: Frag nicht danach und schreib dazu keinen Hinweis. " +
+              `Antworte ausschliesslich mit einem Aufruf des Werkzeugs «${ANGABEN}».`,
           },
         ],
       },
@@ -533,23 +585,28 @@ export function beilagenErgaenzen(beilagen: string[]): string[] {
   return liste.slice(0, 6);
 }
 
-/** Sonnet füllt das Schema um den Text von Opus; der Text bleibt wörtlich. */
+/** Sonnet liefert die Angaben um den Text von Opus; den Text setzt der Code unverändert ein. */
 async function umTextStrukturieren(
   a: Auftrag,
   brief: { betreff: string; anrede: string; absaetze: string[] },
   opus: Zaehler,
   client: Anthropic,
 ): Promise<{ antwort: BriefAntwort; verbrauch: Verbrauch }> {
-  const s = await rufen(strukturAnfrage(a, brief), client);
-  const absaetze = brief.absaetze.map((t, i) => ({ text: t, belege: s.antwort.brief.absaetze[i]?.belege ?? [] }));
+  const s = await rufen(strukturAnfrage(a, brief), client, Struktur, ANGABEN);
+  const beruf = a.profil.bewerbung.beruf;
   const antwort: BriefAntwort = {
-    ...s.antwort,
+    nachricht: s.antwort.nachricht,
+    vorschlaege: [],
     brief: {
-      ...s.antwort.brief,
-      betreff: brief.betreff || s.antwort.brief.betreff,
-      anrede: brief.anrede || s.antwort.brief.anrede,
-      absaetze,
-      beilagen: beilagenErgaenzen(s.antwort.brief.beilagen),
+      empfaenger: s.antwort.empfaenger,
+      auswahl: s.antwort.auswahl,
+      betreff: brief.betreff || `Bewerbung um eine Lehrstelle${beruf ? ` als ${beruf}` : ""}`,
+      anrede: brief.anrede || "Sehr geehrte Damen und Herren",
+      absaetze: brief.absaetze.map((t, i) => ({ text: t, belege: s.antwort.belege[i] ?? [] })),
+      gruss: "Freundliche Grüsse",
+      beilagen: beilagenErgaenzen(s.antwort.beilagen),
+      hinweise: s.antwort.hinweise,
+      umformuliert: s.antwort.umformuliert,
     },
   };
   return {
@@ -573,11 +630,18 @@ const textAus = (r: Anthropic.Message) =>
     .trim();
 
 /** Ablauf «schlank»: Opus schreibt frei, Sonnet füllt das Schema, der Code übernimmt den Text von Opus unverändert. */
-/** Trennt <plan> und <brief>. Ohne Tags gilt der ganze Text als Brief. */
+/**
+ * Trennt <plan>, <pruefung> und <brief>; der <entwurf> dazwischen wird nicht gebraucht. Die Prüfung hängt
+ * am Plan, damit die Testansicht beides zeigt. Ohne Tags gilt der ganze Text als Brief.
+ */
 export function planLesen(text: string): { plan: string; brief: ReturnType<typeof schlankLesen> } {
-  const plan = text.match(/<plan>([\s\S]*?)<\/plan>/i)?.[1].trim() ?? "";
-  const b = text.match(/<brief>([\s\S]*?)(<\/brief>|$)/i)?.[1] ?? text.replace(/<plan>[\s\S]*?<\/plan>/i, "");
-  return { plan, brief: schlankLesen(b) };
+  const teil = (name: string) => text.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i"))?.[1].trim() ?? "";
+  const pruefung = teil("pruefung");
+  const plan = [teil("plan"), pruefung && `Prüfung des Entwurfs:\n${pruefung}`].filter(Boolean).join("\n\n");
+  const b = text.match(/<brief>([\s\S]*?)(<\/brief>|$)/i)?.[1] ?? text.replace(/<(plan|entwurf|pruefung)>[\s\S]*?<\/\1>/gi, "");
+  const brief = schlankLesen(b);
+  // Fehlt der fertige Brief (oder steht dort nur ein Verweis), gilt der Entwurf.
+  return { plan, brief: brief.absaetze.length < 2 && teil("entwurf") ? schlankLesen(teil("entwurf")) : brief };
 }
 
 async function schlankSchreiben(
@@ -585,9 +649,12 @@ async function schlankSchreiben(
   client: Anthropic,
 ): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
   const r = await senden(client, schlankAnfrage(a), "Opus schreibt den Brief");
-  const { plan, brief } = planLesen(textAus(r));
-  if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /<\/?(plan|brief)>/i.test(t)))
+  const roh = textAus(r);
+  const { plan, brief } = planLesen(roh);
+  if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /<\/?(plan|brief|entwurf|pruefung)>/i.test(t))) {
+    console.error(`Brief: Antwort von Opus nicht lesbar (Ende: ${r.stop_reason}, ${roh.length} Zeichen). Anfang: ${roh.slice(0, 300)} … Schluss: ${roh.slice(-500)}`);
     throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
+  }
   const { antwort, verbrauch } = await umTextStrukturieren(a, brief, zaehlen(r.usage), client);
   return { antwort, entwurf: [], verbrauch, plan: plan || undefined };
 }
@@ -608,6 +675,8 @@ export function nachbessernAnfrage(a: Auftrag & { brief: BriefInhalt }): Anthrop
         content:
           `INSERAT:\n${a.inserat}\n\nLEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\n` +
           `FAKTEN AUS DEM GESPRÄCH: ${JSON.stringify({ story: a.story ?? null, profil: profilFuerBrief(a.profil) })}\n\n` +
+          (a.msgs?.length ? `GESPRÄCH MIT DEM SCHÜLER (nur seine eigenen Aussagen sind Fakten):\n${chatFuerBrief(a.msgs)}\n\n` : "") +
+          (a.fehlt?.length ? `LAUT COACH FEHLT NOCH ODER IST ZU DÜNN: ${a.fehlt.join(" · ")}\n\n` : "") +
           `BEWERBUNGSSCHREIBEN:\n${brieftext}\n\nWie findest du dieses Schreiben?`,
       },
     ],

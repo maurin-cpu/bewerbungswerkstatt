@@ -61,6 +61,10 @@ Person, Datenbank.
   **Standard ist der Ablauf «schlank»** (`prompts/schlank.md`): ein einziger Opus-Aufruf mit kurzem
   Auftrag, Unterlagen, Story-Plan und Profil, Antwort als freier Text. Danach füllt Sonnet das feste
   Schema um den Text (Empfänger, Belege, Bestätigung, Nachricht); der Text von Opus bleibt wörtlich.
+  Sonnet schreibt den Brief dabei nicht ab, sondern liefert nur Angaben dazu (Werkzeug `angaben`, flaches
+  Schema `Struktur`) und sieht Lebenslauf, Zeugnis, Inserat und Chat, damit Belegtes nicht als erfunden gilt.
+  Opus bekommt auch die Musterbriefe, das heutige Datum und die Liste «für den Brief fehlt» des Coachs
+  (`fehlt`): Was dort steht, wird nicht ausgebaut; nur Eigenes des Schülers steht schlicht da, sonst eine Lücke.
   Mit `BRIEF_ABLAUF=redaktion` läuft der Entwurf mit allen Regeln (`prompts/schreiben.md`) plus
   Redaktion (`prompts/redaktion.md`), mit `BRIEF_ABLAUF=lektorat` der Entwurf plus Prüfliste
   (`prompts/pruefen.md`).
@@ -75,12 +79,18 @@ Person, Datenbank.
   gespeichert, bleiben nach «Neu starten». Der Beruf ersetzt den Wunschberuf im Lebenslauf
   (`mitBeruf` in `lib/daten.ts`) für Coach, KI-Schüler und Brief. Das Inserat wird eingefügt,
   sobald der Coach danach fragt (automatisch im Modus «KI antwortet als Schüler», sonst per Knopf).
-- **Testschalter «Opus liest den Chat mit»** (Testansicht, standardmässig aus): Opus bekommt beim
+- **Lauf speichern** (Knopf in der Testansicht, `lib/lauf.ts`, `app/api/lauf`): schreibt Chatverlauf, Inserat,
+  Unterlagen, Profil, Story-Plan, Brief und Prüfungen als eine JSON-Datei nach `data/laeufe/<Testschüler>/`
+  (steht in `.gitignore`). Nur auf Knopfdruck und nur, wenn die App lokal läuft; auf Vercel lädt der Browser
+  die Datei stattdessen herunter.
+- **Testschalter «Opus liest den Chat mit»** (Testansicht, standardmässig an seit 21.12.2026): Opus bekommt beim
   Schreiben zusätzlich den Chatverlauf als Hauptquelle (`chatFuerBrief` in `lib/brief.ts`) und wählt
   die Szenen selbst nach dem Inserat. Zum Vergleichen mit dem Schreiben nur aus Story-Plan und Profil.
-- **Testschalter «Opus plant zuerst»** (Testansicht, standardmässig aus, `prompts/plan.md`): Opus
+- **Testschalter «Opus plant zuerst»** (Testansicht, standardmässig an seit 21.12.2026, `prompts/plan.md`): Opus
   füllt vor dem Brief ein festes Gerüst aus (Betrieb sucht, warum dieser Betrieb, warum dieser Beruf,
-  pro Anforderung die beste Szene, Weggelassenes, Lücken). Der Plan steht in der Testansicht.
+  pro Anforderung die beste Szene, Weggelassenes, Lücken), schreibt dann einen Entwurf, prüft ihn Satz für
+  Satz (Wahrheit, Sprache, Länge) und gibt erst danach den Brief ab, alles in einem Aufruf. Plan und Prüfung
+  stehen in der Testansicht.
 - **Story-Plan** (`Story` in `lib/schema.ts`): Der Coach führt Leitgedanke, Betrieb, Motivation und
   2–3 Belegszenen mit je vier Teilen (Situation, Handlung, Ergebnis, Bezug). Die Testansicht zeigt,
   welche Teile fehlen. Umformulierte Sätze bestätigt der Schüler,
@@ -96,7 +106,7 @@ Person, Datenbank.
 | --- | --- |
 | `prompts/guideline.md` | Systemprompt des Interviews: Rolle, 14 Regeln, Ablauf. Ohne Programmieren änderbar. |
 | `prompts/schreiben.md` | Systemprompt fürs Bewerbungsschreiben: 23 Regeln nach Merkblättern der Berufsberatungen, Aufbau, Ändern |
-| `prompts/muster/` | Musterbriefe erfundener Schüler, werden automatisch an den Schreib-Prompt angehängt (siehe LIESMICH.md) |
+| `prompts/muster/` | Musterbriefe erfundener Schüler, werden automatisch an beide Schreib-Prompts (schlank und schreiben) angehängt (siehe LIESMICH.md) |
 | `prompts/schlank.md` | Kurzer Schreibauftrag (Standard): schreib den Brief, wie du es tun würdest, mit wenigen Grenzen |
 | `prompts/geschmack.md` | Unser Massstab: eine Stufe gehobener als ein typischer Sek-Schüler, fünf Prinzipien, was gestrichen wird. Geht beim Schreiben, Nachbessern und in der Redaktion mit. Kurz halten: Prinzipien statt Einzelbeispiele. |
 | `prompts/beurteilen.md` | Nachbessern: Opus beurteilt den fertigen Brief und schreibt ihn neu (Knopf in der Testansicht) |
@@ -110,9 +120,12 @@ Person, Datenbank.
 | `components/BriefDokument.tsx` | Brief als A4-Seite, Text kopieren |
 | `app/page.tsx` | Schülersicht (Chat) |
 | `components/Testansicht.tsx` | Testansicht fürs Team |
+| `lib/lauf.ts`, `app/api/lauf` | Lauf speichern: Daten eines Testlaufs zusammenstellen und unter `data/laeufe/` ablegen |
+| `data/laeufe/` | Gespeicherte Testläufe, ein Unterordner pro Testschüler (nicht im Git) |
 | `prompts/schueler.md` | Rolle des KI-Schülers im Testmodus: mittelmässiger Realschüler, antwortet nicht immer perfekt |
 | `lib/schuelerKi.ts` | Antwort des KI-Schülers (Testmodus und Simulation) |
 | `scripts/simulate.ts` | Automatischer Test: eine zweite KI spielt einen Testschüler |
+| `scripts/brief-neu.ts` | Brief aus einem gespeicherten Lauf neu schreiben, ohne das Gespräch zu ändern; Ergebnis unter `data/laeufe/<Testschüler>/versuche/` |
 
 ## Befehle
 
@@ -123,6 +136,7 @@ npm run dev                  # http://localhost:3000
 npm test                     # Tests für Profil, Belegprüfung, Schema, Anfrage
 npm run typecheck
 npm run simulate -- noah inserat.txt # ganzes Gespräch mit Persona, Inserat aus Textdatei
+npm run brief -- data/laeufe/noah/<Lauf>.json --chat an --plan an # Brief aus gespeichertem Lauf neu schreiben
 ```
 
 ## Regeln für Änderungen
