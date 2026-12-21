@@ -88,7 +88,7 @@ Person, Datenbank.
 
 | Pfad | Inhalt |
 | --- | --- |
-| `prompts/guideline.md` | Systemprompt des Interviews: Rolle, 13 Regeln, Ablauf. Ohne Programmieren änderbar. |
+| `prompts/guideline.md` | Systemprompt des Interviews: Rolle, 14 Regeln, Ablauf. Ohne Programmieren änderbar. |
 | `prompts/schreiben.md` | Systemprompt fürs Bewerbungsschreiben: 23 Regeln nach Merkblättern der Berufsberatungen, Aufbau, Ändern |
 | `prompts/muster/` | Musterbriefe erfundener Schüler, werden automatisch an den Schreib-Prompt angehängt (siehe LIESMICH.md) |
 | `prompts/schlank.md` | Kurzer Schreibauftrag (Standard): schreib den Brief, wie du es tun würdest, mit wenigen Grenzen |
