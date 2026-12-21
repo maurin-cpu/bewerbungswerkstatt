@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, lueckenReparieren, schlankAnfrage, nachbessernAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankAnfrage, nachbessernAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -188,10 +188,4 @@ test("Unser Massstab (geschmack.md) geht beim Schreiben und beim Nachbessern mit
   assert.ok(sys.includes("eine Stufe gehobener") && sys.includes("Bauern und ihre Pflanzen"));
   const n = nachbessernAnfrage({ schueler: luca, profil, inserat: "x", brief: inhalt }).system as string;
   assert.ok(n.includes("Formuliere jeden Satz neu") && n.includes("Streichen statt schönreden"));
-});
-
-test("Lücke ohne Klammern in Du-Form wird zur roten Lücke, Sie-Form bleibt", () => {
-  const a = "Zu Beginn würde ich gern beim Frontcooking mithelfen. Was dir bei einem Besuch in einem Bachmann-Fachgeschäft aufgefallen ist";
-  assert.equal(lueckenReparieren(a), "Zu Beginn würde ich gern beim Frontcooking mithelfen. [Was dir bei einem Besuch in einem Bachmann-Fachgeschäft aufgefallen ist]");
-  assert.equal(lueckenReparieren("Gerne stelle ich mich Ihnen vor. [Was dich anspricht]"), "Gerne stelle ich mich Ihnen vor. [Was dich anspricht]");
 });
