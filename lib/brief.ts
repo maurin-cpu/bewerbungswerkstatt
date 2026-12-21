@@ -439,6 +439,14 @@ export function strukturAnfrage(a: Auftrag, brief: { betreff: string; anrede: st
   };
 }
 
+/** Lebenslauf und Zeugnis gehören immer zu den Beilagen, auch wenn das Modell sie vergisst. */
+export function beilagenErgaenzen(beilagen: string[]): string[] {
+  const liste = [...beilagen];
+  if (!liste.some((x) => /lebenslauf/i.test(x))) liste.unshift("Lebenslauf");
+  if (!liste.some((x) => /zeugnis/i.test(x))) liste.splice(1, 0, "Zeugnisse");
+  return liste.slice(0, 6);
+}
+
 /** Ablauf «schlank»: Opus schreibt frei, Sonnet füllt das Schema, der Code übernimmt den Text von Opus unverändert. */
 async function schlankSchreiben(a: Auftrag, client: Anthropic): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch }> {
   const r = await client.messages.create(schlankAnfrage(a));
@@ -459,6 +467,7 @@ async function schlankSchreiben(a: Auftrag, client: Anthropic): Promise<{ antwor
       betreff: brief.betreff || s.antwort.brief.betreff,
       anrede: brief.anrede || s.antwort.brief.anrede,
       absaetze,
+      beilagen: beilagenErgaenzen(s.antwort.brief.beilagen),
     },
   };
   return {

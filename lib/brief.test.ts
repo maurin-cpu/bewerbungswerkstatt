@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankLesen, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, schlankLesen, beilagenErgaenzen, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -146,4 +146,10 @@ test("schlankLesen erkennt Betreff, Anrede und Absätze, auch mit Fettschrift un
   assert.equal(l.betreff, "Bewerbung");
   assert.equal(l.anrede, "Sehr geehrte Frau Rossi");
   assert.deepEqual(l.absaetze, ["A eins. noch A.", "B zwei."]);
+});
+
+test("Beilagen: Lebenslauf und Zeugnisse werden immer ergänzt", () => {
+  assert.deepEqual(beilagenErgaenzen(["Lebenslauf"]), ["Lebenslauf", "Zeugnisse"]);
+  assert.deepEqual(beilagenErgaenzen([]), ["Lebenslauf", "Zeugnisse"]);
+  assert.deepEqual(beilagenErgaenzen(["Lebenslauf", "Zeugnis 2. Sek", "Multicheck"]), ["Lebenslauf", "Zeugnis 2. Sek", "Multicheck"]);
 });
