@@ -392,6 +392,26 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
   } as Anthropic.MessageCreateParamsNonStreaming;
 }
 
+/**
+ * Sätze in Du-Form gehören nie in den Brief: Es sind Lücken, bei denen die eckigen Klammern fehlen
+ * (z. B. «Was dir bei einem Besuch aufgefallen ist»). Solche Sätze werden zu Lücken in Klammern.
+ */
+export function lueckenReparieren(absatz: string): string {
+  return absatz
+    .split(/(\[[^\]]*\])/)
+    .map((teil) =>
+      teil.startsWith("[")
+        ? teil
+        : teil
+            .split(/(?<=[.!?])\s+/)
+            .map((satz) => (/\b(du|dir|dich|dein|deine|deinem|deinen|deiner)\b/i.test(satz) ? `[${satz.trim().replace(/[.!?]$/, "")}]` : satz))
+            .join(" "),
+    )
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Liest «Betreff:», «Anrede:» und die Absätze aus dem freien Text. */
 export function schlankLesen(text: string): { betreff: string; anrede: string; absaetze: string[] } {
   let betreff = "";
@@ -407,7 +427,7 @@ export function schlankLesen(text: string): { betreff: string; anrede: string; a
   const absaetze = rest
     .join("\n")
     .split(/\n\s*\n/)
-    .map((t) => t.replace(/\s+/g, " ").trim())
+    .map((t) => lueckenReparieren(t.replace(/\s+/g, " ").trim()))
     .filter((t) => t && !/^(freundliche grüsse|mit freundlichen grüssen)/i.test(t));
   return { betreff, anrede, absaetze };
 }
