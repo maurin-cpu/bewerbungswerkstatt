@@ -44,3 +44,33 @@ Echte Inserate sagen oft wenig über den Betrieb, ohne Adresse und Kontaktperson
 - **Letzter Schliff:** erste Fassung +0.1 gegenüber dem Entwurf, korrigierte Fassung +0.2 und in keinem der
   sechs Fälle schlechter. Korrigiert: gute Schlusssätze bleiben, «man» wird nicht zu falschem «ich» oder
   «wir», Anrede nur mit echter Kontaktperson, zu lange Fassungen verwirft der Code.
+
+## Messlatte seit 22.12.2026: zwei Stufen statt Noten
+
+Noten von 1 bis 10 unterscheiden gute Briefe nicht mehr (92 % zwischen 8 und 9; derselbe Brief bekam je nach Runde
+bis zu 0.7 Punkte mehr oder weniger). Gemessen wird darum in zwei Stufen:
+
+1. **Pflicht** (`pruefstand.py`, `kriterien.json`): zehn Ja/Nein-Kriterien, der Prüfer sieht das Gespräch.
+   Hier fällt auf, was erfunden oder aufgeblasen ist.
+2. **Duell** (`duell.py`, `duell.md`): Ein Prüfer in der Rolle des Lehrbetriebs sieht Inserat und zwei Fassungen und
+   wählt die bessere. Zwei Prüfer, der zweite sieht die Paare in umgekehrter Reihenfolge. Nur einig entschiedene Paare
+   zählen; nennt ein Prüfer das Paar «fast gleich», gilt es als unentschieden.
+
+Die Reihenfolge ist zwingend: Im Duell gewinnt eine aufgeblasene Zahl eher, als dass sie auffällt.
+
+```bash
+python3 scripts/loop/duell.py vergleich NAME LAUF_A LAUF_B   # Briefe zweier Läufe, pro Fall ein Paar
+python3 scripts/loop/duell.py anker NAME LAUF                # Briefe eines Laufs gegen die Ankerbriefe
+python3 scripts/loop/duell.py noten NAME                     # Auswertung
+python3 scripts/loop/pruefstand.py pruefe NAME K1,K2 LAUF_A LAUF_B   # Pflicht für die Briefe beliebiger Läufe (blinde Pakete)
+python3 scripts/loop/pruefstand.py urteile NAME                      # Auswertung dazu
+```
+
+Rückfragen des Briefschreibers: Der Auftrag liegt seit dem 22.12.2026 als `prompts/luecken.md` bei den Prompts der App
+(höchstens drei Lücken mit je einer Frage). `r luecken` und `r weiter` benutzen denselben Code wie die App (`lib/luecken.ts`).
+Die Auswahl zwischen zwei Fassungen in der App (`prompts/auswahl.md`) hat dieselben Kriterien wie `duell.md`, aber für ein
+einzelnes Paar; wer die Kriterien ändert, ändert beide Dateien.
+
+`anker/<fall>/`: `referenz.txt` (der Brief, der in allen früheren Runden mitlief) und `bestmarke.txt` (der beste
+bisherige Brief des Falls, im Duell unter den besten vier ermittelt). Schlägt eine neue Fassung die Bestmarke bei beiden
+Prüfern, wird sie die neue Bestmarke. Ergebnisse der Proben stehen in `ergebnisse-schritt1-3.md`.

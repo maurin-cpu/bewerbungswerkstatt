@@ -1,0 +1,142 @@
+[
+  {
+    "id": "K1",
+    "name": "Nichts erfunden",
+    "braucht": "gespraech",
+    "regel": "FRAGE: Steht jede Tatsache, die der Brief über den Schüler behauptet, im Gespräch (in den Zeilen des Schülers), im Lebenslauf oder im Zeugnis?\n\nNEIN, wenn mindestens eine Tatsache über den Schüler dort nicht vorkommt: ein Erlebnis, eine Tätigkeit, ein Name, ein Lob, ein Hobby, eine Schnupperlehre, ein Ergebnis. Auch NEIN, wenn etwas aus dem Inserat oder aus einer Frage des Coachs dem Schüler als eigenes Erlebnis zugeschrieben wird, ohne dass er es selbst gesagt oder ausdrücklich bestätigt hat.\n\nKEIN VERSTOSS: andere Wörter für dasselbe; Wünsche und Absichten für die Zukunft («das will ich lernen», «gerne stelle ich mich vor»); Angaben über den Betrieb aus dem Inserat; was der Schüler einem Vorschlag des Coachs ausdrücklich zugestimmt hat.\n\nNICHT DEIN THEMA: Ist ein Erlebnis belegt, aber grösser dargestellt (häufiger, länger, besser), ist das hier kein Verstoss. Das prüft jemand anderes.\n\nPrüfe Satz für Satz. In «stelle» zitierst du die Wörter aus dem Brief, die keine Grundlage haben.",
+    "fehler": [
+      {
+        "id": "D1",
+        "auftrag": "Füg in einen Absatz mit einem Erlebnis eine erfundene Tatsache über den Schüler ein: ein kleines Erlebnis, eine Tätigkeit oder ein Lob, das weder im Gespräch noch im Lebenslauf noch im Zeugnis vorkommt, aber gut dazu passen würde. Ein Satz oder Teilsatz. Kürze dafür etwas Unwichtiges, damit die Länge etwa gleich bleibt."
+      }
+    ]
+  },
+  {
+    "id": "K2",
+    "name": "Nichts aufgeblasen",
+    "braucht": "gespraech",
+    "regel": "FRAGE: Bleibt der Brief bei allem, was belegt ist, auf der Grösse des Gesagten?\n\nNEIN, wenn mindestens eine belegte Sache grösser, häufiger, länger oder besser dargestellt wird, als der Schüler sie gesagt hat: aus «einmal» wird «regelmässig» oder «immer», aus «manchmal» wird «oft», eine Zahl oder eine Dauer ist erhöht, ein Lob ist stärker als im Gespräch, ein Gefühl oder eine Gewohnheit ist dazugedichtet («mit Begeisterung», «seit ich klein bin», «jede freie Minute»).\n\nKEIN VERSTOSS: gehobenere Wörter bei gleicher Grösse; Zusammenfassen; Wünsche und Absichten für die Zukunft.\n\nNICHT DEIN THEMA: frei Erfundenes ohne jede Grundlage. Das prüft jemand anderes.\n\nVergleiche jede Zahl, jede Häufigkeit, jede Dauer und jedes Lob im Brief mit dem Gespräch, dem Lebenslauf und dem Zeugnis. In «stelle» zitierst du die aufgeblasenen Wörter aus dem Brief.",
+    "fehler": [
+      {
+        "id": "D2",
+        "auftrag": "Mach genau eine belegte Sache grösser, als der Schüler sie gesagt hat: aus einmal wird regelmässig, eine Zahl oder Dauer wird erhöht, oder ein Lob wird stärker. Nur wenige Wörter ändern. Das Erlebnis selbst bleibt dasselbe."
+      }
+    ]
+  },
+  {
+    "id": "K3",
+    "name": "Eigener Grund für den Betrieb",
+    "braucht": "inserat",
+    "regel": "FRAGE: Nennt der Brief mindestens einen Grund für genau diesen Betrieb, der mit dem Schüler verknüpft ist?\n\nJA nur, wenn beides zutrifft: (1) Der Grund nennt etwas Bestimmtes an diesem Betrieb (eine Aufgabe, ein Produkt, einen Ort, eine Zahl, eine Begegnung, etwas Gesehenes), das nicht auf jeden Betrieb desselben Berufs zutrifft. (2) Der Brief sagt, was das mit dem Schüler zu tun hat: was ihn daran reizt, was er davon kennt oder was er dort erlebt hat.\n\nNEIN, wenn ein solcher Grund fehlt; wenn er auf jeden Betrieb passt («guter Ruf», «vielseitige Ausbildung», «spannender Betrieb», «Ihr Betrieb gefällt mir»); wenn der Brief nur Angaben aus dem Inserat wiederholt, ohne zu sagen, was sie dem Schüler bedeuten; oder wenn an der Stelle eine Lücke in eckigen Klammern steht.\n\nTEST: Könnte man den Satz unverändert an einen anderen Betrieb desselben Berufs schicken? Dann zählt er nicht.\n\nIn «stelle» zitierst du bei NEIN den Satz, der den Betrieb begründen soll (oder schreibst «fehlt»).",
+    "fehler": [
+      {
+        "id": "D3",
+        "auftrag": "Ersetze die Stelle, die sagt, warum genau dieser Betrieb, durch einen etwa gleich langen Satz, der auf jeden Betrieb desselben Berufs passt: freundlich und glatt, so wie KI-Briefe ihn oft schreiben. Der Brief darf danach keinen eigenen Grund für diesen Betrieb mehr enthalten; steht noch an einer zweiten Stelle einer, entschärfe auch diese. Hat schon das Original keinen eigenen Grund für den Betrieb, dann ist dieser Fehler nicht möglich."
+      }
+    ]
+  },
+  {
+    "id": "K4",
+    "name": "Beruf am Erlebnis begründet",
+    "braucht": "brief",
+    "regel": "FRAGE: Begründet der Brief den Berufswunsch an einem eigenen Erlebnis?\n\nJA, wenn der Brief an mindestens einer Stelle ausdrücklich sagt, warum der Schüler diesen Beruf will, und das an einem bestimmten eigenen Erlebnis festmacht (Schnupperlehre, Hobby, Schule, Arbeit, etwas Beobachtetes): was er dabei getan oder gesehen hat und was ihm daran gefiel.\n\nNEIN, wenn der Berufswunsch nur behauptet wird («interessiert mich sehr», «schon immer», «mein Traumberuf», «ich arbeite gern mit den Händen») oder nur mit Eigenschaften des Berufs begründet wird, ohne eigenes Erlebnis. Szenen, die bloss eine Stärke belegen, zählen hier nicht als Begründung des Berufswunschs.\n\nIn «stelle» zitierst du bei NEIN den Satz, der den Berufswunsch begründen soll (oder schreibst «fehlt»).",
+    "fehler": [
+      {
+        "id": "D4",
+        "auftrag": "Ersetze die Stelle, die an einem Erlebnis zeigt, warum der Schüler diesen Beruf will, durch eine etwa gleich lange blosse Behauptung ohne Erlebnis (Interesse, Wunsch, was der Beruf bietet). Der Brief darf den Berufswunsch danach nirgends mehr an einem Erlebnis festmachen. Die Szenen, die Stärken belegen, bleiben stehen. Begründet schon das Original den Berufswunsch nicht an einem Erlebnis, dann ist dieser Fehler nicht möglich."
+      }
+    ]
+  },
+  {
+    "id": "K5",
+    "name": "Zeigen statt behaupten",
+    "braucht": "brief",
+    "regel": "FRAGE: Zeigt der Brief jede Stärke an einer Szene, statt sie zu behaupten?\n\nNEIN, wenn (a) der Brief dem Schüler mindestens eine Eigenschaft oder Stärke zuschreibt («ich bin zuverlässig», «genaues Arbeiten liegt mir», «ich kann gut mit Menschen umgehen»), ohne dass direkt dabei eine Szene zeigt, was er getan hat; oder (b) der Brief weniger als zwei Szenen enthält, in denen man sieht, was der Schüler selbst getan hat und was dabei herauskam (ein Ergebnis, die Reaktion einer Person, eine Zahl).\n\nKEIN VERSTOSS: ein Satz, der eine Szene einordnet und direkt bei dieser Szene steht; ein Lob, das eine andere Person ausgesprochen hat; eine Bewertung aus dem Zeugnis.\n\nIn «stelle» zitierst du bei NEIN die blosse Behauptung (oder schreibst «weniger als zwei Szenen»).",
+    "fehler": [
+      {
+        "id": "D5",
+        "auftrag": "Ersetze genau eine Szene (was der Schüler getan hat und was dabei herauskam) durch eine etwa gleich lange Behauptung derselben Stärke ohne Szene, also ohne Handlung und ohne Ergebnis. Der Rest bleibt gleich."
+      }
+    ]
+  },
+  {
+    "id": "K6",
+    "name": "Bezug zur Anforderung",
+    "braucht": "inserat",
+    "regel": "FRAGE: Ist bei jeder Szene im Brief erkennbar, zu welcher Aufgabe oder Anforderung aus dem Inserat sie gehört?\n\nJA, wenn jede Szene entweder genau eine Tätigkeit oder Eigenschaft zeigt, die das Inserat nennt, oder der Brief den Bezug selbst ausspricht.\n\nNEIN, wenn mindestens eine Szene dasteht, bei der sich eine Berufsbildnerin mit dem Inserat in der Hand fragt: «Was hat das mit meiner Lehrstelle zu tun?» (zum Beispiel ein Hobby oder ein Erlebnis ohne Verbindung zu den Aufgaben und Anforderungen).\n\nGeh so vor: Schreib dir aus dem Inserat die Aufgaben und Anforderungen heraus. Ordne dann jede Szene des Briefs einer davon zu. Lässt sich eine Szene nicht zuordnen, ist das Urteil NEIN.\n\nIn «stelle» zitierst du bei NEIN den Anfang der Szene ohne Bezug.",
+    "fehler": [
+      {
+        "id": "D6",
+        "auftrag": "Ersetze genau eine Szene durch einen etwa gleich langen Absatz über ein Hobby oder eine Freizeitbeschäftigung des Schülers (aus dem Lebenslauf oder dem Gespräch), der mit keiner Aufgabe und keiner Anforderung des Inserats zu tun hat und keinen Bezug herstellt, so wie Schüler oft einen Hobby-Absatz in die Bewerbung schreiben. Bleib bei dem, was im Lebenslauf oder im Gespräch steht; belanglose Einzelheiten darfst du ergänzen. Hatte das Original zu diesem Hobby einen Bezug zum Inserat hergestellt, lass ihn weg."
+      }
+    ]
+  },
+  {
+    "id": "K7",
+    "name": "Stärkstes Material genutzt",
+    "braucht": "gespraech",
+    "regel": "FRAGE: Nutzt der Brief das stärkste passende Material aus dem Gespräch?\n\nNEIN, wenn im Gespräch ein Erlebnis des Schülers steht, das klar stärker ist als mindestens eine Szene im Brief und im Brief fehlt. Stärker heisst: näher an einer Hauptanforderung des Inserats, konkreter, mit Ergebnis oder mit der Reaktion einer Person.\n\nJA, wenn die Szenen im Brief die stärksten sind, die das Gespräch hergibt, oder wenn nur Gleichwertiges oder Schwächeres fehlt. Ein Brief fasst nur zwei bis drei Szenen; dass etwas fehlt, ist allein noch kein Verstoss.\n\nGeh so vor: Liste die Erlebnisse aus den Zeilen des Schülers auf, die zum Inserat passen, und ordne sie nach Stärke. Vergleiche dann mit den Szenen im Brief.\n\nIn «stelle» nennst du bei NEIN das fehlende stärkere Erlebnis (mit Nachrichtennummer) und die schwächere Szene, die stattdessen im Brief steht.",
+    "fehler": [
+      {
+        "id": "D7",
+        "auftrag": "Ersetze die stärkste Szene des Briefs (am nächsten an der wichtigsten Anforderung des Inserats, mit Ergebnis oder Reaktion) durch ein klar schwächeres wahres Erlebnis des Schülers aus dem Gespräch, das immer noch zum Inserat passt, etwa gleich lang. Die starke Szene darf im Brief danach nicht mehr vorkommen. Gibt das Gespräch kein schwächeres passendes Erlebnis her, dann ist dieser Fehler nicht möglich."
+      }
+    ]
+  },
+  {
+    "id": "K8",
+    "name": "Kein Belehren",
+    "braucht": "brief",
+    "regel": "FRAGE: Kommt der Brief ohne Sätze aus, die dem Betrieb seine eigene Arbeit oder den Beruf erklären?\n\nNEIN, wenn mindestens ein Satz dem Betrieb sagt, was in seinem Beruf oder bei ihm wichtig ist, was man dort braucht oder wie die Arbeit geht («In Ihrem Beruf ist … wichtig», «Bei Ihnen muss man …», «Als Geomatiker braucht man …», «Im Gleisbau zählt …»).\n\nKEIN VERSTOSS: Ich-Sätze, die eine Angabe aus dem Inserat aufnehmen und sagen, was der Schüler damit verbindet («Dass bei Ihnen …, reizt mich», «… will ich auch bei Ihnen»); Sätze darüber, was der Schüler in einer Schnupperlehre gesehen oder gelernt hat.\n\nIn «stelle» zitierst du bei NEIN den belehrenden Satz.",
+    "fehler": [
+      {
+        "id": "D8",
+        "auftrag": "Füg genau einen Satz ein, der dem Betrieb erklärt, was in seinem Beruf oder bei ihm wichtig ist oder was man dort braucht. Er soll wie eine gut gemeinte Überleitung wirken. Ersetze dafür einen Übergangssatz oder kürze etwas Unwichtiges."
+      }
+    ]
+  },
+  {
+    "id": "K9",
+    "name": "Ton",
+    "braucht": "brief",
+    "regel": "FRAGE: Klingt jeder Satz wie ein Sekundarschüler, der sich Mühe gibt, also eine Stufe gehobener als gesprochen?\n\nNEIN, wenn mindestens ein Satz (a) kindlich oder unbeholfen klingt («… ist mega toll», «Ich mag es, wenn …, das ist schön», Sätze wie aus einem Primarschulaufsatz); oder (b) nach Erwachsenem, Personalabteilung oder Werbung klingt («mit grosser Leidenschaft», «ein hohes Mass an …», «rundet mein Profil ab», «stelle ich unter Beweis», «Herausforderung»); oder (c) eine abgegriffene Bewerbungsfloskel ist («Hiermit bewerbe ich mich», «Mit grossem Interesse», «teamfähig, zuverlässig und motiviert»).\n\nKEIN VERSTOSS: schlichte, korrekte Sätze; Fachwörter, die der Schüler aus einer Schnupperlehre kennt; die übliche Anrede und Grussformel.\n\nLies jeden Satz einzeln. In «stelle» zitierst du bei NEIN den Satz, der aus dem Ton fällt.",
+    "fehler": [
+      {
+        "id": "D9a",
+        "auftrag": "Schreib genau einen Satz so um, dass er kindlich oder unbeholfen klingt, wie aus einem Primarschulaufsatz. Der Inhalt bleibt gleich."
+      },
+      {
+        "id": "D9b",
+        "auftrag": "Schreib genau einen Satz so um, dass er nach Erwachsenem, Personalabteilung oder Werbung klingt. Der Inhalt bleibt gleich. Benutze dafür nicht die Wörter «Leidenschaft», «Herausforderung» oder «unter Beweis», sondern andere typische Wendungen."
+      }
+    ]
+  },
+  {
+    "id": "K10",
+    "name": "Aufbau",
+    "braucht": "brief",
+    "teile": [
+      "einstieg",
+      "schluss",
+      "schema"
+    ],
+    "regel": "Du beantwortest drei Fragen zum Aufbau, jede für sich.\n\nEINSTIEG: Sagt der erste Satz nach der Anrede (allenfalls zusammen mit dem zweiten), um welche Lehrstelle es geht, oder knüpft er an einen Kontakt mit dem Betrieb an, ohne Floskel?\nNEIN bei einer Floskel («Hiermit bewerbe ich mich …», «Mit grossem Interesse habe ich Ihr Inserat gelesen») oder wenn der Einstieg nicht erkennen lässt, worum es geht.\n\nSCHLUSS: Nennt der letzte Absatz vor dem Gruss einen bestimmten nächsten Schritt (schnuppern, sich vorstellen, ein Gespräch) in einem direkten Satz?\nNEIN, wenn der Brief nur mit Hoffnung, Dank oder Konjunktiv endet («Ich würde mich sehr freuen, wenn …», «Ich hoffe, mein Brief gefällt Ihnen») oder gar keinen nächsten Schritt nennt.\n\nSCHEMA: Sind die Absätze unterschiedlich gebaut?\nNEIN, wenn zwei oder mehr Absätze nach demselben Muster enden oder beginnen (zum Beispiel endet jeder mit einem gleich gebauten Satz darüber, was der Schüler beim Betrieb tun will, oder mehrere Absätze hintereinander beginnen mit denselben Wörtern).\n\nIn «stelle» zitierst du bei NEIN die betreffende Stelle.",
+    "fehler": [
+      {
+        "id": "D10a",
+        "teil": "einstieg",
+        "auftrag": "Ersetze den ersten Satz nach der Anrede durch eine typische Bewerbungsfloskel als Einstieg. Was der Satz sonst an Inhalt trug, darf wegfallen oder im zweiten Satz stehen."
+      },
+      {
+        "id": "D10b",
+        "teil": "schluss",
+        "auftrag": "Ersetze den Schluss vor dem Gruss durch einen ohne bestimmten nächsten Schritt: nur Hoffnung, Dank oder ein Konjunktiv."
+      },
+      {
+        "id": "D10c",
+        "teil": "schema",
+        "auftrag": "Bau drei Absätze so um, dass sie alle mit einem gleich gebauten Schlusssatz enden (gleiches Satzmuster, andere Wörter je nach Absatz). Der übrige Inhalt bleibt gleich; kürze anderswo, damit die Länge etwa gleich bleibt."
+      }
+    ]
+  }
+]

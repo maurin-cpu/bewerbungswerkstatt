@@ -1,0 +1,1602 @@
+{
+ "luca": [
+  {
+   "id": "luca1",
+   "fakt": "Trägt jeden Mittwoch und Samstag vor der Schule Zeitungen aus",
+   "gewicht": 3
+  },
+  {
+   "id": "luca2",
+   "fakt": "Steht für die Zeitungstour um 5 Uhr auf",
+   "gewicht": 3
+  },
+  {
+   "id": "luca3",
+   "fakt": "Hat in fast zwei Jahren nur einmal bei der Zeitungstour gefehlt (Grippe)",
+   "gewicht": 2
+  },
+  {
+   "id": "luca4",
+   "fakt": "Musste im Winter bei viel Schnee das Velo stossen und war eine Stunde länger unterwegs",
+   "gewicht": 2
+  },
+  {
+   "id": "luca5",
+   "fakt": "Trotz Schnee waren alle 74 Zeitungen vor 7 Uhr im Briefkasten",
+   "gewicht": 2
+  },
+  {
+   "id": "luca6",
+   "fakt": "Kundin Frau Widmer stellte ihm zum Dank an Weihnachten Guetzli hin",
+   "gewicht": 1
+  },
+  {
+   "id": "luca7",
+   "fakt": "Durfte in der Schnupperlehre bei der Bäckerei Keller Zöpfe flechten",
+   "gewicht": 3
+  },
+  {
+   "id": "luca8",
+   "fakt": "Die ersten drei Zöpfe in der Schnupperlehre wurden schief",
+   "gewicht": 2
+  },
+  {
+   "id": "luca9",
+   "fakt": "Der Bäcker zeigte ihm, dass man locker flechten muss",
+   "gewicht": 2
+  },
+  {
+   "id": "luca10",
+   "fakt": "Sein vierter Zopf kam in den Laden zum Verkauf",
+   "gewicht": 3
+  },
+  {
+   "id": "luca11",
+   "fakt": "Ihn überraschte in der Schnupperlehre, dass man alles aufs Gramm abwiegt",
+   "gewicht": 2
+  },
+  {
+   "id": "luca12",
+   "fakt": "Sägte beim Regal im Werken ein Brett neu, weil es 3 mm zu kurz war",
+   "gewicht": 2
+  },
+  {
+   "id": "luca13",
+   "fakt": "Den Fehler am Regalbrett hätte niemand gesehen",
+   "gewicht": 1
+  },
+  {
+   "id": "luca14",
+   "fakt": "Kennt das dunkle Holzofenbrot von Rebmann vom Sonntag bei seiner Gotte in Löhningen",
+   "gewicht": 3
+  },
+  {
+   "id": "luca15",
+   "fakt": "Fragte sich, warum das Brot von Rebmann so anders schmeckt",
+   "gewicht": 2
+  },
+  {
+   "id": "luca16",
+   "fakt": "Hat nach der Schnupperlehre zu Hause dreimal selber Zopf gemacht (beim ersten Mal ging er nicht auf, Milch zu heiss)",
+   "gewicht": 2
+  }
+ ],
+ "sara": [
+  {
+   "id": "sara1",
+   "fakt": "Hütet seit einem Jahr jeden Freitagabend die zwei Kinder (4 und 7) der Familie Baumann",
+   "gewicht": 2
+  },
+  {
+   "id": "sara2",
+   "fakt": "Als der Kleine Fieber bekam, mass sie die Temperatur und rief die Mutter an",
+   "gewicht": 2
+  },
+  {
+   "id": "sara3",
+   "fakt": "Sagte der Mutter am Telefon genau, was das Kind hat und seit wann",
+   "gewicht": 2
+  },
+  {
+   "id": "sara4",
+   "fakt": "Die Mutter war nachher froh, dass sie so ruhig geblieben ist",
+   "gewicht": 2
+  },
+  {
+   "id": "sara5",
+   "fakt": "Übersetzt für ihre Nonna am Telefon und bei Briefen, z. B. mit der Krankenkasse",
+   "gewicht": 3
+  },
+  {
+   "id": "sara6",
+   "fakt": "Merkte, dass eine Rechnung der Nonna doppelt verschickt worden war",
+   "gewicht": 3
+  },
+  {
+   "id": "sara7",
+   "fakt": "Erkannte die doppelte Rechnung daran, dass die Nummer gleich war",
+   "gewicht": 2
+  },
+  {
+   "id": "sara8",
+   "fakt": "Rief wegen der doppelten Rechnung selbst dort an",
+   "gewicht": 3
+  },
+  {
+   "id": "sara9",
+   "fakt": "Die zweite Rechnung wurde storniert",
+   "gewicht": 2
+  },
+  {
+   "id": "sara10",
+   "fakt": "Erlebte auf der Gemeindeverwaltung am Schalter einen wütenden Mann wegen einer Gebühr, die Angestellte blieb ruhig und erklärte es nochmals",
+   "gewicht": 2
+  },
+  {
+   "id": "sara11",
+   "fakt": "Grund für den Beruf: Am Schalter beeindruckte sie, dass man jemandem mit Papierkram wirklich helfen kann",
+   "gewicht": 3
+  },
+  {
+   "id": "sara12",
+   "fakt": "Kontrollierte auf der Gemeindeverwaltung Adressen in einer Liste",
+   "gewicht": 3
+  },
+  {
+   "id": "sara13",
+   "fakt": "Fand in der Adressliste acht falsche Postleitzahlen",
+   "gewicht": 3
+  },
+  {
+   "id": "sara14",
+   "fakt": "Ist im Volleyball seit diesem Jahr Passeurin und muss immer wissen, wer wo steht",
+   "gewicht": 1
+  },
+  {
+   "id": "sara15",
+   "fakt": "Führt im Volleyball die Liste, wer an welchem Match kommt",
+   "gewicht": 1
+  },
+  {
+   "id": "sara16",
+   "fakt": "An der Hegau Treuhand gefällt ihr, dass sie bei Kunden aus Italien ihr Italienisch brauchen könnte",
+   "gewicht": 3
+  }
+ ],
+ "noah": [
+  {
+   "id": "noah1",
+   "fakt": "Merkte in der Schnupperlehre beim Kommissionieren, dass auf einem Palett 11 statt 12 Kartons waren",
+   "gewicht": 3
+  },
+  {
+   "id": "noah2",
+   "fakt": "Zählte die Kartons nochmals nach",
+   "gewicht": 2
+  },
+  {
+   "id": "noah3",
+   "fakt": "Meldete den fehlenden Karton",
+   "gewicht": 2
+  },
+  {
+   "id": "noah4",
+   "fakt": "Der Lagerist lobte ihn: gut aufgepasst, das wäre retour gekommen",
+   "gewicht": 2
+  },
+  {
+   "id": "noah5",
+   "fakt": "Grund für den Beruf: Man sieht am Abend, was man gemacht hat (Halle am Morgen voll, am Abend leer)",
+   "gewicht": 3
+  },
+  {
+   "id": "noah6",
+   "fakt": "Hilft jeden zweiten Samstag beim FC Beringen, den Platz bereit zu machen (Tore schleppen, Linien, Bälle)",
+   "gewicht": 3
+  },
+  {
+   "id": "noah7",
+   "fakt": "Macht den Platz auch bei Regen bereit",
+   "gewicht": 2
+  },
+  {
+   "id": "noah8",
+   "fakt": "Hilft auf dem Platz seit der sechsten Klasse",
+   "gewicht": 2
+  },
+  {
+   "id": "noah9",
+   "fakt": "Der Platzwart gibt ihm unterdessen den Schlüssel",
+   "gewicht": 3
+  },
+  {
+   "id": "noah10",
+   "fakt": "Der Trainer sagt, er sei als Verteidiger der Ruhige hinten",
+   "gewicht": 2
+  },
+  {
+   "id": "noah11",
+   "fakt": "Redet im Match mit den anderen, wenn es hektisch wird",
+   "gewicht": 2
+  },
+  {
+   "id": "noah12",
+   "fakt": "Räumte beim Umzug des Onkels den Lieferwagen ein",
+   "gewicht": 2
+  },
+  {
+   "id": "noah13",
+   "fakt": "Als das Sofa nicht passte, lud er alles nochmals aus und tat die schweren Sachen nach unten",
+   "gewicht": 2
+  },
+  {
+   "id": "noah14",
+   "fakt": "Nach dem Umräumen ging der Umzug in eine einzige Fahrt",
+   "gewicht": 2
+  },
+  {
+   "id": "noah15",
+   "fakt": "Kommt auf dem Schulweg täglich mit dem Velo am Hof von Randen Baustoffe vorbei",
+   "gewicht": 3
+  },
+  {
+   "id": "noah16",
+   "fakt": "Schaut bei Randen Baustoffe manchmal zu, wie sie die Lastwagen beladen",
+   "gewicht": 3
+  }
+ ],
+ "mia": [
+  {
+   "id": "mia1",
+   "fakt": "Besucht jeden Mittwoch ihre Nachbarin Frau Steiner (84)",
+   "gewicht": 3
+  },
+  {
+   "id": "mia2",
+   "fakt": "Spielt mit Frau Steiner Karten",
+   "gewicht": 2
+  },
+  {
+   "id": "mia3",
+   "fakt": "Trägt Frau Steiner den Einkauf hoch",
+   "gewicht": 2
+  },
+  {
+   "id": "mia4",
+   "fakt": "Besucht Frau Steiner seit gut einem Jahr",
+   "gewicht": 2
+  },
+  {
+   "id": "mia5",
+   "fakt": "Bemerkte, dass Frau Steiner anders war als sonst (fragte zweimal dasselbe, war wackelig)",
+   "gewicht": 3
+  },
+  {
+   "id": "mia6",
+   "fakt": "Fand heraus, dass Frau Steiner den ganzen Tag nichts getrunken hatte",
+   "gewicht": 3
+  },
+  {
+   "id": "mia7",
+   "fakt": "Gab Frau Steiner Wasser und rief ihre Tochter an",
+   "gewicht": 3
+  },
+  {
+   "id": "mia8",
+   "fakt": "Die Tochter sagte, das sei genau richtig gewesen",
+   "gewicht": 2
+  },
+  {
+   "id": "mia9",
+   "fakt": "Zeigt in der Tanzgruppe seit den Sommerferien den Jüngeren (8 bis 9 Jahre) die Schritte",
+   "gewicht": 2
+  },
+  {
+   "id": "mia10",
+   "fakt": "Übte mit einem Mädchen, das es lange nicht konnte, die Schritte zehnmal langsam, bis es ging",
+   "gewicht": 2
+  },
+  {
+   "id": "mia11",
+   "fakt": "Das Mädchen umarmte sie bei der Aufführung",
+   "gewicht": 1
+  },
+  {
+   "id": "mia12",
+   "fakt": "Grund für den Beruf: Beim Coiffeur-Schnuppern gefiel ihr das Reden mit einer alten Frau, die von früher erzählte, so kam die Idee mit der Pflege",
+   "gewicht": 3
+  },
+  {
+   "id": "mia13",
+   "fakt": "Kochte im Klassenlager mit, Znacht für 21 Leute",
+   "gewicht": 2
+  },
+  {
+   "id": "mia14",
+   "fakt": "Achtete beim Kochen auf zwei Vegetarier und eine Nussallergie",
+   "gewicht": 2
+  },
+  {
+   "id": "mia15",
+   "fakt": "Kennt den Lindenpark vom Vorbeigehen und wegen der Hühner",
+   "gewicht": 2
+  },
+  {
+   "id": "mia16",
+   "fakt": "Würde beim Tanzcafé im Lindenpark gern mithelfen",
+   "gewicht": 3
+  }
+ ],
+ "jonas": [
+  {
+   "id": "jonas1",
+   "fakt": "Filmt seine Kollegen beim Skaten und schneidet daraus kurze Clips",
+   "gewicht": 3
+  },
+  {
+   "id": "jonas2",
+   "fakt": "Schneidet mit DaVinci Resolve",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas3",
+   "fakt": "Hat sich das Schneiden selber beigebracht",
+   "gewicht": 3
+  },
+  {
+   "id": "jonas4",
+   "fakt": "Lernte das Schneiden mit englischen YouTube-Videos",
+   "gewicht": 3
+  },
+  {
+   "id": "jonas5",
+   "fakt": "Sein bester Clip hat 4200 Aufrufe",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas6",
+   "fakt": "Filmte für den Clip einen Trick eine Stunde lang aus drei Winkeln",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas7",
+   "fakt": "Beim Filmen des Tricks war das Licht zuerst falsch",
+   "gewicht": 1
+  },
+  {
+   "id": "jonas8",
+   "fakt": "Gestaltete für den Skateverein das Plakat für den Contest im Juni",
+   "gewicht": 3
+  },
+  {
+   "id": "jonas9",
+   "fakt": "Der Präsident wollte zuerst alles auf dem Plakat haben, Jonas zeigte ihm zwei Versionen",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas10",
+   "fakt": "Der Präsident nahm die Plakatversion mit wenig Text",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas11",
+   "fakt": "Das Plakat war am Donnerstag fertig, einen Tag vor dem Drucktermin am Freitag",
+   "gewicht": 3
+  },
+  {
+   "id": "jonas12",
+   "fakt": "Erklärte seinem Grossvater das E-Banking auf dem Tablet",
+   "gewicht": 3
+  },
+  {
+   "id": "jonas13",
+   "fakt": "Machte dem Grossvater eine Anleitung mit Screenshots",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas14",
+   "fakt": "Der Grossvater ruft deswegen seither nicht mehr an",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas15",
+   "fakt": "Durfte beim Informatiker-Schnuppern auf der internen Website ein Bild austauschen und fand das gut (reines Programmieren langweilte ihn)",
+   "gewicht": 2
+  },
+  {
+   "id": "jonas16",
+   "fakt": "An Thurpack reizt ihn, in der Montagehalle Videos zu drehen, weil sich bewegende Maschinen gut filmen lassen, ähnlich wie Skaten",
+   "gewicht": 3
+  }
+ ],
+ "dario": [
+  {
+   "id": "dario1",
+   "fakt": "Zog in der Schnupperlehre in einem Rohbau Kabel ein",
+   "gewicht": 2
+  },
+  {
+   "id": "dario2",
+   "fakt": "Schloss am dritten Schnuppertag unter Aufsicht eine Steckdose an",
+   "gewicht": 3
+  },
+  {
+   "id": "dario3",
+   "fakt": "Ihm blieb, dass der Monteur zuerst dreimal mass, ob kein Strom drauf ist",
+   "gewicht": 3
+  },
+  {
+   "id": "dario4",
+   "fakt": "Der Monteur lobte seine sauberen Kabelenden",
+   "gewicht": 2
+  },
+  {
+   "id": "dario5",
+   "fakt": "Reparierte an seinem Töffli das flackernde Licht",
+   "gewicht": 3
+  },
+  {
+   "id": "dario6",
+   "fakt": "Suchte den Töffli-Fehler mit dem Multimeter vom Nachbarn",
+   "gewicht": 2
+  },
+  {
+   "id": "dario7",
+   "fakt": "Fand ein durchgescheuertes Kabel beim Lenker",
+   "gewicht": 2
+  },
+  {
+   "id": "dario8",
+   "fakt": "Die Töffli-Reparatur dauerte zwei Abende",
+   "gewicht": 1
+  },
+  {
+   "id": "dario9",
+   "fakt": "Ist Hilfsleiter in der Jungwacht",
+   "gewicht": 2
+  },
+  {
+   "id": "dario10",
+   "fakt": "Richtete im Sommerlager Lichterkette und Notstromaggregat für 45 Leute ein",
+   "gewicht": 3
+  },
+  {
+   "id": "dario11",
+   "fakt": "Baute bei Regen alles nochmals ab und verlegte die Stecker unter ein Dach",
+   "gewicht": 3
+  },
+  {
+   "id": "dario12",
+   "fakt": "Verlegte die Stecker, obwohl die anderen fertig werden wollten",
+   "gewicht": 2
+  },
+  {
+   "id": "dario13",
+   "fakt": "Macht bei den Jungwacht-Hochbauten (etwa sechs Meter hoch) meist oben die Knoten, gesichert",
+   "gewicht": 3
+  },
+  {
+   "id": "dario14",
+   "fakt": "Steiger Elektro baute im Frühling die Solaranlage auf das Dach des Nachbarn, er schaute zu",
+   "gewicht": 3
+  },
+  {
+   "id": "dario15",
+   "fakt": "Fragte den Monteur von Steiger, wie viel Strom die Anlage gibt",
+   "gewicht": 2
+  },
+  {
+   "id": "dario16",
+   "fakt": "Der Monteur von Steiger zeigte ihm den Wechselrichter",
+   "gewicht": 2
+  }
+ ],
+ "levin": [
+  {
+   "id": "levin1",
+   "fakt": "Schliff in der Schnupperlehre Kanten von Tablaren",
+   "gewicht": 3
+  },
+  {
+   "id": "levin2",
+   "fakt": "Schliff etwa zwanzig Tablare",
+   "gewicht": 2
+  },
+  {
+   "id": "levin3",
+   "fakt": "Drückte am Anfang zu fest, eine Kante wurde rund",
+   "gewicht": 2
+  },
+  {
+   "id": "levin4",
+   "fakt": "Der Schreiner zeigte ihm, wie man den Klotz flach hält, danach waren die Kanten gut",
+   "gewicht": 2
+  },
+  {
+   "id": "levin5",
+   "fakt": "Der Schreiner sagte, er sei ruhig und ausdauernd",
+   "gewicht": 3
+  },
+  {
+   "id": "levin6",
+   "fakt": "Grund für den Beruf: Ihm gefällt, wie Holz riecht und dass es nach dem Schleifen glatt ist",
+   "gewicht": 3
+  },
+  {
+   "id": "levin7",
+   "fakt": "Baute sich einen Holzkasten für die Fischköder",
+   "gewicht": 3
+  },
+  {
+   "id": "levin8",
+   "fakt": "Der Köderkasten hat kleine Fächer",
+   "gewicht": 1
+  },
+  {
+   "id": "levin9",
+   "fakt": "Der Deckel des Köderkastens klemmte, er hobelte ihn ab",
+   "gewicht": 2
+  },
+  {
+   "id": "levin10",
+   "fakt": "Geht meistens am Samstag früh mit dem Grossvater fischen",
+   "gewicht": 1
+  },
+  {
+   "id": "levin11",
+   "fakt": "Kann beim Fischen lange warten",
+   "gewicht": 1
+  },
+  {
+   "id": "levin12",
+   "fakt": "Könnte mit dem Velo zu Röösli fahren, weil der Betrieb in Rothenburg ist",
+   "gewicht": 2
+  },
+  {
+   "id": "levin13",
+   "fakt": "An Röösli interessiert ihn, dass man dort auch Metall braucht, bisher arbeitete er nur mit Holz",
+   "gewicht": 3
+  },
+  {
+   "id": "levin14",
+   "fakt": "Half beim Aufbau der Bühne fürs Schultheater, trug und schraubte Bretter",
+   "gewicht": 2
+  },
+  {
+   "id": "levin15",
+   "fakt": "Arbeitete beim Bühnenaufbau mit zwei anderen zusammen",
+   "gewicht": 2
+  }
+ ],
+ "nina": [
+  {
+   "id": "nina1",
+   "fakt": "Bouldert seit zwei Jahren zweimal pro Woche",
+   "gewicht": 2
+  },
+  {
+   "id": "nina2",
+   "fakt": "Fiel an einer Boulderroute sechs Wochen lang immer an derselben Stelle und blieb dran",
+   "gewicht": 3
+  },
+  {
+   "id": "nina3",
+   "fakt": "Ein Kollege filmte sie, dabei sah sie, dass der Fuss falsch steht",
+   "gewicht": 2
+  },
+  {
+   "id": "nina4",
+   "fakt": "Nach der Korrektur des Fusses schaffte sie die Route",
+   "gewicht": 2
+  },
+  {
+   "id": "nina5",
+   "fakt": "Schaut beim Bouldern immer zuerst, wo die Matte liegt und ob jemand darunter steht",
+   "gewicht": 3
+  },
+  {
+   "id": "nina6",
+   "fakt": "Rief laut und schickte eine Kleine weg, die unter die Wand lief",
+   "gewicht": 2
+  },
+  {
+   "id": "nina7",
+   "fakt": "Schaute im Sommer vom Balkon aus tagelang zu, wie eine Firma das Dach vom Nachbarhaus machte",
+   "gewicht": 3
+  },
+  {
+   "id": "nina8",
+   "fakt": "Kam durch das Zuschauen beim Nachbardach auf den Beruf",
+   "gewicht": 3
+  },
+  {
+   "id": "nina9",
+   "fakt": "Ihr gefiel, wie die Dachdecker die Ziegel von Hand zu Hand gaben",
+   "gewicht": 2
+  },
+  {
+   "id": "nina10",
+   "fakt": "Ihr gefiel, dass man am Abend sah, wie weit sie mit dem Dach waren",
+   "gewicht": 2
+  },
+  {
+   "id": "nina11",
+   "fakt": "Würde gern schnuppern oder einmal auf ein Dach",
+   "gewicht": 2
+  },
+  {
+   "id": "nina12",
+   "fakt": "Verlegte mit ihrem Vater auf dem Balkon einen Holzrost",
+   "gewicht": 3
+  },
+  {
+   "id": "nina13",
+   "fakt": "Schnitt die Platten für den Holzrost selbst zu",
+   "gewicht": 2
+  },
+  {
+   "id": "nina14",
+   "fakt": "Vertat sich bei der letzten Platte um zwei Zentimeter und musste eine neue holen",
+   "gewicht": 1
+  },
+  {
+   "id": "nina15",
+   "fakt": "Am Inserat von Weyermann gefällt ihr, dass auch Sonnenkollektoren vorkommen",
+   "gewicht": 3
+  }
+ ],
+ "aline": [
+  {
+   "id": "aline1",
+   "fakt": "Verkauft beim Pausenkiosk der Schule Znüni",
+   "gewicht": 3
+  },
+  {
+   "id": "aline2",
+   "fakt": "Macht den Pausenkiosk seit August jeden Dienstag",
+   "gewicht": 2
+  },
+  {
+   "id": "aline3",
+   "fakt": "Führt den Pausenkiosk zusammen mit einer Kollegin",
+   "gewicht": 2
+  },
+  {
+   "id": "aline4",
+   "fakt": "Am Anfang blieben am Kiosk immer Nussgipfel übrig",
+   "gewicht": 2
+  },
+  {
+   "id": "aline5",
+   "fakt": "Schrieb vier Wochen lang auf, was am Kiosk übrig bleibt",
+   "gewicht": 3
+  },
+  {
+   "id": "aline6",
+   "fakt": "Bestellte danach weniger Nussgipfel",
+   "gewicht": 3
+  },
+  {
+   "id": "aline7",
+   "fakt": "Jetzt bleiben höchstens zwei Nussgipfel liegen",
+   "gewicht": 2
+  },
+  {
+   "id": "aline8",
+   "fakt": "Zeigte in der Schnupperlehre einem englischen Gast auf Englisch, wo die Handschuhe sind",
+   "gewicht": 3
+  },
+  {
+   "id": "aline9",
+   "fakt": "Sprang beim englischen Gast ein, weil die Verkäuferin besetzt war",
+   "gewicht": 2
+  },
+  {
+   "id": "aline10",
+   "fakt": "Der englische Gast kaufte ein Paar Handschuhe",
+   "gewicht": 2
+  },
+  {
+   "id": "aline11",
+   "fakt": "Ihr gefiel, dass der Gast zufrieden hinausging",
+   "gewicht": 3
+  },
+  {
+   "id": "aline12",
+   "fakt": "Kauft fast jeden Tag für die Familie im Volg in Grächen ein",
+   "gewicht": 3
+  },
+  {
+   "id": "aline13",
+   "fakt": "Im Volg in Grächen kennen sie alle beim Namen",
+   "gewicht": 2
+  },
+  {
+   "id": "aline14",
+   "fakt": "Die Volg-Verkäuferin schrieb den Einkauf auf, als die Mutter das Portemonnaie vergessen hatte",
+   "gewicht": 2
+  },
+  {
+   "id": "aline15",
+   "fakt": "Ihr gefällt am Volg, dass auch alte Leute kurz zum Reden kommen",
+   "gewicht": 3
+  },
+  {
+   "id": "aline16",
+   "fakt": "Weiss, dass im Laden im Winter wegen der Touristen viel los ist",
+   "gewicht": 1
+  }
+ ],
+ "elin": [
+  {
+   "id": "elin1",
+   "fakt": "Flocht vor dem Turnwettkampf acht Mädchen aus ihrer Riege die Haare",
+   "gewicht": 3
+  },
+  {
+   "id": "elin2",
+   "fakt": "Machte für das Flechten eine Liste mit der Reihenfolge",
+   "gewicht": 2
+  },
+  {
+   "id": "elin3",
+   "fakt": "War mit dem Flechten zehn Minuten vor dem Einturnen fertig",
+   "gewicht": 3
+  },
+  {
+   "id": "elin4",
+   "fakt": "Hatte für das Flechten vor dem Wettkampf eine Stunde Zeit",
+   "gewicht": 1
+  },
+  {
+   "id": "elin5",
+   "fakt": "Am Wettkampf ging kein Zopf auf",
+   "gewicht": 2
+  },
+  {
+   "id": "elin6",
+   "fakt": "Übte den holländischen Zopf zwei Wochen lang jeden Abend an einem Übungskopf",
+   "gewicht": 2
+  },
+  {
+   "id": "elin7",
+   "fakt": "Der holländische Zopf wurde am Anfang immer schief",
+   "gewicht": 1
+  },
+  {
+   "id": "elin8",
+   "fakt": "Durfte beim Schnuppern einer älteren Kundin die Haare waschen",
+   "gewicht": 3
+  },
+  {
+   "id": "elin9",
+   "fakt": "Fragte die Kundin, ob das Wasser zu heiss ist",
+   "gewicht": 2
+  },
+  {
+   "id": "elin10",
+   "fakt": "Bekam von der Kundin fünf Franken Trinkgeld",
+   "gewicht": 1
+  },
+  {
+   "id": "elin11",
+   "fakt": "Wischte im vollen Salon von selbst Haare",
+   "gewicht": 3
+  },
+  {
+   "id": "elin12",
+   "fakt": "Die Chefin Marlen sagte, Elin sehe die Arbeit",
+   "gewicht": 2
+  },
+  {
+   "id": "elin13",
+   "fakt": "Grund für den Beruf: Ihre Freundin Jana zog die Kapuze aus, nachdem Elin ihr vor dem Klassenfoto die Haare hochgesteckt hatte",
+   "gewicht": 3
+  },
+  {
+   "id": "elin14",
+   "fakt": "Am Salon Haarnest interessieren sie die Hochzeitsfrisuren am meisten",
+   "gewicht": 3
+  },
+  {
+   "id": "elin15",
+   "fakt": "Kann bisher nur Zöpfe sowie einfache Hochsteckfrisuren",
+   "gewicht": 2
+  },
+  {
+   "id": "elin16",
+   "fakt": "Stellt sich beim Flechten einen Timer, weil sie beim Reden langsamer arbeitet",
+   "gewicht": 2
+  }
+ ],
+ "timo": [
+  {
+   "id": "timo1",
+   "fakt": "Half beim Schnuppern, einen Sitzplatz mit Platten zu bauen",
+   "gewicht": 3
+  },
+  {
+   "id": "timo2",
+   "fakt": "Setzte Platten mit dem Gummihammer",
+   "gewicht": 2
+  },
+  {
+   "id": "timo3",
+   "fakt": "Nahm eine Platte, die einen Zentimeter vorstand, selbst heraus, um sie neu zu setzen",
+   "gewicht": 3
+  },
+  {
+   "id": "timo4",
+   "fakt": "Blieb am Regentag beim Schnuppern bis zum Schluss, während der andere Schnupperlehrling am Mittag heimging",
+   "gewicht": 3
+  },
+  {
+   "id": "timo5",
+   "fakt": "Der Vorarbeiter Reto sagte, Timo könne man brauchen",
+   "gewicht": 2
+  },
+  {
+   "id": "timo6",
+   "fakt": "Mäht seit zwei Jahren alle zwei Wochen den Rasen der Nachbarin Frau Kyburz",
+   "gewicht": 2
+  },
+  {
+   "id": "timo7",
+   "fakt": "Pflanzte der Nachbarin eine Hecke aus zwölf Hainbuchen",
+   "gewicht": 3
+  },
+  {
+   "id": "timo8",
+   "fakt": "Goss die Hecke im heissen Juli jeden Abend",
+   "gewicht": 2
+  },
+  {
+   "id": "timo9",
+   "fakt": "Elf der zwölf Hainbuchen sind angewachsen",
+   "gewicht": 2
+  },
+  {
+   "id": "timo10",
+   "fakt": "Baute in der Projektwoche mit drei anderen einen Steinhaufen für Eidechsen",
+   "gewicht": 2
+  },
+  {
+   "id": "timo11",
+   "fakt": "Die Gruppe trug die Steine in einer Kette",
+   "gewicht": 1
+  },
+  {
+   "id": "timo12",
+   "fakt": "Sah im September die erste Eidechse am Steinhaufen",
+   "gewicht": 1
+  },
+  {
+   "id": "timo13",
+   "fakt": "Grund für den Beruf: Ihm gefällt, dass man am Abend sieht, was man gemacht hat",
+   "gewicht": 3
+  },
+  {
+   "id": "timo14",
+   "fakt": "Die Familie ass gleich auf dem fertigen Sitzplatz",
+   "gewicht": 1
+  },
+  {
+   "id": "timo15",
+   "fakt": "An Wehrli & Tanner interessiert ihn, wie eine Trockenmauer ohne Mörtel hält",
+   "gewicht": 3
+  },
+  {
+   "id": "timo16",
+   "fakt": "Wiederholt den Auftrag kurz, weil er sonst zu wenig nachfragt",
+   "gewicht": 2
+  }
+ ],
+ "lea": [
+  {
+   "id": "lea1",
+   "fakt": "Zeichnete ihr ausgemessenes Zimmer im Massstab 1:20 auf Papier",
+   "gewicht": 3
+  },
+  {
+   "id": "lea2",
+   "fakt": "Verschob auf dem Zimmerplan Möbel, die sie aus Karton ausgeschnitten hatte",
+   "gewicht": 2
+  },
+  {
+   "id": "lea3",
+   "fakt": "In der vierten Variante passte der Schreibtisch ans Fenster",
+   "gewicht": 1
+  },
+  {
+   "id": "lea4",
+   "fakt": "Baute ihr Zimmer am Computer mit SketchUp nach",
+   "gewicht": 2
+  },
+  {
+   "id": "lea5",
+   "fakt": "Brachte sich SketchUp in den Ferien selbst bei",
+   "gewicht": 3
+  },
+  {
+   "id": "lea6",
+   "fakt": "Plante für ihren Volleyballclub ein Regal für den Materialraum",
+   "gewicht": 3
+  },
+  {
+   "id": "lea7",
+   "fakt": "Merkte beim zweiten Messen, dass die Wand im Materialraum schief ist",
+   "gewicht": 3
+  },
+  {
+   "id": "lea8",
+   "fakt": "Der Materialraum war oben vier Zentimeter schmaler",
+   "gewicht": 1
+  },
+  {
+   "id": "lea9",
+   "fakt": "Besprach mit dem Materialwart Herrn Ryser, was im Regal wohin kommt",
+   "gewicht": 2
+  },
+  {
+   "id": "lea10",
+   "fakt": "Das nach ihrem Plan gebaute Regal passte",
+   "gewicht": 2
+  },
+  {
+   "id": "lea11",
+   "fakt": "Baute beim Schnuppern ein Treppenhaus aus Karton",
+   "gewicht": 3
+  },
+  {
+   "id": "lea12",
+   "fakt": "Machte die Treppe im Modell nochmals, weil eine Stufe fehlte",
+   "gewicht": 2
+  },
+  {
+   "id": "lea13",
+   "fakt": "Ihr Modell steht jetzt im Sitzungszimmer des Schnupperbetriebs",
+   "gewicht": 2
+  },
+  {
+   "id": "lea14",
+   "fakt": "Grund für den Beruf: Sie erkannte auf der Baustelle eine Wand wieder, die sie am Morgen auf dem Plan gesehen hatte",
+   "gewicht": 3
+  },
+  {
+   "id": "lea15",
+   "fakt": "Am Büro Aebersold Lenz interessiert sie das Ausmessen der alten Bauernhäuser, weil dort wohl keine Wand gerade ist",
+   "gewicht": 3
+  },
+  {
+   "id": "lea16",
+   "fakt": "Setzt sich für jeden Teil eine Zeit, weil sie sich in Details verliert",
+   "gewicht": 2
+  }
+ ],
+ "ramon": [
+  {
+   "id": "ramon1",
+   "fakt": "Brachte das alte Töffli seines Cousins zum Laufen",
+   "gewicht": 3
+  },
+  {
+   "id": "ramon2",
+   "fakt": "Das Töffli stand zwei Jahre im Schopf",
+   "gewicht": 1
+  },
+  {
+   "id": "ramon3",
+   "fakt": "Zerlegte den Vergaser des Töfflis",
+   "gewicht": 2
+  },
+  {
+   "id": "ramon4",
+   "fakt": "Fotografierte beim Zerlegen jeden Schritt mit dem Handy, damit er den Vergaser wieder zusammensetzen kann",
+   "gewicht": 2
+  },
+  {
+   "id": "ramon5",
+   "fakt": "Fand als Ursache eine verstopfte Düse, die er ausblies",
+   "gewicht": 2
+  },
+  {
+   "id": "ramon6",
+   "fakt": "Grund für den Beruf: Als der Töfflimotor ansprang, wusste er, dass er in eine Garage will",
+   "gewicht": 3
+  },
+  {
+   "id": "ramon7",
+   "fakt": "Half in der Schnupperlehre bei sechs Autos beim Räderwechsel",
+   "gewicht": 2
+  },
+  {
+   "id": "ramon8",
+   "fakt": "Entdeckte in der Schnupperlehre einen Nagel in einem Reifen und meldete ihn dem Mechaniker",
+   "gewicht": 3
+  },
+  {
+   "id": "ramon9",
+   "fakt": "Der Mechaniker hatte den Nagel übersehen",
+   "gewicht": 2
+  },
+  {
+   "id": "ramon10",
+   "fakt": "Der Mechaniker lobte ihn mit «Gut geschaut»",
+   "gewicht": 2
+  },
+  {
+   "id": "ramon11",
+   "fakt": "Suchte in der Schnupperlehre eine fehlende 17er-Nuss, bis er sie in einem Motorraum fand",
+   "gewicht": 3
+  },
+  {
+   "id": "ramon12",
+   "fakt": "Die Suche nach der Nuss dauerte eine Viertelstunde",
+   "gewicht": 1
+  },
+  {
+   "id": "ramon13",
+   "fakt": "Wäscht seit April jeden zweiten Samstag das Auto seiner Nachbarin",
+   "gewicht": 3
+  },
+  {
+   "id": "ramon14",
+   "fakt": "Hat beim Autowaschen, das um acht Uhr beginnt, noch nie gefehlt",
+   "gewicht": 2
+  },
+  {
+   "id": "ramon15",
+   "fakt": "An der Garage Moosrüti interessiert ihn, wie man im Räderlager mit den Rädern von 640 Kundenautos das richtige Rad findet",
+   "gewicht": 3
+  },
+  {
+   "id": "ramon16",
+   "fakt": "Wiederholt Aufträge kurz, weil er sonst nicht nachfragt, wenn er etwas nicht verstanden hat",
+   "gewicht": 2
+  }
+ ],
+ "selina": [
+  {
+   "id": "selina1",
+   "fakt": "Schenkte am Elternabend mit einer Kollegin Getränke aus",
+   "gewicht": 3
+  },
+  {
+   "id": "selina2",
+   "fakt": "In der Pause des Elternabends kamen etwa vierzig Leute auf einmal",
+   "gewicht": 2
+  },
+  {
+   "id": "selina3",
+   "fakt": "Fragte beim Andrang am Elternabend die Leute der Reihe nach",
+   "gewicht": 2
+  },
+  {
+   "id": "selina4",
+   "fakt": "Sammelte am Elternabend von sich aus leere Gläser ein",
+   "gewicht": 3
+  },
+  {
+   "id": "selina5",
+   "fakt": "Die Lehrerin bedankte sich bei ihr",
+   "gewicht": 1
+  },
+  {
+   "id": "selina6",
+   "fakt": "Deckte am Geburtstag der Grossmutter den Tisch für vierzehn Personen",
+   "gewicht": 2
+  },
+  {
+   "id": "selina7",
+   "fakt": "Grund für den Beruf: Ihr gefiel, dass alle über den gedeckten Tisch staunten, als sie hereinkamen",
+   "gewicht": 3
+  },
+  {
+   "id": "selina8",
+   "fakt": "In der Papeterie war ihr das Einräumen zu still",
+   "gewicht": 2
+  },
+  {
+   "id": "selina9",
+   "fakt": "Übt beim Volleyball laut zu rufen, weil sie zu leise redet",
+   "gewicht": 2
+  },
+  {
+   "id": "selina10",
+   "fakt": "Am Plessurgarten findet sie gut, dass man zwei Wochen in der Küche mitarbeitet",
+   "gewicht": 3
+  }
+ ],
+ "flavio": [
+  {
+   "id": "flavio1",
+   "fakt": "Arbeitete am Juniturnier seines Fussballclubs am Grill",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio2",
+   "fakt": "Am Turnier war um zwölf Uhr das Gas leer, während etwa dreissig Leute anstanden",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio3",
+   "fakt": "Schickte am Turnier seinen Kollegen Nico eine neue Gasflasche holen",
+   "gewicht": 3
+  },
+  {
+   "id": "flavio4",
+   "fakt": "Sagte den Wartenden am Grill, dass es zehn Minuten dauert",
+   "gewicht": 3
+  },
+  {
+   "id": "flavio5",
+   "fakt": "Fast alle Wartenden blieben in der Schlange",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio6",
+   "fakt": "Am Abend des Turniers waren alle 180 Würste verkauft",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio7",
+   "fakt": "Merkte beim Probieren in der Schnupperlehre, dass der Tomatensauce etwas Saures fehlte",
+   "gewicht": 3
+  },
+  {
+   "id": "flavio8",
+   "fakt": "Die Köchin gab auf seinen Hinweis Zitronensaft in die Sauce",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio9",
+   "fakt": "Die Sauce ging an 60 Bewohner",
+   "gewicht": 1
+  },
+  {
+   "id": "flavio10",
+   "fakt": "Grund für den Beruf: Als die Köchin seinem Urteil über die Sauce folgte, wollte er Koch werden",
+   "gewicht": 3
+  },
+  {
+   "id": "flavio11",
+   "fakt": "Seine selbst gemachten Gnocchi zerfielen zweimal im Wasser",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio12",
+   "fakt": "Änderte beim dritten Versuch die Gnocchi (mehlige Kartoffeln, weniger Wasser im Teig), bis sie hielten",
+   "gewicht": 3
+  },
+  {
+   "id": "flavio13",
+   "fakt": "Seine Schwester wünscht sich die Gnocchi seither jeden Monat",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio14",
+   "fakt": "Am Gasthaus Seematt reizt ihn, einen Fisch filetieren zu lernen, weil er bisher nur Fischstäbchen gemacht hat",
+   "gewicht": 3
+  },
+  {
+   "id": "flavio15",
+   "fakt": "Stellt sich beim Kochen ein Abfallbecken hin, weil er sonst alles herumstehen lässt",
+   "gewicht": 2
+  },
+  {
+   "id": "flavio16",
+   "fakt": "Isst am Mittwoch mit Nico immer Kebab",
+   "gewicht": 1
+  }
+ ],
+ "jana": [
+  {
+   "id": "jana1",
+   "fakt": "Hütet jeden Mittwochnachmittag die Nachbarskinder Mia (3) und Elio (5)",
+   "gewicht": 3
+  },
+  {
+   "id": "jana2",
+   "fakt": "Hütet diese Kinder seit einem Jahr",
+   "gewicht": 2
+  },
+  {
+   "id": "jana3",
+   "fakt": "Hat das Hüten noch nie abgesagt",
+   "gewicht": 3
+  },
+  {
+   "id": "jana4",
+   "fakt": "Machte für Elio aus dem Schuheanziehen ein Rennen gegen die Sanduhr",
+   "gewicht": 3
+  },
+  {
+   "id": "jana5",
+   "fakt": "Elio zieht die Schuhe seither meistens allein an",
+   "gewicht": 2
+  },
+  {
+   "id": "jana6",
+   "fakt": "Beim Schnuppern weinte der Bub Lian am Morgen fast zwanzig Minuten",
+   "gewicht": 2
+  },
+  {
+   "id": "jana7",
+   "fakt": "Setzte sich neben das weinende Kind auf den Boden und baute still einen Turm aus Klötzen",
+   "gewicht": 3
+  },
+  {
+   "id": "jana8",
+   "fakt": "Lian legte irgendwann selbst einen Klotz auf den Turm",
+   "gewicht": 2
+  },
+  {
+   "id": "jana9",
+   "fakt": "Die Gruppenleiterin lobte, dass sie Lian nicht gedrängt habe",
+   "gewicht": 2
+  },
+  {
+   "id": "jana10",
+   "fakt": "Grund für den Beruf: Im Moment mit Lian merkte sie, dass sie diesen Beruf will",
+   "gewicht": 3
+  },
+  {
+   "id": "jana11",
+   "fakt": "Meldete der Betreuerin beim Schnuppern sofort, dass das Gartentor offen stand",
+   "gewicht": 2
+  },
+  {
+   "id": "jana12",
+   "fakt": "Betreute am Quartierfest mit ihrer Kollegin Leonie einen Basteltisch",
+   "gewicht": 1
+  },
+  {
+   "id": "jana13",
+   "fakt": "Liess die Kinder Blätter und Kastanien zum Basteln sammeln, als die Farbe ausging",
+   "gewicht": 3
+  },
+  {
+   "id": "jana14",
+   "fakt": "Am Basteltisch machten etwa 25 Kinder mit",
+   "gewicht": 1
+  },
+  {
+   "id": "jana15",
+   "fakt": "An der Kita Birsmatt gefällt ihr der Waldtag, weil Kinder draussen mit allem spielen können",
+   "gewicht": 2
+  },
+  {
+   "id": "jana16",
+   "fakt": "Schreibt Fragen auf und stellt sie am Ende der Lektion, weil sie sich oft nicht zu fragen traut",
+   "gewicht": 1
+  }
+ ],
+ "kevin": [
+  {
+   "id": "kevin1",
+   "fakt": "Bekam sieben Absagen als Informatiker",
+   "gewicht": 1
+  },
+  {
+   "id": "kevin2",
+   "fakt": "Sein Lehrer schlug ihm den Beruf vor, weil er gern Sachen zerlegt",
+   "gewicht": 1
+  },
+  {
+   "id": "kevin3",
+   "fakt": "Flickt Velos für sich und seine Kollegen, bisher etwa zehn",
+   "gewicht": 2
+  },
+  {
+   "id": "kevin4",
+   "fakt": "Hielt Darios Veloschlauch ins Wasser, um das Loch zu finden",
+   "gewicht": 3
+  },
+  {
+   "id": "kevin5",
+   "fakt": "Entdeckte im Pneu noch einen winzigen Glassplitter als Ursache",
+   "gewicht": 2
+  },
+  {
+   "id": "kevin6",
+   "fakt": "Darios Schlauch hält seither die Luft",
+   "gewicht": 2
+  },
+  {
+   "id": "kevin7",
+   "fakt": "Half seinem Vater beim Umbau des Badezimmers",
+   "gewicht": 3
+  },
+  {
+   "id": "kevin8",
+   "fakt": "Die Hilfe beim Umbau dauerte zwei Wochen im Sommer",
+   "gewicht": 1
+  },
+  {
+   "id": "kevin9",
+   "fakt": "Spitzte beim Umbau die alten Plättli weg",
+   "gewicht": 2
+  },
+  {
+   "id": "kevin10",
+   "fakt": "Trug die Säcke mit Schutt drei Stockwerke hinunter",
+   "gewicht": 3
+  },
+  {
+   "id": "kevin11",
+   "fakt": "Wischte beim Umbau jeden Abend die Treppe, weil die Nachbarn dort durchmussten",
+   "gewicht": 3
+  },
+  {
+   "id": "kevin12",
+   "fakt": "Senkte die Temperatur seines PCs von über 90 auf 68 Grad",
+   "gewicht": 2
+  },
+  {
+   "id": "kevin13",
+   "fakt": "Fand am überhitzten PC einen falsch herum eingebauten Lüfter und drehte ihn um",
+   "gewicht": 3
+  },
+  {
+   "id": "kevin14",
+   "fakt": "Am Umbau gefiel ihm, dass man am Abend sah, was man gemacht hatte",
+   "gewicht": 2
+  },
+  {
+   "id": "kevin15",
+   "fakt": "An Hagmatt Haustechnik macht ihn neugierig, dass Leitungen am Computer in 3D geplant werden",
+   "gewicht": 3
+  },
+  {
+   "id": "kevin16",
+   "fakt": "Macht sich Stichworte, weil er bei langen Erklärungen die Geduld verliert",
+   "gewicht": 1
+  }
+ ],
+ "nico": [
+  {
+   "id": "nico1",
+   "fakt": "Klebte beim Schnuppern in einem Treppenhaus einen ganzen Vormittag lang ab",
+   "gewicht": 2
+  },
+  {
+   "id": "nico2",
+   "fakt": "Beim ersten Fenster lief Farbe unter das Band, weil er es nicht angedrückt hatte",
+   "gewicht": 2
+  },
+  {
+   "id": "nico3",
+   "fakt": "Fuhr danach bei jedem Klebeband mit dem Spachtel nach",
+   "gewicht": 3
+  },
+  {
+   "id": "nico4",
+   "fakt": "Die restlichen fünf Fenster hatten saubere Kanten",
+   "gewicht": 2
+  },
+  {
+   "id": "nico5",
+   "fakt": "Durfte am dritten Schnuppertag eine Wand allein rollen",
+   "gewicht": 3
+  },
+  {
+   "id": "nico6",
+   "fakt": "Grund für den Beruf: Beim Abziehen des Bandes war die Linie ganz gerade, da wusste er, dass er Maler werden will",
+   "gewicht": 3
+  },
+  {
+   "id": "nico7",
+   "fakt": "Bemalt Modellautos",
+   "gewicht": 1
+  },
+  {
+   "id": "nico8",
+   "fakt": "Mischte das Grün für das Opel-Modell selbst aus drei Farben",
+   "gewicht": 3
+  },
+  {
+   "id": "nico9",
+   "fakt": "Machte sechs Farbproben auf Karton, bis der Ton passte",
+   "gewicht": 2
+  },
+  {
+   "id": "nico10",
+   "fakt": "Sein Onkel hat das Opel-Modell im Büro stehen",
+   "gewicht": 1
+  },
+  {
+   "id": "nico11",
+   "fakt": "Strich mit zwei Kollegen aus dem Unihockey die Garderobe des Clubs neu",
+   "gewicht": 2
+  },
+  {
+   "id": "nico12",
+   "fakt": "Spachtelte und schliff in der Garderobe vor dem Streichen die Löcher",
+   "gewicht": 3
+  },
+  {
+   "id": "nico13",
+   "fakt": "Die Kollegen wollten in der Garderobe gleich losmalen",
+   "gewicht": 1
+  },
+  {
+   "id": "nico14",
+   "fakt": "Der Trainer bezahlte allen für das Streichen eine Pizza",
+   "gewicht": 1
+  },
+  {
+   "id": "nico15",
+   "fakt": "An Malerei Randenblick interessieren ihn die alten Fensterläden, weil er wissen möchte, wie man einen alten Farbton genau trifft",
+   "gewicht": 3
+  },
+  {
+   "id": "nico16",
+   "fakt": "Hakt beim Technischen Gestalten jeden Schritt ab, weil er Aufträge zu schnell liest",
+   "gewicht": 2
+  }
+ ],
+ "dana": [
+  {
+   "id": "dana1",
+   "fakt": "Macht zu Hause selber Lippenpflege",
+   "gewicht": 3
+  },
+  {
+   "id": "dana2",
+   "fakt": "Braucht für die Lippenpflege Bienenwachs, Sheabutter und Mandelöl",
+   "gewicht": 1
+  },
+  {
+   "id": "dana3",
+   "fakt": "Die erste Portion Lippenpflege war steinhart",
+   "gewicht": 2
+  },
+  {
+   "id": "dana4",
+   "fakt": "Wog danach jede Mischung auf ein Gramm genau ab",
+   "gewicht": 3
+  },
+  {
+   "id": "dana5",
+   "fakt": "Die vierte Mischung war gut",
+   "gewicht": 2
+  },
+  {
+   "id": "dana6",
+   "fakt": "Verkaufte am Adventsbazar der Schule 26 Döschen Lippenpflege",
+   "gewicht": 2
+  },
+  {
+   "id": "dana7",
+   "fakt": "Eine Lehrerin kam am Bazar zurück und nahm noch drei Döschen",
+   "gewicht": 1
+  },
+  {
+   "id": "dana8",
+   "fakt": "Fragte in der Schnupperlehre einen Kunden, wofür er die Handcreme braucht",
+   "gewicht": 3
+  },
+  {
+   "id": "dana9",
+   "fakt": "Der Kunde kaufte die Handcreme ohne Duft, die sie ihm gezeigt hatte",
+   "gewicht": 2
+  },
+  {
+   "id": "dana10",
+   "fakt": "Die Drogistin Frau Imhof sagte, sie höre gut zu",
+   "gewicht": 2
+  },
+  {
+   "id": "dana11",
+   "fakt": "Steht jeden Dienstag am Pausenkiosk an der Kasse",
+   "gewicht": 2
+  },
+  {
+   "id": "dana12",
+   "fakt": "Teilte bei grossem Andrang am Kiosk die Leute in eine Reihe für Getränke und eine für Essen auf",
+   "gewicht": 3
+  },
+  {
+   "id": "dana13",
+   "fakt": "Mit den zwei Reihen ging es am Kiosk schneller",
+   "gewicht": 1
+  },
+  {
+   "id": "dana14",
+   "fakt": "Grund für den Beruf: Will so ehrlich beraten wie Frau Imhof, die einer Kundin vom teuren Shampoo abriet",
+   "gewicht": 3
+  },
+  {
+   "id": "dana15",
+   "fakt": "An der Drogerie Zelgmatt interessiert sie das Labor, weil sie lernen will, wie man Salben richtig herstellt",
+   "gewicht": 3
+  },
+  {
+   "id": "dana16",
+   "fakt": "Schwäche: Man sieht ihr sofort an, wenn sie etwas nervt",
+   "gewicht": 2
+  }
+ ],
+ "marco": [
+  {
+   "id": "marco1",
+   "fakt": "Feilte in der Schnupperlehre einen Würfel aus Aluminium",
+   "gewicht": 2
+  },
+  {
+   "id": "marco2",
+   "fakt": "Beim ersten Würfel war eine Seite drei Zehntel zu klein",
+   "gewicht": 2
+  },
+  {
+   "id": "marco3",
+   "fakt": "Fragte von sich aus, ob er mit dem Würfel nochmals anfangen darf",
+   "gewicht": 3
+  },
+  {
+   "id": "marco4",
+   "fakt": "Der zweite Würfel stimmte auf einen Zehntel",
+   "gewicht": 3
+  },
+  {
+   "id": "marco5",
+   "fakt": "Der Würfel steht jetzt auf seinem Pult",
+   "gewicht": 1
+  },
+  {
+   "id": "marco6",
+   "fakt": "Arbeitete im Freifach Robotik in einem Viererteam",
+   "gewicht": 2
+  },
+  {
+   "id": "marco7",
+   "fakt": "Der Roboter liess im Training immer den Ball fallen",
+   "gewicht": 1
+  },
+  {
+   "id": "marco8",
+   "fakt": "Zeichnete den Greifer des Roboters neu und druckte ihn im 3D-Drucker",
+   "gewicht": 3
+  },
+  {
+   "id": "marco9",
+   "fakt": "Erst der sechste Versuch des Greifers hielt",
+   "gewicht": 2
+  },
+  {
+   "id": "marco10",
+   "fakt": "Das Team wurde am Wettbewerb Siebte von 19 Teams",
+   "gewicht": 2
+  },
+  {
+   "id": "marco11",
+   "fakt": "Hilft jeden Mittwoch im Handballtraining der U11",
+   "gewicht": 3
+  },
+  {
+   "id": "marco12",
+   "fakt": "Fehlte beim U11-Training in einem Jahr nur einmal",
+   "gewicht": 2
+  },
+  {
+   "id": "marco13",
+   "fakt": "Erklärt einem Buben im Training alles auf Französisch",
+   "gewicht": 2
+  },
+  {
+   "id": "marco14",
+   "fakt": "Grund für den Beruf: Nahm an der Drehbank einen Span ab und sah, wie das matte Metall danach glänzte",
+   "gewicht": 3
+  },
+  {
+   "id": "marco15",
+   "fakt": "An der Wyssmatt Feinteile AG interessiert ihn, wie man einen Hundertstelmillimeter misst",
+   "gewicht": 3
+  },
+  {
+   "id": "marco16",
+   "fakt": "Schwäche: Fragt zu spät um Hilfe",
+   "gewicht": 2
+  }
+ ]
+}
