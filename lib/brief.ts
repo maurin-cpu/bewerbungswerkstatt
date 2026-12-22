@@ -116,6 +116,9 @@ export class ZuLangsam extends Error {
 /** Zeitgrenzen pro Schritt in Sekunden. Zusammen unter den fünf Minuten, die Vercel erlaubt. */
 const GRENZE_OPUS = 170;
 const GRENZE_SCHEMA = 50;
+/** Schreiben plus Schliff: zusammen mit dem Schema-Schritt (höchstens zweimal) unter 300 Sekunden. */
+const GRENZE_SCHREIBEN = 140;
+const GRENZE_SCHLIFF = 50;
 
 /**
  * Schickt eine Anfrage mit Streaming und wartet auf die fertige Nachricht. Zählt mit, wie viele Zeichen
@@ -644,31 +647,56 @@ export function planLesen(text: string): { plan: string; brief: ReturnType<typeo
   return { plan, brief: brief.absaetze.length < 2 && teil("entwurf") ? schlankLesen(teil("entwurf")) : brief };
 }
 
+/** Letzter Schliff ist an, ausser mit BRIEF_SCHLIFF=aus. */
+const mitSchliff = () => process.env.BRIEF_SCHLIFF !== "aus";
+
+/**
+ * Letzter Schliff: Opus liest den fertigen Brief mit frischem Blick (prompts/feilen.md) und behebt nur,
+ * was stört. Wirft nichts: Scheitert der Schritt, bleibt der erste Brief.
+ */
+async function schleifen(a: Auftrag, brief: ReturnType<typeof schlankLesen>, opus: Zaehler, client: Anthropic): Promise<{ brief: ReturnType<typeof schlankLesen>; notiz?: string }> {
+  try {
+    const r = await senden(client, nachbessernAnfrage({ ...a, brief: { ...brief, absaetze: brief.absaetze.map((text) => ({ text })) } }, "feilen.md"), "Opus gibt den letzten Schliff", GRENZE_SCHLIFF);
+    addieren(opus, zaehlen(r.usage));
+    const text = textAus(r);
+    const neu = beurteilungLesen(text);
+    const ok = /<brief>/i.test(text) && neu.brief.absaetze.length >= 3 && neu.brief.absaetze.length <= 6 && !neu.brief.absaetze.some((t) => /<\/?\w+>/.test(t));
+    if (!ok) return { brief };
+    return { brief: { betreff: neu.brief.betreff || brief.betreff, anrede: neu.brief.anrede || brief.anrede, absaetze: neu.brief.absaetze }, notiz: neu.beurteilung };
+  } catch (e) {
+    console.error("Brief: Schliff gescheitert, der erste Brief bleibt.", e instanceof Error ? e.message : e);
+    return { brief };
+  }
+}
+
 async function schlankSchreiben(
   a: Auftrag,
   client: Anthropic,
-): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
-  const r = await senden(client, schlankAnfrage(a), "Opus schreibt den Brief");
+): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string; beurteilung?: string }> {
+  const r = await senden(client, schlankAnfrage(a), "Opus schreibt den Brief", GRENZE_SCHREIBEN);
   const roh = textAus(r);
   const { plan, brief } = planLesen(roh);
   if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /<\/?(plan|brief|entwurf|pruefung)>/i.test(t))) {
     console.error(`Brief: Antwort von Opus nicht lesbar (Ende: ${r.stop_reason}, ${roh.length} Zeichen). Anfang: ${roh.slice(0, 300)} … Schluss: ${roh.slice(-500)}`);
     throw new UngueltigeAntwort("Der Brief von Opus hatte keine lesbaren Absätze.");
   }
-  const { antwort, verbrauch } = await umTextStrukturieren(a, brief, zaehlen(r.usage), client);
-  return { antwort, entwurf: [], verbrauch, plan: plan || undefined };
+  const opus = zaehlen(r.usage);
+  // Nur beim ersten Schreiben: Einen Änderungswunsch des Schülers soll der Schliff nicht wieder umstellen.
+  const s = mitSchliff() && !a.brief ? await schleifen(a, brief, opus, client) : { brief, notiz: undefined };
+  const { antwort, verbrauch } = await umTextStrukturieren(a, s.brief, opus, client);
+  return { antwort, entwurf: s.brief === brief ? [] : brief.absaetze, verbrauch, plan: plan || undefined, beurteilung: s.notiz || undefined };
 }
 
 /* ---------- Nachbessern (Knopf in der Testansicht) ---------- */
 
 /** Opus bekommt den fertigen Brief und die Frage «Wie findest du dieses Schreiben?», beurteilt und schreibt neu. */
-export function nachbessernAnfrage(a: Auftrag & { brief: BriefInhalt }): Anthropic.MessageCreateParamsNonStreaming {
+export function nachbessernAnfrage(a: Omit<Auftrag, "brief"> & { brief: Pick<BriefInhalt, "betreff" | "anrede"> & { absaetze: { text: string }[] } }, datei = "beurteilen.md"): Anthropic.MessageCreateParamsNonStreaming {
   const brieftext = `Betreff: ${a.brief.betreff}\nAnrede: ${a.brief.anrede}\n\n${a.brief.absaetze.map((x) => x.text).join("\n\n")}`;
   return {
     model: BRIEF_MODELL,
     max_tokens: 16000,
     output_config: { effort: BRIEF_EFFORT },
-    system: mitGeschmack("beurteilen.md"),
+    system: mitGeschmack(datei),
     messages: [
       {
         role: "user",
@@ -677,7 +705,7 @@ export function nachbessernAnfrage(a: Auftrag & { brief: BriefInhalt }): Anthrop
           `FAKTEN AUS DEM GESPRÄCH: ${JSON.stringify({ story: a.story ?? null, profil: profilFuerBrief(a.profil) })}\n\n` +
           (a.msgs?.length ? `GESPRÄCH MIT DEM SCHÜLER (nur seine eigenen Aussagen sind Fakten):\n${chatFuerBrief(a.msgs)}\n\n` : "") +
           (a.fehlt?.length ? `LAUT COACH FEHLT NOCH ODER IST ZU DÜNN: ${a.fehlt.join(" · ")}\n\n` : "") +
-          `BEWERBUNGSSCHREIBEN:\n${brieftext}\n\nWie findest du dieses Schreiben?`,
+          `BEWERBUNGSSCHREIBEN:\n${brieftext}\n\n${datei === "beurteilen.md" ? "Wie findest du dieses Schreiben?" : "Gib dem Brief jetzt den letzten Schliff."}`,
       },
     ],
   } as Anthropic.MessageCreateParamsNonStreaming;
@@ -717,7 +745,7 @@ export async function briefNachbessern(
 export async function briefSchreiben(
   a: Auftrag,
   client = briefClient(),
-): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string }> {
+): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string; beurteilung?: string }> {
   if (briefAblauf() === "schlank") return schlankSchreiben(a, client);
   const e = await rufen(briefAnfrage(a), client);
   const opus = { ...e.u };

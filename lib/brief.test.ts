@@ -121,7 +121,38 @@ test("Musterbriefe werden an den Schreib-Prompt angehängt, LIESMICH nicht", () 
   assert.ok(!sys.includes("wird automatisch hinten"));
 });
 
-test("Ablauf schlank: ein Opus-Aufruf mit freiem Text, Sonnet füllt das Schema, Text bleibt wörtlich", async () => {
+test("Ablauf schlank: Opus schreibt, Opus schleift, Sonnet füllt das Schema; ohne brauchbaren Schliff bleibt der erste Brief", async () => {
+  const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const erster = "Betreff: B\nAnrede: Sehr geehrter Herr Hügli\n\nErster Absatz.\n\nZweiter Absatz.\n\nSchluss.";
+  const angaben = { content: [{ type: "tool_use", id: "s", name: "angaben", input: { nachricht: "Stimmt das so?", empfaenger: inhalt.empfaenger, auswahl: inhalt.auswahl, belege: [[], [], []], beilagen: [], hinweise: [], umformuliert: [] } }], usage };
+  const lauf = async (schliff: unknown) => {
+    const anfragen: Array<Record<string, unknown>> = [];
+    const antworten = [{ content: [{ type: "text", text: erster }], usage }, schliff, angaben];
+    const client = { messages: { create: async (req: Record<string, unknown>) => {
+      anfragen.push(req);
+      const a = antworten[anfragen.length - 1];
+      if (a instanceof Error) throw a;
+      return a;
+    } } };
+    return { anfragen, r: await briefSchreiben({ schueler: luca, profil, inserat: "x" }, client as never) };
+  };
+  const gut = await lauf({ content: [{ type: "text", text: "<beurteilung>\n- Füllsatz weg\n</beurteilung>\n<brief>\nBetreff: B\nAnrede: Sehr geehrter Herr Hügli\n\nErster Absatz, besser.\n\nZweiter Absatz.\n\nSchluss.\n</brief>" }], usage });
+  assert.equal(gut.anfragen.length, 3);
+  assert.ok(String(gut.anfragen[1].system).includes("letzte Schliff"));
+  assert.equal(gut.r.antwort.brief.absaetze[0].text, "Erster Absatz, besser.");
+  assert.equal(gut.r.entwurf[0], "Erster Absatz.");
+  assert.equal(gut.r.beurteilung, "- Füllsatz weg");
+  assert.equal(gut.r.verbrauch.input, 30);
+  for (const kaputt of [new Error("Netz"), { content: [{ type: "text", text: "Der Brief ist gut." }], usage }]) {
+    const k = await lauf(kaputt);
+    assert.equal(k.r.antwort.brief.absaetze[0].text, "Erster Absatz.");
+    assert.deepEqual(k.r.entwurf, []);
+  }
+});
+
+test("Ablauf schlank ohne Schliff: ein Opus-Aufruf mit freiem Text, Sonnet füllt das Schema, Text bleibt wörtlich", async (t) => {
+  process.env.BRIEF_SCHLIFF = "aus";
+  t.after(() => delete process.env.BRIEF_SCHLIFF);
   const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
   const opusText = "Betreff: Bewerbung um die Lehrstelle als Bäcker-Konditor-Confiseur EBA\nAnrede: Sehr geehrter Herr Hügli\n\nErster Absatz.\n\nZweiter Absatz.\n\nGerne zeige ich Ihnen, wie ich arbeite.";
   const antworten = [

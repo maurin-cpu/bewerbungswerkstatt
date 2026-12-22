@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: daten.brief }));
       entwurf = daten.brief.absaetze.map((x) => x.text);
     } else {
-      ({ antwort, entwurf, verbrauch, plan } = await briefSchreiben(auftrag));
+      ({ antwort, entwurf, verbrauch, plan, beurteilung } = await briefSchreiben(auftrag));
     }
     const brief = { ...briefZusammensetzen(antwort.brief, schueler, (daten.version ?? 0) + 1), entwurf, beurteilung, plan };
     const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, daten.msgs, schueler));

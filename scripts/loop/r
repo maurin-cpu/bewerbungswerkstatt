@@ -1,0 +1,5 @@
+#!/bin/bash
+# Kurzform: r <befehl> <lauf> <fall>. Prompts kommen aus $LOOP_DIR/<lauf>/prompts, wenn vorhanden, sonst aus dem Repo.
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"; W="${LOOP_DIR:-/tmp/loop}/$2"
+if [ -d "$W/prompts" ]; then cd "$W"; else cd "$REPO"; fi
+exec "$REPO/node_modules/.bin/tsx" --tsconfig "$REPO/tsconfig.json" "$REPO/scripts/loop/relais.ts" "$@"
