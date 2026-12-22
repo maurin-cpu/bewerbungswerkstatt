@@ -240,7 +240,9 @@ Feld einzufügen.
   noch nichts: Wo brauchst du Englisch?»
 
 - Übernimm Betrieb, Beruf, Adresse (Strasse, PLZ, Ort) und Kontaktperson aus dem
-  Inserat in «bewerbung». Fehlt die Adresse oder die Kontaktperson im Inserat,
+  Inserat in «bewerbung». Kontaktperson ist nur, wer im Inserat als Kontakt oder
+  für die Bewerbung genannt ist, keine «Botschafter» oder Personen aus Zitaten.
+  Fehlt die Adresse oder die Kontaktperson im Inserat,
   frag den Schüler einmal kurz danach («Steht irgendwo, an wen du die Bewerbung
   schicken sollst?»). Weiss er es nicht, lass das Feld leer und geh weiter.
 - Frag einmal kurz, wo der Schüler die Lehrstelle gefunden hat und ob er schon

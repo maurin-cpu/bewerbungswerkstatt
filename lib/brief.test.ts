@@ -143,7 +143,8 @@ test("Ablauf schlank: Opus schreibt, Opus schleift, Sonnet füllt das Schema; oh
   assert.equal(gut.r.entwurf[0], "Erster Absatz.");
   assert.equal(gut.r.beurteilung, "- Füllsatz weg");
   assert.equal(gut.r.verbrauch.input, 30);
-  for (const kaputt of [new Error("Netz"), { content: [{ type: "text", text: "Der Brief ist gut." }], usage }]) {
+  const zuLang = `<brief>\nBetreff: B\nAnrede: A\n\n${"Wort ".repeat(240)}\n\nZweiter Absatz.\n\nSchluss.\n</brief>`;
+  for (const kaputt of [new Error("Netz"), { content: [{ type: "text", text: "Der Brief ist gut." }], usage }, { content: [{ type: "text", text: zuLang }], usage }]) {
     const k = await lauf(kaputt);
     assert.equal(k.r.antwort.brief.absaetze[0].text, "Erster Absatz.");
     assert.deepEqual(k.r.entwurf, []);

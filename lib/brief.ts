@@ -119,6 +119,8 @@ const GRENZE_SCHEMA = 50;
 /** Schreiben plus Schliff: zusammen mit dem Schema-Schritt (höchstens zweimal) unter 300 Sekunden. */
 const GRENZE_SCHREIBEN = 140;
 const GRENZE_SCHLIFF = 50;
+/** Obergrenze für den Text zwischen Anrede und Gruss (steht auch in prompts/schlank.md). */
+const MAX_WOERTER = 230;
 
 /**
  * Schickt eine Anfrage mit Streaming und wartet auf die fertige Nachricht. Zählt mit, wie viele Zeichen
@@ -662,6 +664,9 @@ async function schleifen(a: Auftrag, brief: ReturnType<typeof schlankLesen>, opu
     const neu = beurteilungLesen(text);
     const ok = /<brief>/i.test(text) && neu.brief.absaetze.length >= 3 && neu.brief.absaetze.length <= 6 && !neu.brief.absaetze.some((t) => /<\/?\w+>/.test(t));
     if (!ok) return { brief };
+    // Der Schliff soll straffen: Wird der Brief zu lang und länger als vorher, bleibt der erste.
+    const woerter = (b: { absaetze: string[] }) => b.absaetze.join(" ").split(/\s+/).filter(Boolean).length;
+    if (woerter(neu.brief) > MAX_WOERTER && woerter(neu.brief) > woerter(brief)) return { brief };
     return { brief: { betreff: neu.brief.betreff || brief.betreff, anrede: neu.brief.anrede || brief.anrede, absaetze: neu.brief.absaetze }, notiz: neu.beurteilung };
   } catch (e) {
     console.error("Brief: Schliff gescheitert, der erste Brief bleibt.", e instanceof Error ? e.message : e);

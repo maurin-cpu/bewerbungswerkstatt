@@ -67,7 +67,7 @@ Person, Datenbank.
   (`fehlt`): Was dort steht, wird nicht ausgebaut; nur Eigenes des Schülers steht schlicht da, sonst eine Lücke.
   **Letzter Schliff** (`prompts/feilen.md`): Nach dem Schreiben liest Opus den Brief ein zweites Mal
   mit frischem Blick und behebt nur, was stört (Füllsätze, falsche Übergänge, Länge, Übertreibungen).
-  Scheitert der Schritt, bleibt der erste Brief. Nicht bei Änderungswünschen. Abschalten: `BRIEF_SCHLIFF=aus`.
+  Scheitert der Schritt oder wird der Brief länger als 230 Wörter, bleibt der erste. Nicht bei Änderungswünschen. Abschalten: `BRIEF_SCHLIFF=aus`.
   Mit `BRIEF_ABLAUF=redaktion` läuft der Entwurf mit allen Regeln (`prompts/schreiben.md`) plus
   Redaktion (`prompts/redaktion.md`), mit `BRIEF_ABLAUF=lektorat` der Entwurf plus Prüfliste
   (`prompts/pruefen.md`).
@@ -113,8 +113,8 @@ Person, Datenbank.
 | `prompts/schlank.md` | Kurzer Schreibauftrag (Standard): schreib den Brief, wie du es tun würdest, mit wenigen Grenzen |
 | `prompts/geschmack.md` | Unser Massstab: eine Stufe gehobener als ein typischer Sek-Schüler, fünf Prinzipien, was gestrichen wird. Geht beim Schreiben, Nachbessern und in der Redaktion mit. Kurz halten: Prinzipien statt Einzelbeispiele. |
 | `prompts/beurteilen.md` | Nachbessern: Opus beurteilt den fertigen Brief und schreibt ihn neu (Knopf in der Testansicht) |
-| `prompts/feilen.md` | Letzter Schliff nach dem Schreiben: neun Prüfpunkte, Gutes bleibt wörtlich stehen |
-| `scripts/loop/` | Optimierungs-Loop mit sechs erfundenen Fällen, fester Bewertungsmassstab, Ergebnisse (LIESMICH.md) |
+| `prompts/feilen.md` | Letzter Schliff nach dem Schreiben: elf Prüfpunkte, Gutes bleibt wörtlich stehen |
+| `scripts/loop/` | Optimierungs-Loop mit neun Fällen (sechs erfundene Inserate, drei echte), fester Bewertungsmassstab, Ergebnisse (LIESMICH.md) |
 | `prompts/redaktion.md` | Redaktion: kurzer Prompt, der den Entwurf sprachlich überarbeitet (Standard) |
 | `prompts/pruefen.md` | Zweiter Durchgang: Prüfliste fürs Lektorat, Liste der Umformulierungen zur Bestätigung |
 | `data/testschueler.json` | Drei Testschüler: Luca (gesprächig), Sara (einsilbig), Noah (schwaches Zeugnis) |

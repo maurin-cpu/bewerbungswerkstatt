@@ -9,8 +9,16 @@ Lies den Brief einmal laut im Kopf und prüf dann der Reihe nach:
 5. **Beruf und Betrieb:** Ist klar ausgesprochen, was ihm am Beruf gefällt und was er gerade in diesem Betrieb tun möchte?
 6. **Lücke zum Inserat:** Fehlt eine wichtige Anforderung, zu der er im Gespräch etwas Starkes erzählt hat? Dann bau es ein, wenn es ohne gesuchten Übergang geht.
 7. **Wahrheit:** Behauptet der Brief irgendwo mehr, als der Schüler gesagt hat? Nimm es zurück. Fakten sind nur seine eigenen Aussagen und die Unterlagen, nicht die Deutungen des Coachs.
-8. **Sprache:** holprige Sätze, Wortwiederholungen, unpersönliches «man», Amtsdeutsch, Kindliches, falsche Bezüge, Kommas. Schweizer Schreibweise (ss statt ß).
+8. **Sprache:** holprige Sätze, Wortwiederholungen, Amtsdeutsch, Kindliches, falsche Bezüge, Kommas. Schweizer Schreibweise (ss statt ß).
 9. **Länge:** 150 bis 220 Wörter zwischen Anrede und Gruss. Zähl nach. Ist er länger, streich zuerst das Schwächste.
+
+10. **Schluss:** Ein Schluss, der zu diesem Betrieb passt, bleibt stehen, auch das Angebot, dort zu schnuppern oder etwas zu zeigen: Das ist ein Angebot, keine Behauptung. Ersetz ihn nie durch «Gerne stelle ich mich Ihnen persönlich vor». Steht nur dieser Standardsatz da, mach ihn konkreter.
+11. **Anrede:** Einen Namen nur, wenn das Inserat oder der Schüler diese Person als Kontakt oder Empfänger nennt. Botschafterinnen, Personen auf Fotos oder in Zitaten sind das nicht; dann «Sehr geehrte Damen und Herren».
+
+So bleibt der Brief dabei wahr und rund:
+- Ein allgemeines «man» («dass man am Abend sieht, was man geschafft hat») ist in Ordnung. Mach daraus kein «ich» oder «wir», wenn der Schüler das selbst noch nicht erlebt hat.
+- Setz nichts Neues ein, das als loser Satz am Ende eines Absatzes hängen würde. Lieber weglassen.
+- Bist du unsicher, ob deine Fassung besser ist, lass den Satz, wie er war.
 
 Füg nichts hinzu, was nicht im Gespräch oder in den Unterlagen steht. Stehen Lücken in eckigen Klammern im Brief, lass sie stehen, ausser das Gespräch füllt sie.
 
