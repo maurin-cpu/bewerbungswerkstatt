@@ -6,7 +6,7 @@ import { Testansicht } from "@/components/Testansicht";
 import { Unterlage } from "@/components/Unterlage";
 import { mitBeruf, TESTSCHUELER } from "@/lib/daten";
 import { testDaten, testDatenSpeichern, type TestDaten } from "@/lib/testdaten";
-import { laden, neuerZustand, speichern, type Zustand } from "@/lib/zustand";
+import { laden, neuerZustand, speichern, type Verbrauch, type Zustand } from "@/lib/zustand";
 
 const PHASE_TEXT = { A: "Phase A: Kennenlernen", inserat: "Inserat einfügen", B: "Phase B: Bewerbung", fertig: "Profil bereit" } as const;
 const BRIEF_VORSCHLAEGE = ["Mach den Brief etwas kürzer", "Der Einstieg soll persönlicher sein", "Passt so"];
@@ -81,6 +81,28 @@ async function briefAntwortLesen(r: Response, melden: (s: Stand) => void) {
   return ergebnis ?? { fehler: "verbindung_abgebrochen" };
 }
 
+/**
+ * Testschalter «Rückfragen vor dem Brief»: fragt Opus, was für einen sehr guten Brief noch fehlt.
+ * Wirft nichts: Ohne Ergebnis geht es ohne Rückfragen weiter.
+ */
+async function lueckenHolen(stand: Zustand): Promise<{ luecken: string; verbrauch: Verbrauch | null; notiz: string }> {
+  const ohne = (grund: string) => ({ luecken: "", verbrauch: null, notiz: `Rückfragen: Aufruf gescheitert (${grund}), weiter ohne.` });
+  try {
+    const r = await fetch("/api/luecken", {
+      method: "POST",
+      signal: AbortSignal.timeout(120_000),
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, inserat: stand.inserat, story: stand.story ?? null, fehlt: stand.fehlt ?? [], beruf: testDaten(stand.pid).beruf || null }),
+    });
+    const d = await antwortLesen(r);
+    if (!r.ok || d.fehler) return ohne(String(d.fehler ?? r.status));
+    const luecken = typeof d.luecken === "string" ? d.luecken.trim() : "";
+    return { luecken, verbrauch: d.verbrauch ?? null, notiz: luecken ? `Rückfragen von Opus: ${luecken.replace(/\s*\n\s*/g, " · ")}` : "Rückfragen: Opus hatte keine, das Gespräch reicht." };
+  } catch (e) {
+    return ohne(e instanceof Error ? e.message : "Fehler");
+  }
+}
+
 type Doc = { titel: string; hinweis: string; text: string } | null;
 
 // Spracherkennung des Browsers (Chrome, Edge, Safari). Typen sind nicht überall vorhanden.
@@ -111,6 +133,15 @@ export default function Seite() {
   // Testschalter: Opus bekommt beim Schreiben den Chatverlauf mit und plant zuerst (beide standardmässig an).
   const [mitChat, setMitChat] = useState(true);
   const [mitPlan, setMitPlan] = useState(true);
+  // Testschalter (beide standardmässig aus): Rückfragen von Opus, bevor der Brief geschrieben wird; zwei Fassungen, die bessere wird gewählt.
+  const [mitRueck, setMitRueck] = useState(false);
+  const [mitZwei, setMitZwei] = useState(false);
+  const mitRueckRef = useRef(false);
+  useEffect(() => {
+    mitRueckRef.current = mitRueck;
+  }, [mitRueck]);
+  // Opus sucht gerade Lücken für Rückfragen (dauert länger als eine Antwort des Coachs).
+  const [sucht, setSucht] = useState(false);
   // Testdaten pro Testschüler (Beruf, Inserat), in der Testansicht gesetzt.
   const [td, setTd] = useState<TestDaten>({ beruf: "", inserat: "" });
   useEffect(() => {
@@ -144,37 +175,64 @@ export default function Seite() {
 
   const schueler = mitBeruf(TESTSCHUELER.find((s) => s.id === z.pid) ?? TESTSCHUELER[0], td.beruf);
 
-  const fragen = useCallback(async (stand: Zustand, hinweis?: string) => {
+  const fragen = useCallback(async (stand: Zustand, hinweis?: string): Promise<void> => {
     setBusy(true);
     setFehler("");
     try {
       const r = await fetch("/api/coach", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, profil: stand.profil, check: stand.check, phase: stand.phase, inserat: stand.inserat, hinweis, story: stand.story ?? null, beruf: testDaten(stand.pid).beruf || null }),
+        body: JSON.stringify({
+          pid: stand.pid,
+          msgs: stand.msgs,
+          profil: stand.profil,
+          check: stand.check,
+          phase: stand.phase,
+          inserat: stand.inserat,
+          hinweis,
+          story: stand.story ?? null,
+          beruf: testDaten(stand.pid).beruf || null,
+          // Solange der Coach die Rückfragen stellt, gehen die Lücken bei jeder Runde mit.
+          rueckfragen: stand.rueck?.stand === "laufend" ? stand.rueck.text : undefined,
+        }),
       });
       const d = await antwortLesen(r);
       if (!r.ok || d.fehler) throw new Error(FEHLER[d.fehler] ?? kiFehlerText(d));
+      // Testschalter «Rückfragen vor dem Brief»: Wird das Profil zum ersten Mal bereit, sucht Opus Lücken. Findet es
+      // welche, fällt die Schlussnachricht des Coachs weg, und der Coach stellt stattdessen die Rückfragen.
+      const faellig = mitRueckRef.current && d.phase === "fertig" && !!stand.inserat && !stand.brief && !stand.rueck;
+      const nach: Zustand = { ...stand, msgs: [...stand.msgs, { r: "c", t: d.nachricht }], profil: d.profil, check: d.check, story: d.story ?? stand.story ?? null, fehlt: d.fehlt ?? [] };
+      if (faellig) setSucht(true);
+      const fund = faellig ? await lueckenHolen(nach) : null;
+      const rueck: Zustand["rueck"] = fund ? { text: fund.luecken, stand: fund.luecken ? "laufend" : "keine" } : undefined;
+      const fragt = rueck?.stand === "laufend";
       setZ((alt) => ({
         ...alt,
-        msgs: [...stand.msgs, { r: "c", t: d.nachricht }],
+        msgs: fragt ? stand.msgs : nach.msgs,
         profil: d.profil,
         check: d.check,
         // Ohne gespeichertes Inserat gibt es keine Phase B: dann zuerst das Feld fürs Inserat zeigen.
-        phase: (d.phase === "B" || d.phase === "fertig") && !stand.inserat ? "inserat" : d.phase,
-        sugg: d.vorschlaege,
-        multi: d.mehrfach,
+        phase: fragt ? "B" : (d.phase === "B" || d.phase === "fertig") && !stand.inserat ? "inserat" : d.phase,
+        sugg: fragt ? [] : d.vorschlaege,
+        multi: fragt ? false : d.mehrfach,
         neu: d.neu,
         pruefung: d.pruefung,
         fehlt: d.fehlt ?? [],
         story: d.story ?? alt.story ?? null,
-        verbrauch: [...alt.verbrauch, d.verbrauch],
-        log: d.verlauf ? [`Runde ${stand.msgs.filter((m) => m.r === "s").length}: ${d.verlauf}`, ...alt.log] : alt.log,
+        // Setzt der Coach nach den Rückfragen die Phase wieder auf «fertig», sind sie gestellt.
+        rueck: rueck ?? (alt.rueck?.stand === "laufend" && d.phase === "fertig" ? { ...alt.rueck, stand: "fertig" } : alt.rueck),
+        verbrauch: [...alt.verbrauch, d.verbrauch, ...(fund?.verbrauch ? [fund.verbrauch] : [])],
+        log: [...(fund ? [fund.notiz] : []), ...(d.verlauf ? [`Runde ${stand.msgs.filter((m) => m.r === "s").length}: ${d.verlauf}`] : []), ...alt.log],
       }));
       setWahl([]);
+      if (fragt) {
+        setSucht(false);
+        await fragen({ ...nach, msgs: stand.msgs, phase: "B", rueck });
+      }
     } catch (e) {
       setFehler(e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
     } finally {
+      setSucht(false);
       setBusy(false);
     }
   }, []);
@@ -201,6 +259,10 @@ export default function Seite() {
           modus,
           mitChat,
           mitPlan,
+          // Zwei Fassungen nur beim ersten Schreiben, nicht bei Änderungswunsch oder Nachbessern.
+          zweiFassungen: mitZwei && !wunsch && !modus,
+          // Hat der Coach Rückfragen gestellt, bekommt der Schreibauftrag den Zusatz «auswählen statt aufzählen».
+          nachgefragt: !!stand.rueck?.text,
         });
       wo = `Anfrage (${Math.round(koerper.length / 1024)} KB) geschickt, der Server hat nicht einmal begonnen zu antworten`;
       const r = await fetch("/api/brief", {
@@ -225,7 +287,7 @@ export default function Seite() {
         sugg: d.vorschlaege?.length ? d.vorschlaege : d.brief.umformuliert?.length ? BESTAETIGEN : BRIEF_VORSCHLAEGE,
         multi: false,
         verbrauch: [...alt.verbrauch, d.verbrauch],
-        log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}${mitChat ? " (Opus las den Chat mit)" : ""}${mitPlan ? " (mit Plan)" : ""}`, ...alt.log],
+        log: [`Bewerbung Version ${d.brief.version}${modus ? ": von Opus beurteilt und nachgebessert" : wunsch ? `: ${wunsch}` : " geschrieben"}${mitChat ? " (Opus las den Chat mit)" : ""}${mitPlan ? " (mit Plan)" : ""}${stand.rueck?.text ? " (nach Rückfragen)" : ""}${d.brief.zweite ? ` (zwei Fassungen, gewählt: Fassung ${d.brief.zweite.gewaehlt})` : ""}`, ...alt.log],
       }));
     } catch (e) {
       setFehler(e instanceof DOMException && e.name === "TimeoutError" ? `Der Brief hat länger als fünf Minuten gebraucht. Letzter Stand: ${letzter ? standText(letzter) : wo}.` : e instanceof Error ? e.message : "Etwas ist schiefgelaufen.");
@@ -477,6 +539,7 @@ export default function Seite() {
               </div>
             )}
             {busy && briefStand && <div className="s" data-test="briefstand">{standText(briefStand)}</div>}
+            {busy && sucht && <div className="s">Ich schaue kurz, ob für deinen Brief noch etwas fehlt …</div>}
             {fehler && <div className="err">{fehler}</div>}
             {z.phase === "fertig" && !busy && !z.brief && (
               <button className="big schreib" type="button" onClick={briefStarten}>
@@ -563,6 +626,10 @@ export default function Seite() {
           mitChatUmschalten={() => setMitChat((an) => !an)}
           mitPlan={mitPlan}
           mitPlanUmschalten={() => setMitPlan((an) => !an)}
+          mitRueck={mitRueck}
+          mitRueckUmschalten={() => setMitRueck((an) => !an)}
+          mitZwei={mitZwei}
+          mitZweiUmschalten={() => setMitZwei((an) => !an)}
           kiSchueler={kiSchueler}
           kiUmschalten={() => {
             setKiSchueler((an) => !an);

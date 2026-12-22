@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, planLesen, schlankAnfrage, nachbessernAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
+import { auswahlAnfrage, auswahlLesen, briefAnfrage, briefPruefen, briefSchreiben, lektoratAnfrage, planLesen, schlankAnfrage, nachbessernAnfrage, schlankLesen, beilagenErgaenzen, beurteilungLesen, briefNachbessern, briefZusammensetzen, datumZeile, profilFuerBrief, wohnort, BriefAntwort, type BriefInhalt } from "./brief";
 import { briefAlsText } from "./briefText";
 import { TESTSCHUELER } from "./daten";
 import { aenderungenAnwenden } from "./profil";
@@ -255,4 +255,81 @@ test("planLesen: Entwurf wird übergangen, die Prüfung hängt am Plan, der fert
   assert.ok(l.plan.startsWith("Betrieb sucht") && l.plan.includes("Prüfung des Entwurfs:\nWahrheit: alles belegt"));
   const ohne = planLesen("<plan>\nP\n</plan>\n<entwurf>\nBetreff: B\nAnrede: A\n\nAlt eins.\n\nAlt zwei.\n</entwurf>\n<pruefung>\nWahrheit: alles belegt\n</pruefung>\n<brief>\n(wie Entwurf)\n</brief>");
   assert.deepEqual(ohne.brief.absaetze, ["Alt eins.", "Alt zwei."], "ohne fertigen Brief gilt der Entwurf");
+});
+
+test("Nach Rückfragen bekommt der Schreibauftrag den Zusatz «auswählen statt aufzählen», sonst bleibt er unverändert", () => {
+  const sys = (a: ReturnType<typeof schlankAnfrage>) => (a.system as Array<{ text: string }>)[0].text;
+  const ohne = sys(schlankAnfrage({ schueler: luca, profil, inserat: "x" }));
+  const mit = sys(schlankAnfrage({ schueler: luca, profil, inserat: "x", nachgefragt: true }));
+  assert.ok(!ohne.includes("erst auf Nachfrage nachgereicht"));
+  const i = mit.indexOf("erst auf Nachfrage nachgereicht");
+  assert.ok(i > mit.indexOf("So wählst du aus:") && i < mit.indexOf("So baust du auf:"), "der Zusatz steht am Ende der Liste «So wählst du aus»");
+  assert.equal(mit.replace(/\n- Was der Schüler erst auf Nachfrage[^\n]*/, ""), ohne, "sonst ist der Auftrag gleich");
+});
+
+test("auswahlLesen: A oder B mit Grund; ohne lesbare Wahl gilt die erste Fassung", () => {
+  assert.deepEqual(auswahlLesen("<wahl>B</wahl>\n<grund>Der Einstieg ist\nkonkreter.</grund>"), { index: 1, grund: "Der Einstieg ist konkreter.", lesbar: true });
+  assert.deepEqual(auswahlLesen("<wahl> a </wahl><grund>klarer"), { index: 0, grund: "klarer", lesbar: true });
+  assert.equal(auswahlLesen("Beide sind gut.").lesbar, false);
+  const a = auswahlAnfrage("Inserat Muster AG", { betreff: "B", anrede: "A", absaetze: ["Eins.", "Zwei."] }, { betreff: "B", anrede: "A", absaetze: ["Drei.", "Vier."] });
+  const inhalt2 = a.messages[0].content as string;
+  assert.ok(String(a.system).includes("Berufsbildner") && inhalt2.includes("INSERAT:\nInserat Muster AG") && inhalt2.indexOf("BRIEF A") < inhalt2.indexOf("Eins.") && inhalt2.indexOf("BRIEF B") < inhalt2.indexOf("Drei."));
+});
+
+test("Schalter «Zwei Fassungen»: zweimal schreiben und schleifen, ein Aufruf wählt, der gewählte Text bleibt wörtlich", async () => {
+  const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const fassung = (n: number) => `Betreff: B\nAnrede: Sehr geehrter Herr Hügli\n\nFassung ${n}, Absatz eins.\n\nFassung ${n}, Absatz zwei.\n\nSchluss ${n}.`;
+  const angaben = { content: [{ type: "tool_use", id: "s", name: "angaben", input: { nachricht: "Stimmt das so?", empfaenger: inhalt.empfaenger, auswahl: inhalt.auswahl, belege: [[], [], []], beilagen: [], hinweise: [], umformuliert: [] } }], usage };
+  const lauf = async (wahl: unknown, opt: { zweiteScheitert?: boolean; brief?: BriefInhalt } = {}) => {
+    const art: string[] = [];
+    let geschrieben = 0;
+    const client = { messages: { create: async (req: Record<string, unknown>) => {
+      const sys = typeof req.system === "string" ? req.system : "";
+      if ("tools" in req) return art.push("schema"), angaben;
+      if (sys.includes("Welche Fassung ist der bessere Bewerbungsbrief")) {
+        art.push("wahl");
+        if (wahl instanceof Error) throw wahl;
+        return { content: [{ type: "text", text: wahl }], usage };
+      }
+      if (sys.includes("letzte Schliff")) return art.push("schliff"), { content: [{ type: "text", text: "Der Brief ist gut." }], usage };
+      art.push("schreiben");
+      if (++geschrieben === 2 && opt.zweiteScheitert) throw new Error("Netz");
+      return { content: [{ type: "text", text: fassung(geschrieben) }], usage };
+    } } };
+    const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Hügli", zwei: true, ...(opt.brief ? { brief: opt.brief, wunsch: "kürzer" } : {}) }, client as never);
+    return { art, r };
+  };
+  const b = await lauf("<wahl>B</wahl>\n<grund>Fassung B erzählt konkreter.</grund>");
+  assert.deepEqual([...b.art].sort(), ["schema", "schliff", "schliff", "schreiben", "schreiben", "wahl"]);
+  assert.equal(b.art.at(-1), "schema");
+  assert.equal(b.art.at(-2), "wahl", "die Auswahl kommt nach beiden Fassungen und vor dem Schema");
+  assert.deepEqual(b.r.antwort.brief.absaetze.map((x) => x.text), ["Fassung 2, Absatz eins.", "Fassung 2, Absatz zwei.", "Schluss 2."]);
+  assert.deepEqual(b.r.zweite, { gewaehlt: 2, grund: "Fassung B erzählt konkreter.", absaetze: ["Fassung 1, Absatz eins.", "Fassung 1, Absatz zwei.", "Schluss 1."] });
+  assert.equal(b.r.verbrauch.input, 60, "Verbrauch aller sechs Aufrufe");
+  for (const kaputt of ["Beide sind gut.", new Error("Zeit")]) {
+    const k = await lauf(kaputt);
+    assert.equal(k.r.antwort.brief.absaetze[0].text, "Fassung 1, Absatz eins.", "ohne lesbare Auswahl gilt die erste Fassung");
+    assert.equal(k.r.zweite?.gewaehlt, 1);
+  }
+  const eine = await lauf("<wahl>B</wahl>", { zweiteScheitert: true });
+  assert.ok(!eine.art.includes("wahl"), "scheitert eine Fassung, gibt es keine Auswahl");
+  assert.equal(eine.r.antwort.brief.absaetze[0].text, "Fassung 1, Absatz eins.");
+  assert.deepEqual(eine.r.zweite?.absaetze, []);
+  const aendern = await lauf("<wahl>B</wahl>", { brief: inhalt });
+  assert.deepEqual(aendern.art, ["schreiben", "schema"], "ein Änderungswunsch wird nur einmal geschrieben");
+  assert.equal(aendern.r.zweite, undefined);
+});
+
+test("Ohne Schalter «Zwei Fassungen» bleibt es bei einem Schreibaufruf und ohne Auswahl", async () => {
+  const usage = { input_tokens: 10, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+  const antworten = [
+    { content: [{ type: "text", text: "Betreff: B\nAnrede: A\n\nEins.\n\nZwei.\n\nDrei." }], usage },
+    { content: [{ type: "text", text: "Der Brief ist gut." }], usage },
+    { content: [{ type: "tool_use", id: "s", name: "angaben", input: { nachricht: "Stimmt das so?", empfaenger: inhalt.empfaenger, auswahl: inhalt.auswahl, belege: [[], [], []], beilagen: [], hinweise: [], umformuliert: [] } }], usage },
+  ];
+  const anfragen: Array<Record<string, unknown>> = [];
+  const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
+  const r = await briefSchreiben({ schueler: luca, profil, inserat: "x" }, client as never);
+  assert.equal(anfragen.length, 3);
+  assert.equal(r.zweite, undefined);
 });

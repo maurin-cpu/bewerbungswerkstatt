@@ -1,0 +1,1 @@
+- Was der Schüler erst auf Nachfrage nachgereicht hat, kommt nur hinein, wenn es eine Szene vollständiger macht (was er selbst tat, was dabei herauskam). Eine weitere Zahl oder Einzelheit allein macht eine Szene nicht stärker; mehrere davon hintereinander lesen sich wie eine Aufzählung.

@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     "/api/coach": ["./prompts/**/*"],
     "/api/brief": ["./prompts/**/*"],
     "/api/schueler": ["./prompts/**/*"],
+    "/api/luecken": ["./prompts/**/*"],
   },
 };
 

@@ -35,6 +35,11 @@ export type Zustand = {
   fehlt?: string[];
   /** Story-Plan des Coachs: Leitgedanke, Betrieb, Motivation, Belegszenen. */
   story?: Story | null;
+  /**
+   * Testschalter «Rückfragen vor dem Brief»: die Lücken von Opus und wie weit der Coach damit ist.
+   * «laufend» = der Coach stellt die Fragen, «fertig» = gestellt, «keine» = Opus hatte keine (oder der Aufruf ist gescheitert).
+   */
+  rueck?: { text: string; stand: "laufend" | "fertig" | "keine" };
 };
 
 export function neuerZustand(pid: string): Zustand {

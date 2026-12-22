@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { angemeldet } from "@/lib/auth";
 import { runde, UngueltigeAntwort } from "@/lib/coach";
 import { findeSchueler, mitBeruf } from "@/lib/daten";
+import { rueckfragenHinweis } from "@/lib/luecken";
 import { aenderungenAnwenden, checklisteAnwenden, profilBereinigen, profilPruefen } from "@/lib/profil";
 import { Anfrage } from "@/lib/schema";
 
@@ -21,7 +22,10 @@ export async function POST(req: Request) {
 
   const profil = profilBereinigen(a.data.profil);
   try {
-    const { antwort, verbrauch } = await runde({ ...a.data, schueler, profil });
+    // Testschalter «Rückfragen vor dem Brief»: Solange der Coach die Lücken abfragt, ersetzt dieser Hinweis den des Browsers.
+    const { rueckfragen, ...daten } = a.data;
+    const hinweis = rueckfragen?.trim() ? rueckfragenHinweis(rueckfragen.trim()) : daten.hinweis;
+    const { antwort, verbrauch } = await runde({ ...daten, hinweis, schueler, profil });
     const { profil: neuesProfil, neu } = aenderungenAnwenden(profil, antwort.aenderungen);
     const check = checklisteAnwenden(a.data.check, antwort.checkliste);
     const pruefung = profilPruefen(neuesProfil, a.data.msgs, schueler);

@@ -24,6 +24,11 @@ type Props = {
   mitChatUmschalten: () => void;
   mitPlan: boolean;
   mitPlanUmschalten: () => void;
+  /** Testschalter, beide standardmässig aus: Rückfragen von Opus vor dem Brief; zwei Fassungen, die bessere wird gewählt. */
+  mitRueck: boolean;
+  mitRueckUmschalten: () => void;
+  mitZwei: boolean;
+  mitZweiUmschalten: () => void;
   kiSchueler: boolean;
   kiUmschalten: () => void;
   kiZaehler: number;
@@ -48,7 +53,7 @@ export function Testansicht(p: Props) {
   const [laufMeldung, setLaufMeldung] = useState("");
   // Speichert nur auf Knopfdruck: Chat, Inserat, Unterlagen, Profil, Story-Plan, Brief und Prüfungen.
   const laufSichern = async () => {
-    const daten = laufDaten(z, schueler, p.testDaten.beruf, { kiSchueler: p.kiSchueler, mitChat: p.mitChat, mitPlan: p.mitPlan });
+    const daten = laufDaten(z, schueler, p.testDaten.beruf, { kiSchueler: p.kiSchueler, mitChat: p.mitChat, mitPlan: p.mitPlan, rueckfragen: p.mitRueck, zweiFassungen: p.mitZwei });
     setLaufMeldung(await laufSpeichern(z.pid, laufDateiname(z, p.testDaten.beruf), daten));
   };
   const quelle = (q?: string) =>
@@ -166,6 +171,28 @@ export function Testansicht(p: Props) {
             Opus plant zuerst
           </label>
         </div>
+        <div className="ctrl">
+          <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Sobald das Profil bereit ist, liest Opus Gespräch und Inserat und nennt höchstens drei Lücken. Der Coach stellt dazu Rückfragen, erst danach erscheint «Bewerbung schreiben lassen». Vor dem Gespräch einschalten; wirkt in dem Moment, in dem das Profil bereit wird. Braucht «Opus liest den Chat mit».">
+            <input type="checkbox" checked={p.mitRueck} onChange={p.mitRueckUmschalten} />
+            Rückfragen vor dem Brief
+          </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Opus schreibt den Brief zweimal gleichzeitig, ein weiterer Aufruf wählt in der Rolle des Lehrbetriebs die bessere Fassung. Die andere Fassung und der Grund stehen unter dem Brief in der Testansicht. Gilt für den nächsten Brief, nicht für Änderungswünsche.">
+            <input type="checkbox" checked={p.mitZwei} onChange={p.mitZweiUmschalten} />
+            Zwei Fassungen, bessere wählen
+          </label>
+        </div>
+        <p className="legend">
+          Beide zusammen sind der Kandidat aus dem Optimierungs-Loop (22.12.2026), standardmässig aus.
+          {z.rueck ? ` Rückfragen in diesem Gespräch: ${z.rueck.stand === "laufend" ? "der Coach stellt sie gerade" : z.rueck.stand === "fertig" ? "gestellt" : "keine (Opus hatte keine, oder der Aufruf ist gescheitert, siehe Verlauf)"}.` : ""}
+        </p>
+        {z.rueck?.text && (
+          <details className="item">
+            <summary>Lücken laut Opus (Auftrag an den Coach)</summary>
+            <div className="q" style={{ whiteSpace: "pre-wrap" }}>
+              {z.rueck.text}
+            </div>
+          </details>
+        )}
         <div className="ctrl">
           <button className="sbtn" onClick={p.phaseB}>
             Phase B jetzt
@@ -470,6 +497,24 @@ export function Testansicht(p: Props) {
                 Opus beurteilen und nachbessern lassen
               </button>
             </div>
+            {z.brief.zweite && (
+              <details className="item" open>
+                <summary>Zwei Fassungen: gewählt wurde Fassung {z.brief.zweite.gewaehlt}</summary>
+                <div className="q">{z.brief.zweite.grund || "ohne Begründung"}</div>
+                {z.brief.zweite.absaetze.length > 0 && (
+                  <>
+                    <p className="kv">
+                      <b>Die andere Fassung:</b>
+                    </p>
+                    {z.brief.zweite.absaetze.map((t, i) => (
+                      <div key={i} className="q">
+                        {t}
+                      </div>
+                    ))}
+                  </>
+                )}
+              </details>
+            )}
             {z.brief.plan && (
               <details className="item" open>
                 <summary>Plan von Opus (Version {z.brief.version})</summary>

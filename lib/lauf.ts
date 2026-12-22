@@ -3,7 +3,7 @@ import { mitBeruf, type Testschueler } from "./daten";
 import type { Zustand } from "./zustand";
 
 /** Schalter der Testansicht, wie sie beim Speichern stehen. */
-export type LaufSchalter = { kiSchueler: boolean; mitChat: boolean; mitPlan: boolean };
+export type LaufSchalter = { kiSchueler: boolean; mitChat: boolean; mitPlan: boolean; rueckfragen?: boolean; zweiFassungen?: boolean };
 
 /** Alles zu einem Testlauf: Unterlagen, Inserat, Chat, Profil, Story-Plan, Brief und Prüfungen. */
 export function laufDaten(z: Zustand, schueler: Testschueler, beruf: string, schalter: LaufSchalter, jetzt = new Date()) {
@@ -20,6 +20,7 @@ export function laufDaten(z: Zustand, schueler: Testschueler, beruf: string, sch
     msgs: z.msgs,
     story: z.story ?? null,
     fehlt: z.fehlt ?? [],
+    rueckfragen: z.rueck ?? null,
     profil: z.profil,
     pruefung: z.pruefung,
     check: z.check,

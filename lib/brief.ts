@@ -11,7 +11,7 @@ import type { Nachricht, Profil, Story } from "./schema";
 /** Modell fürs Schreiben. Standard: Opus 5.5, weil hier Sprache und Auswahl am meisten zählen. Der Chat bleibt bei COACH_MODEL. */
 export const BRIEF_MODELL = process.env.BRIEF_MODEL || "claude-opus-5-5";
 /** Denktiefe fürs Schreiben (low, medium, high). Standard medium, die Voreinstellung von Opus 5.5. */
-const BRIEF_EFFORT = (["low", "medium", "high"] as const).find((e) => e === process.env.BRIEF_EFFORT) ?? "medium";
+export const BRIEF_EFFORT = (["low", "medium", "high"] as const).find((e) => e === process.env.BRIEF_EFFORT) ?? "medium";
 /**
  * Ablauf: «schlank» (Standard) = ein Opus-Aufruf mit kurzem Auftrag aus Story-Plan und Profil, freier Text,
  * danach füllt Sonnet das Schema (Belege, Empfänger, Bestätigung). «redaktion» = Entwurf mit allen Regeln,
@@ -95,8 +95,13 @@ export type Brief = BriefInhalt & {
   beurteilung?: string;
   /** Plan von Opus vor dem Schreiben (Testschalter «Opus plant zuerst»). */
   plan?: string;
+  /** Testschalter «Zwei Fassungen»: welche Fassung gewählt wurde, warum, und die Absätze der anderen. */
+  zweite?: ZweiteFassung;
   version: number;
 };
+
+/** Ergebnis der Auswahl zwischen zwei Fassungen, für die Testansicht. */
+export type ZweiteFassung = { gewaehlt: 1 | 2; grund: string; absaetze: string[] };
 
 const WERKZEUG = "bewerbung";
 
@@ -119,6 +124,12 @@ const GRENZE_SCHEMA = 50;
 /** Schreiben plus Schliff: zusammen mit dem Schema-Schritt (höchstens zweimal) unter 300 Sekunden. */
 const GRENZE_SCHREIBEN = 140;
 const GRENZE_SCHLIFF = 50;
+/**
+ * Testschalter «Zwei Fassungen»: Schreiben und Schliff laufen doppelt, aber gleichzeitig, danach wählt ein
+ * Aufruf aus. Mit knapperen Grenzen bleibt alles zusammen mit dem Schema-Schritt unter 300 Sekunden.
+ */
+const GRENZEN_ZWEI = { schreiben: 120, schliff: 45 };
+const GRENZE_WAHL = 30;
 /** Obergrenze für den Text zwischen Anrede und Gruss (steht auch in prompts/schlank.md). */
 const MAX_WOERTER = 230;
 
@@ -127,7 +138,7 @@ const MAX_WOERTER = 230;
  * (Denken, Text, Werkzeug) schon gekommen sind, meldet das alle paar Sekunden und bricht an der Zeitgrenze
  * mit einer genauen Meldung ab. (Test-Clients ohne stream() werden direkt aufgerufen.)
  */
-async function senden(client: Anthropic, anfrage: Anthropic.MessageCreateParamsNonStreaming, schritt = "KI", grenze = GRENZE_OPUS): Promise<Anthropic.Message> {
+export async function senden(client: Anthropic, anfrage: Anthropic.MessageCreateParamsNonStreaming, schritt = "KI", grenze = GRENZE_OPUS): Promise<Anthropic.Message> {
   if (typeof client.messages.stream !== "function") return client.messages.create(anfrage);
   const melden = melder.getStore();
   const start = Date.now();
@@ -217,6 +228,10 @@ export type Auftrag = {
   plan?: boolean;
   /** Was laut Coach für einen guten Brief noch fehlt oder zu dünn ist («fuer_brief_fehlt»). */
   fehlt?: string[];
+  /** Testschalter «Zwei Fassungen»: Opus schreibt den Brief zweimal, ein weiterer Aufruf wählt die bessere Fassung. */
+  zwei?: boolean;
+  /** Der Coach hat vor dem Brief Rückfragen gestellt (Testschalter «Rückfragen vor dem Brief»). */
+  nachgefragt?: boolean;
 };
 
 /** Chatverlauf für Opus: Schülernachrichten nummeriert, technische Zeilen weggelassen. */
@@ -400,7 +415,7 @@ function abgleichAnfrage(entwurf: BriefInhalt, neu: string[]): Anthropic.Message
   };
 }
 
-const zaehlen = (u: Anthropic.Usage): Zaehler => ({
+export const zaehlen = (u: Anthropic.Usage): Zaehler => ({
   input: u.input_tokens,
   cacheWrite: u.cache_creation_input_tokens ?? 0,
   cacheRead: u.cache_read_input_tokens ?? 0,
@@ -453,15 +468,26 @@ async function redigieren(
 
 /* ---------- Ablauf «schlank» ---------- */
 
-/** Ein kurzer Auftrag plus unser Massstab mit Vorher-Nachher-Beispielen (prompts/geschmack.md). */
-const mitGeschmack = (datei: string) => `${promptDatei(datei).trim()}\n\n${promptDatei("geschmack.md").trim()}\n`;
+/** Setzt einen Zusatzpunkt ans Ende der Liste «So wählst du aus»; fehlt die Stelle, ans Ende des Auftrags. */
+function mitZusatz(text: string, zusatz: string): string {
+  if (!zusatz) return text;
+  const i = text.indexOf("\n\nSo baust du auf:");
+  return i < 0 ? `${text.trimEnd()}\n\n${zusatz}\n` : `${text.slice(0, i)}\n${zusatz}${text.slice(i)}`;
+}
 
-/** Kurzer Schreibauftrag, unser Massstab und die Musterbriefe als Bild davon, wie ein fertiger Brief aussieht. */
-function schlankPrompt(): string {
+/** Ein kurzer Auftrag plus unser Massstab mit Vorher-Nachher-Beispielen (prompts/geschmack.md). */
+const mitGeschmack = (datei: string, zusatz = "") => `${mitZusatz(promptDatei(datei), zusatz).trim()}\n\n${promptDatei("geschmack.md").trim()}\n`;
+
+/**
+ * Kurzer Schreibauftrag, unser Massstab und die Musterbriefe als Bild davon, wie ein fertiger Brief aussieht.
+ * Nach Rückfragen des Coachs kommt ein Punkt dazu (prompts/nachgefragt.md): Nachgereichtes auswählen, nicht aufzählen.
+ */
+function schlankPrompt(nachgefragt = false): string {
+  const auftrag = mitGeschmack("schlank.md", nachgefragt ? promptDatei("nachgefragt.md").trim() : "");
   const muster = musterbriefe();
-  if (!muster.length) return mitGeschmack("schlank.md");
+  if (!muster.length) return auftrag;
   return (
-    `${mitGeschmack("schlank.md")}\n## Musterbriefe\n\n` +
+    `${auftrag}\n## Musterbriefe\n\n` +
     "Die folgenden Briefe erfundener Schüler zeigen Niveau, Aufbau und Länge, die wir meinen. Übernimm daraus keine Sätze und keine Inhalte.\n\n" +
     `${muster.join("\n\n---\n\n")}\n`
   );
@@ -480,7 +506,7 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
     max_tokens: 16000,
     output_config: { effort: BRIEF_EFFORT },
     system: [
-      { type: "text", text: schlankPrompt(), cache_control: cc },
+      { type: "text", text: schlankPrompt(!!a.nachgefragt), cache_control: cc },
       { type: "text", text: unterlagen, cache_control: cc },
     ],
     messages: [
@@ -627,7 +653,7 @@ async function umTextStrukturieren(
   };
 }
 
-const textAus = (r: Anthropic.Message) =>
+export const textAus = (r: Anthropic.Message) =>
   r.content
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
     .map((b) => b.text)
@@ -656,9 +682,9 @@ const mitSchliff = () => process.env.BRIEF_SCHLIFF !== "aus";
  * Letzter Schliff: Opus liest den fertigen Brief mit frischem Blick (prompts/feilen.md) und behebt nur,
  * was stört. Wirft nichts: Scheitert der Schritt, bleibt der erste Brief.
  */
-async function schleifen(a: Auftrag, brief: ReturnType<typeof schlankLesen>, opus: Zaehler, client: Anthropic): Promise<{ brief: ReturnType<typeof schlankLesen>; notiz?: string }> {
+async function schleifen(a: Auftrag, brief: Gelesen, opus: Zaehler, client: Anthropic, grenze = GRENZE_SCHLIFF, marke = ""): Promise<{ brief: Gelesen; notiz?: string }> {
   try {
-    const r = await senden(client, nachbessernAnfrage({ ...a, brief: { ...brief, absaetze: brief.absaetze.map((text) => ({ text })) } }, "feilen.md"), "Opus gibt den letzten Schliff", GRENZE_SCHLIFF);
+    const r = await senden(client, nachbessernAnfrage({ ...a, brief: { ...brief, absaetze: brief.absaetze.map((text) => ({ text })) } }, "feilen.md"), `Opus gibt den letzten Schliff${marke}`, grenze);
     addieren(opus, zaehlen(r.usage));
     const text = textAus(r);
     const neu = beurteilungLesen(text);
@@ -674,11 +700,13 @@ async function schleifen(a: Auftrag, brief: ReturnType<typeof schlankLesen>, opu
   }
 }
 
-async function schlankSchreiben(
-  a: Auftrag,
-  client: Anthropic,
-): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string; beurteilung?: string }> {
-  const r = await senden(client, schlankAnfrage(a), "Opus schreibt den Brief", GRENZE_SCHREIBEN);
+type Gelesen = ReturnType<typeof schlankLesen>;
+/** Eine Fassung des Briefs: der Text nach dem Schliff, der Text davor, Plan und Notiz des Schliffs, Verbrauch von Opus. */
+type Fassung = { brief: Gelesen; erster: Gelesen; plan: string; notiz?: string; opus: Zaehler };
+
+/** Eine Fassung: Opus schreibt, danach (nur beim ersten Schreiben) der letzte Schliff. */
+async function fassungSchreiben(a: Auftrag, client: Anthropic, grenzen = { schreiben: GRENZE_SCHREIBEN, schliff: GRENZE_SCHLIFF }, marke = ""): Promise<Fassung> {
+  const r = await senden(client, schlankAnfrage(a), `Opus schreibt den Brief${marke}`, grenzen.schreiben);
   const roh = textAus(r);
   const { plan, brief } = planLesen(roh);
   if (brief.absaetze.length < 2 || brief.absaetze.some((t) => /<\/?(plan|brief|entwurf|pruefung)>/i.test(t))) {
@@ -687,9 +715,71 @@ async function schlankSchreiben(
   }
   const opus = zaehlen(r.usage);
   // Nur beim ersten Schreiben: Einen Änderungswunsch des Schülers soll der Schliff nicht wieder umstellen.
-  const s = mitSchliff() && !a.brief ? await schleifen(a, brief, opus, client) : { brief, notiz: undefined };
-  const { antwort, verbrauch } = await umTextStrukturieren(a, s.brief, opus, client);
-  return { antwort, entwurf: s.brief === brief ? [] : brief.absaetze, verbrauch, plan: plan || undefined, beurteilung: s.notiz || undefined };
+  const s = mitSchliff() && !a.brief ? await schleifen(a, brief, opus, client, grenzen.schliff, marke) : { brief, notiz: undefined };
+  return { brief: s.brief, erster: brief, plan, notiz: s.notiz, opus };
+}
+
+/* ---------- Testschalter «Zwei Fassungen»: zweimal schreiben, die bessere wählen ---------- */
+
+/** Ein Aufruf in der Rolle des Lehrbetriebs (prompts/auswahl.md): Inserat und zwei Fassungen, er wählt A oder B. */
+export function auswahlAnfrage(inserat: string, a: Gelesen, b: Gelesen): Anthropic.MessageCreateParamsNonStreaming {
+  const text = (x: Gelesen) => `Betreff: ${x.betreff}\n\n${x.anrede}\n\n${x.absaetze.join("\n\n")}\n\nFreundliche Grüsse`;
+  return {
+    model: BRIEF_MODELL,
+    max_tokens: 4000,
+    output_config: { effort: "medium" },
+    system: promptDatei("auswahl.md").trim(),
+    messages: [{ role: "user", content: `INSERAT:\n${inserat.trim()}\n\n----- BRIEF A -----\n${text(a)}\n\n----- BRIEF B -----\n${text(b)}` }],
+  } as Anthropic.MessageCreateParamsNonStreaming;
+}
+
+/** Liest <wahl> und <grund>. Ohne lesbare Wahl gilt die erste Fassung (index 0). */
+export function auswahlLesen(text: string): { index: 0 | 1; grund: string; lesbar: boolean } {
+  const w = text.match(/<wahl>\s*([AB])\s*<\/wahl>/i)?.[1].toUpperCase();
+  const grund = (text.match(/<grund>([\s\S]*?)(<\/grund>|$)/i)?.[1] ?? "").replace(/\s+/g, " ").trim().slice(0, 400);
+  return { index: w === "B" ? 1 : 0, grund, lesbar: w === "A" || w === "B" };
+}
+
+/** Wählt zwischen zwei Fassungen. Wirft nichts: Scheitert die Auswahl, gilt die erste Fassung. */
+async function waehlen(a: Auftrag, eins: Gelesen, zwei: Gelesen, opus: Zaehler, client: Anthropic): Promise<{ index: 0 | 1; grund: string }> {
+  try {
+    const r = await senden(client, auswahlAnfrage(a.inserat, eins, zwei), "Opus wählt die bessere Fassung", GRENZE_WAHL);
+    addieren(opus, zaehlen(r.usage));
+    const w = auswahlLesen(textAus(r));
+    return w.lesbar ? w : { index: 0, grund: "Die Auswahl war nicht lesbar, die erste Fassung gilt." };
+  } catch (e) {
+    console.error("Brief: Auswahl gescheitert, die erste Fassung gilt.", e instanceof Error ? e.message : e);
+    return { index: 0, grund: "Die Auswahl ist gescheitert, die erste Fassung gilt." };
+  }
+}
+
+async function schlankSchreiben(
+  a: Auftrag,
+  client: Anthropic,
+): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string; beurteilung?: string; zweite?: ZweiteFassung }> {
+  let f: Fassung;
+  let zweite: ZweiteFassung | undefined;
+  // Zwei Fassungen nur beim ersten Schreiben; ein Änderungswunsch ändert den einen Brief, den der Schüler kennt.
+  if (a.zwei && !a.brief) {
+    const lauf = await Promise.allSettled([fassungSchreiben(a, client, GRENZEN_ZWEI, " (Fassung 1)"), fassungSchreiben(a, client, GRENZEN_ZWEI, " (Fassung 2)")]);
+    const gut = lauf.flatMap((x, i) => (x.status === "fulfilled" ? [{ nr: (i + 1) as 1 | 2, f: x.value }] : []));
+    // Scheitert eine Fassung, gilt die andere; scheitern beide, zählt der erste Fehler.
+    if (!gut.length) throw (lauf[0] as PromiseRejectedResult).reason;
+    const opus = { ...gut[0].f.opus };
+    if (gut.length === 2) {
+      addieren(opus, gut[1].f.opus);
+      const w = await waehlen(a, gut[0].f.brief, gut[1].f.brief, opus, client);
+      f = { ...gut[w.index].f, opus };
+      zweite = { gewaehlt: gut[w.index].nr, grund: w.grund, absaetze: gut[1 - w.index].f.brief.absaetze };
+    } else {
+      f = { ...gut[0].f, opus };
+      zweite = { gewaehlt: gut[0].nr, grund: "Die andere Fassung ist gescheitert, darum gab es keine Auswahl.", absaetze: [] };
+    }
+  } else {
+    f = await fassungSchreiben(a, client);
+  }
+  const { antwort, verbrauch } = await umTextStrukturieren(a, f.brief, f.opus, client);
+  return { antwort, entwurf: f.brief === f.erster ? [] : f.erster.absaetze, verbrauch, plan: f.plan || undefined, beurteilung: f.notiz || undefined, zweite };
 }
 
 /* ---------- Nachbessern (Knopf in der Testansicht) ---------- */
@@ -750,7 +840,7 @@ export async function briefNachbessern(
 export async function briefSchreiben(
   a: Auftrag,
   client = briefClient(),
-): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string; beurteilung?: string }> {
+): Promise<{ antwort: BriefAntwort; entwurf: string[]; verbrauch: Verbrauch; plan?: string; beurteilung?: string; zweite?: ZweiteFassung }> {
   if (briefAblauf() === "schlank") return schlankSchreiben(a, client);
   const e = await rufen(briefAnfrage(a), client);
   const opus = { ...e.u };

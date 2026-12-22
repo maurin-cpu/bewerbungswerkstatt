@@ -219,5 +219,7 @@ export const Anfrage = z.object({
   hinweis: z.string().max(300).optional(),
   story: Story.nullish(),
   beruf: z.string().max(120).nullish(),
+  /** Testschalter «Rückfragen vor dem Brief»: die Lücken von Opus, solange der Coach sie abfragt. Der Server baut daraus den Hinweis. */
+  rueckfragen: z.string().max(3000).optional(),
 });
 export type Anfrage = z.infer<typeof Anfrage>;

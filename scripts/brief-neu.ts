@@ -3,11 +3,13 @@
  * Chat, Profil, Story-Plan und Inserat kommen unverändert aus der Datei; neu ist nur, was die
  * Schreib-KI daraus macht. So lassen sich Änderungen an Prompts und Ablauf am gleichen Material vergleichen.
  *
- * Aufruf:  npm run brief -- data/laeufe/noah/<datei>.json [--n 3] [--name v2] [--chat an|aus] [--plan an|aus]
+ * Aufruf:  npm run brief -- data/laeufe/noah/<datei>.json [--n 3] [--name v2] [--chat an|aus] [--plan an|aus] [--zwei an|aus]
  *   --n     wie viele Briefe (gleichzeitig), um die Streuung zu sehen (Standard 1)
  *   --name  Kennzeichen für diese Fassung der Prompts, steht im Dateinamen des Ergebnisses
  *   --nachbessern an  danach beurteilt Opus den Brief und schreibt ihn neu (zweiter Durchgang)
  *   --chat, --plan  Testschalter; ohne Angabe so, wie der Brief im Lauf geschrieben wurde (laut Verlauf)
+ *   --zwei          Testschalter «Zwei Fassungen, bessere wählen»; ohne Angabe wie im Lauf. Hat der Coach im Lauf
+ *                   Rückfragen gestellt, bekommt der Schreibauftrag wie in der App den Zusatz dazu.
  * Ergebnis: data/laeufe/<Testschüler>/versuche/<Zeit>_<name>.json und der Brieftext in der Konsole.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,7 +28,7 @@ if (existsSync(".env.local")) {
   }
 }
 
-type Lauf = { testschueler: { id: string }; beruf: string | null; inserat: string; msgs: Nachricht[]; story: Story | null; fehlt?: string[]; profil: unknown; log?: string[] };
+type Lauf = { testschueler: { id: string }; beruf: string | null; inserat: string; msgs: Nachricht[]; story: Story | null; fehlt?: string[]; profil: unknown; log?: string[]; rueckfragen?: { text: string } | null };
 
 const args = process.argv.slice(2);
 const datei = args.find((a) => a.endsWith(".json"));
@@ -47,13 +49,15 @@ const zuletzt = lauf.log?.find((l) => l.startsWith("Bewerbung Version")) ?? "";
 const schalter = (name: string, imLauf: boolean) => (wert(name) ? wert(name) === "an" : imLauf);
 const mitChat = schalter("chat", zuletzt.includes("Opus las den Chat mit"));
 const mitPlan = schalter("plan", zuletzt.includes("mit Plan"));
+const mitZwei = schalter("zwei", zuletzt.includes("zwei Fassungen"));
+const nachgefragt = !!lauf.rueckfragen?.text;
 const n = Math.max(1, Math.min(6, Number(wert("n") ?? 1)));
 const name = (wert("name") ?? "versuch").replace(/[^a-z0-9-]/gi, "-");
 
 const zweiterDurchgang = wert("nachbessern") === "an";
 
 async function einmal() {
-  const auftrag = { schueler, profil, inserat: lauf.inserat, story: lauf.story, fehlt: lauf.fehlt, msgs: mitChat ? lauf.msgs : undefined, plan: mitPlan };
+  const auftrag = { schueler, profil, inserat: lauf.inserat, story: lauf.story, fehlt: lauf.fehlt, msgs: mitChat ? lauf.msgs : undefined, plan: mitPlan, zwei: mitZwei, nachgefragt };
   const erster = await briefSchreiben(auftrag);
   let { antwort, verbrauch } = erster;
   const plan = erster.plan;
@@ -61,7 +65,7 @@ async function einmal() {
   let beurteilung: string | null = null;
   if (zweiterDurchgang) {
     vorher = erster.antwort.brief.absaetze.map((x) => x.text).join("\n\n");
-    const n2 = await briefNachbessern({ ...auftrag, plan: false, brief: erster.antwort.brief });
+    const n2 = await briefNachbessern({ ...auftrag, plan: false, zwei: false, brief: erster.antwort.brief });
     antwort = n2.antwort;
     beurteilung = n2.beurteilung;
     verbrauch = { ...verbrauch, kostenUsd: verbrauch.kostenUsd + n2.verbrauch.kostenUsd };
@@ -72,6 +76,7 @@ async function einmal() {
     woerter: pruefung.woerter,
     floskeln: pruefung.floskeln,
     plan: plan ?? null,
+    zweite: erster.zweite ?? null,
     vorher,
     beurteilung,
     nachricht: antwort.nachricht,
@@ -81,7 +86,7 @@ async function einmal() {
 }
 
 async function main() {
-  console.log(`Lauf: ${datei}\nSchalter: Chat ${mitChat ? "an" : "aus"}, Plan ${mitPlan ? "an" : "aus"} · ${n} Brief(e) · Fassung «${name}»`);
+  console.log(`Lauf: ${datei}\nSchalter: Chat ${mitChat ? "an" : "aus"}, Plan ${mitPlan ? "an" : "aus"}, zwei Fassungen ${mitZwei ? "an" : "aus"}${nachgefragt ? ", nach Rückfragen" : ""} · ${n} Brief(e) · Fassung «${name}»`);
   // Scheitert ein Brief, bleiben die anderen erhalten.
   const alle = await Promise.allSettled(Array.from({ length: n }, einmal));
   for (const r of alle) if (r.status === "rejected") console.error("Ein Brief ist gescheitert:", r.reason instanceof Error ? r.reason.message : r.reason);
@@ -91,7 +96,7 @@ async function main() {
   mkdirSync(ordner, { recursive: true });
   const zeit = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
   const ziel = join(ordner, `${zeit}_${name}.json`);
-  writeFileSync(ziel, JSON.stringify({ lauf: basename(datei!), fassung: name, mitChat, mitPlan, briefe }, null, 2));
+  writeFileSync(ziel, JSON.stringify({ lauf: basename(datei!), fassung: name, mitChat, mitPlan, mitZwei, nachgefragt, briefe }, null, 2));
   console.log(`\nGespeichert: ${ziel}`);
 }
 

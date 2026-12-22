@@ -94,6 +94,17 @@ Person, Datenbank.
   pro Anforderung die beste Szene, Weggelassenes, Lücken), schreibt dann einen Entwurf, prüft ihn Satz für
   Satz (Wahrheit, Sprache, Länge) und gibt erst danach den Brief ab, alles in einem Aufruf. Plan und Prüfung
   stehen in der Testansicht.
+- **Testschalter «Rückfragen vor dem Brief»** (Testansicht, standardmässig aus, seit 22.12.2026, `lib/luecken.ts`,
+  `app/api/luecken`, `prompts/luecken.md`): Wird das Profil bereit, liest Opus Gespräch und Inserat und nennt höchstens
+  drei Lücken mit je einer Frage. Die Schlussnachricht des Coachs fällt dann weg, der Coach stellt die Fragen (die
+  Lücken gehen als Hinweis bei jeder Runde mit, `rueckfragen` in der Anfrage), und erst wenn er die Phase wieder auf
+  «fertig» setzt, erscheint «Bewerbung schreiben lassen». Hat Opus keine Lücken oder scheitert der Aufruf, läuft alles
+  wie ohne Schalter. Der Schreibauftrag bekommt danach einen Punkt mehr (`prompts/nachgefragt.md`).
+- **Testschalter «Zwei Fassungen, bessere wählen»** (Testansicht, standardmässig aus, seit 22.12.2026,
+  `prompts/auswahl.md`): Opus schreibt und schleift den Brief zweimal gleichzeitig, ein weiterer Aufruf wählt in der
+  Rolle des Lehrbetriebs die bessere Fassung. Scheitert eine Fassung, gilt die andere; scheitert die Auswahl, gilt die
+  erste. Nur beim ersten Schreiben, nicht bei Änderungswünschen. Die andere Fassung und der Grund stehen in der
+  Testansicht. Beide Schalter zusammen sind der Kandidat aus dem Loop (`scripts/loop/ergebnisse-schritt1-3.md`).
 - **Story-Plan** (`Story` in `lib/schema.ts`): Der Coach führt Leitgedanke, Betrieb, Motivation und
   2–3 Belegszenen mit je vier Teilen (Situation, Handlung, Ergebnis, Bezug). Die Testansicht zeigt,
   welche Teile fehlen. Umformulierte Sätze bestätigt der Schüler,
@@ -114,6 +125,10 @@ Person, Datenbank.
 | `prompts/geschmack.md` | Unser Massstab: eine Stufe gehobener als ein typischer Sek-Schüler, fünf Prinzipien, was gestrichen wird. Geht beim Schreiben, Nachbessern und in der Redaktion mit. Kurz halten: Prinzipien statt Einzelbeispiele. |
 | `prompts/beurteilen.md` | Nachbessern: Opus beurteilt den fertigen Brief und schreibt ihn neu (Knopf in der Testansicht) |
 | `prompts/feilen.md` | Letzter Schliff nach dem Schreiben: elf Prüfpunkte, Gutes bleibt wörtlich stehen |
+| `prompts/luecken.md` | Testschalter «Rückfragen vor dem Brief»: Opus nennt höchstens drei Lücken mit je einer Frage |
+| `prompts/nachgefragt.md` | Ein Punkt mehr im Schreibauftrag nach Rückfragen: Nachgereichtes auswählen, nicht aufzählen |
+| `prompts/auswahl.md` | Testschalter «Zwei Fassungen»: Auftrag an den Aufruf, der die bessere Fassung wählt (gleiche Kriterien wie `scripts/loop/duell.md`) |
+| `lib/luecken.ts`, `app/api/luecken` | Rückfragen: Lücken bei Opus holen, Hinweis an den Coach |
 | `scripts/loop/` | Optimierungs-Loop mit neun Fällen (sechs erfundene Inserate, drei echte), fester Bewertungsmassstab, Ergebnisse (LIESMICH.md) |
 | `prompts/redaktion.md` | Redaktion: kurzer Prompt, der den Entwurf sprachlich überarbeitet (Standard) |
 | `prompts/pruefen.md` | Zweiter Durchgang: Prüfliste fürs Lektorat, Liste der Umformulierungen zur Bestätigung |
@@ -141,7 +156,7 @@ npm run dev                  # http://localhost:3000
 npm test                     # Tests für Profil, Belegprüfung, Schema, Anfrage
 npm run typecheck
 npm run simulate -- noah inserat.txt # ganzes Gespräch mit Persona, Inserat aus Textdatei
-npm run brief -- data/laeufe/noah/<Lauf>.json --chat an --plan an # Brief aus gespeichertem Lauf neu schreiben
+npm run brief -- data/laeufe/noah/<Lauf>.json --chat an --plan an # Brief aus gespeichertem Lauf neu schreiben (auch --zwei an)
 ```
 
 ## Regeln für Änderungen

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { angemeldet } from "@/lib/auth";
-import { BriefInhalt, briefPruefen, briefSchreiben, briefNachbessern, briefZusammensetzen, mitFortschritt, ZuLangsam } from "@/lib/brief";
+import { BriefInhalt, briefPruefen, briefSchreiben, briefNachbessern, briefZusammensetzen, mitFortschritt, ZuLangsam, type ZweiteFassung } from "@/lib/brief";
 import { UngueltigeAntwort } from "@/lib/coach";
 import { findeSchueler, mitBeruf } from "@/lib/daten";
 import { profilBereinigen, profilPruefen } from "@/lib/profil";
@@ -29,6 +29,10 @@ const Anfrage = z.object({
   mitChat: z.boolean().optional(),
   /** Testschalter: Opus füllt vor dem Brief ein festes Gerüst (Plan) aus. */
   mitPlan: z.boolean().optional(),
+  /** Testschalter: Opus schreibt zwei Fassungen, ein weiterer Aufruf wählt die bessere. */
+  zweiFassungen: z.boolean().optional(),
+  /** Der Coach hat vor dem Brief Rückfragen gestellt (Testschalter «Rückfragen vor dem Brief»). */
+  nachgefragt: z.boolean().optional(),
 });
 
 /** Schreibt das Bewerbungsschreiben aus dem Profil, oder ändert es nach dem Wunsch des Schülers. */
@@ -56,15 +60,15 @@ export async function POST(req: Request) {
   const daten = a.data;
   const arbeiten = async (): Promise<Record<string, unknown>> => {
   try {
-    const auftrag = { schueler, profil, inserat: daten.inserat, brief: daten.brief, wunsch: daten.wunsch, story: daten.story ?? null, fehlt: daten.fehlt, msgs: daten.mitChat ? daten.msgs : undefined, plan: !!daten.mitPlan };
-    let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined, plan: string | undefined;
+    const auftrag = { schueler, profil, inserat: daten.inserat, brief: daten.brief, wunsch: daten.wunsch, story: daten.story ?? null, fehlt: daten.fehlt, msgs: daten.mitChat ? daten.msgs : undefined, plan: !!daten.mitPlan, zwei: !!daten.zweiFassungen, nachgefragt: !!daten.nachgefragt };
+    let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined, plan: string | undefined, zweite: ZweiteFassung | undefined;
     if (daten.modus === "nachbessern" && daten.brief) {
       ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: daten.brief }));
       entwurf = daten.brief.absaetze.map((x) => x.text);
     } else {
-      ({ antwort, entwurf, verbrauch, plan, beurteilung } = await briefSchreiben(auftrag));
+      ({ antwort, entwurf, verbrauch, plan, beurteilung, zweite } = await briefSchreiben(auftrag));
     }
-    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (daten.version ?? 0) + 1), entwurf, beurteilung, plan };
+    const brief = { ...briefZusammensetzen(antwort.brief, schueler, (daten.version ?? 0) + 1), entwurf, beurteilung, plan, zweite };
     const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, daten.msgs, schueler));
     return { nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch };
   } catch (e) {
