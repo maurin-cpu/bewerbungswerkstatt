@@ -115,7 +115,7 @@ export function Testansicht(p: Props) {
         </div>
         <p className="persona">{schueler.rolle}</p>
         <div className="ctrl">
-          <span>Hinterlegte Unterlagen:</span>
+          <span>Unterlagen (die KI für Coach und Brief sieht sie nicht):</span>
           <button className="sbtn" onClick={() => p.zeigeUnterlage("lebenslauf")}>
             Lebenslauf ansehen
           </button>
@@ -152,7 +152,7 @@ export function Testansicht(p: Props) {
               Hinterlegtes Inserat jetzt einfügen
             </button>
           </div>
-          <p className="legend">Der Beruf ersetzt den Wunschberuf im Lebenslauf, für Coach, KI-Schüler und Brief. Wirkt ab der nächsten Nachricht; für einen sauberen Test «Neu starten».</p>
+          <p className="legend">Der Beruf ersetzt den Wunschberuf im Lebenslauf und gilt für den KI-Schüler; der Coach erfragt ihn im Chat. Wirkt ab der nächsten Nachricht; für einen sauberen Test «Neu starten».</p>
         </div>
         <div className="ctrl">
           <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Die KI spielt den gewählten Testschüler als mittelmässigen Realschüler und antwortet automatisch auf den Coach. Hält beim Inserat, beim fertigen Profil und beim Brief an, spätestens nach 40 Antworten.">
@@ -378,7 +378,7 @@ export function Testansicht(p: Props) {
           ))}
           {liste("Schnuppern", "schnuppern", (e) => (
             <>
-              <b>{e.beruf}</b>, {e.betrieb}: {e.gemacht} {e.gefallen && `· gefallen: ${e.gefallen}`}
+              <b>{e.beruf}</b>, {[e.betrieb, e.wann].filter(Boolean).join(", ")}: {e.gemacht} {e.gefallen && `· gefallen: ${e.gefallen}`}
             </>
           ))}
           {!pr.basis.vorname && !pr.aktivitaeten.length && <p className="empty">Das Profil füllt sich, sobald das Gespräch läuft.</p>}

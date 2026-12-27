@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { angemeldet } from "@/lib/auth";
 import { runde, UngueltigeAntwort } from "@/lib/coach";
-import { findeSchueler, mitBeruf } from "@/lib/daten";
+import { findeSchueler } from "@/lib/daten";
 import { rueckfragenHinweis } from "@/lib/luecken";
 import { aenderungenAnwenden, checklisteAnwenden, profilBereinigen, profilPruefen } from "@/lib/profil";
 import { Anfrage } from "@/lib/schema";
@@ -16,19 +16,17 @@ export async function POST(req: Request) {
   const roh = await req.json().catch(() => null);
   const a = Anfrage.safeParse(roh);
   if (!a.success) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
-  const gefunden = findeSchueler(a.data.pid);
-  const schueler = gefunden && mitBeruf(gefunden, a.data.beruf);
-  if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
+  if (!findeSchueler(a.data.pid)) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
 
   const profil = profilBereinigen(a.data.profil);
   try {
     // Testschalter «Rückfragen vor dem Brief»: Solange der Coach die Lücken abfragt, ersetzt dieser Hinweis den des Browsers.
     const { rueckfragen, ...daten } = a.data;
     const hinweis = rueckfragen?.trim() ? rueckfragenHinweis(rueckfragen.trim()) : daten.hinweis;
-    const { antwort, verbrauch } = await runde({ ...daten, hinweis, schueler, profil });
+    const { antwort, verbrauch } = await runde({ ...daten, hinweis, profil });
     const { profil: neuesProfil, neu } = aenderungenAnwenden(profil, antwort.aenderungen);
     const check = checklisteAnwenden(a.data.check, antwort.checkliste);
-    const pruefung = profilPruefen(neuesProfil, a.data.msgs, schueler);
+    const pruefung = profilPruefen(neuesProfil, a.data.msgs);
     return Response.json({
       nachricht: antwort.nachricht,
       vorschlaege: antwort.vorschlaege,

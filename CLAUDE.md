@@ -14,7 +14,7 @@ wie baut sie das Profil des Schülers auf?) und **das Bewerbungsschreiben** dara
 
 **Im Prototyp:** nur Schülersicht. Ein Chat mit zwei Phasen: A Kennenlernen (einmal),
 B eine Bewerbung (der Schüler fügt ein echtes Inserat ein, es gibt keine Testinserate). Lebenslauf und Zeugnis sind als
-erfundene Testdaten hinterlegt und jederzeit einsehbar. Ist das Profil fertig, schreibt
+erfundene Testdaten hinterlegt und jederzeit einsehbar, gehen aber nicht an die KI. Ist das Profil fertig, schreibt
 der Coach das Bewerbungsschreiben. Der Schüler sieht es als A4-Seite (Fehlendes rot) und
 lässt es im Chat ändern («mach es kürzer»). Eine Testansicht nur fürs Team zeigt live
 Profil, Checkliste der 13 Themen, Brücken zum Inserat, Belegprüfung, Prüfung des Briefs
@@ -28,9 +28,15 @@ Person, Datenbank.
 
 - Der Coach antwortet **immer auf Hochdeutsch** (Schweizer Schreibweise, ss statt ß),
   auch wenn der Schüler Mundart schreibt.
-- **Nichts erfinden.** Jeder Profileintrag braucht eine Quelle (Nummer der
-  Schülernachricht, Zeugnis oder Lebenslauf). Stärken sind erst «bestätigt», wenn der
-  Schüler zustimmt. Stichworte im Lebenslauf zählen nie als Beleg.
+- **Lebenslauf und Zeugnis gehen nicht an die KI** (seit 27.12.2026, Datenschutz). Coach, Rückfragen, Brief und
+  Schliff sehen nur Chat, Profil und Inserat. Nötiges erfragt der Coach (`prompts/guideline.md`, «Was du statt der
+  Unterlagen fragst»): Klasse, Stufe, Schulort und Schnupperlehren immer, Niveau und Noten nur, wenn das Inserat sie
+  verlangt. Name, Wohnort und Beilagen setzt der Code. Einzige Ausnahme ist der KI-Schüler im Testmodus: Er spielt
+  den Schüler und kennt darum seine erfundenen Unterlagen. `lib/ohneUnterlagen.test.ts` prüft das; neue KI-Anfragen
+  dort ergänzen.
+- **Nichts erfinden.** Jeder Profileintrag braucht als Quelle die Nummer der
+  Schülernachricht. Stärken sind erst «bestätigt», wenn der
+  Schüler zustimmt. Blosse Stichworte zählen nie als Beleg.
 - Schwache Antworten («weil meine Kollegen das auch machen») freundlich ansprechen,
   pro Thema höchstens einmal (Regel 10).
 - Keine Persönlichkeitstests (Myers-Briggs o. ä.). Arbeitsstil höchstens als
@@ -47,8 +53,8 @@ Person, Datenbank.
   verlangt es (`tool_choice: auto`, denn neuere Modelle wie `claude-sonnet-5-5` lehnen ein
   erzwungenes Werkzeug ab). Das JSON-Schema wird aus dem Zod-Schema in `lib/schema.ts` erzeugt.
   Jede Antwort wird mit Zod geprüft. Ist sie kaputt, fragt der Server einmal nach.
-- **Hebel 1, Prompt-Caching:** feste Teile zuerst (Guideline, dann Lebenslauf,
-  Zeugnis, Inserat), dann der Verlauf mit einem Block pro Nachricht, zuletzt der
+- **Hebel 1, Prompt-Caching:** feste Teile zuerst (Guideline, dann
+  Inserat), dann der Verlauf mit einem Block pro Nachricht, zuletzt der
   aktuelle Stand. Cache-Dauer über `CACHE_TTL` (`5m` oder `1h`).
 - **Hebel 2, nur Änderungen:** Die KI meldet nur neue, geänderte oder gelöschte
   Profileinträge (mit ID) und geänderte Themen. `lib/profil.ts` baut das Profil daraus.
@@ -59,10 +65,10 @@ Person, Datenbank.
   nennt die Profil-IDs, auf die er sich stützt. Der Code prüft: gibt es die IDs, sind die
   Belege geprüft, stehen vermutete Stärken oder Floskeln drin, wie viele Wörter.
   **Standard ist der Ablauf «schlank»** (`prompts/schlank.md`): ein einziger Opus-Aufruf mit kurzem
-  Auftrag, Unterlagen, Story-Plan und Profil, Antwort als freier Text. Danach füllt Sonnet das feste
+  Auftrag, Inserat, Story-Plan und Profil, Antwort als freier Text. Danach füllt Sonnet das feste
   Schema um den Text (Empfänger, Belege, Bestätigung, Nachricht); der Text von Opus bleibt wörtlich.
   Sonnet schreibt den Brief dabei nicht ab, sondern liefert nur Angaben dazu (Werkzeug `angaben`, flaches
-  Schema `Struktur`) und sieht Lebenslauf, Zeugnis, Inserat und Chat, damit Belegtes nicht als erfunden gilt.
+  Schema `Struktur`) und sieht Inserat und Chat, damit Belegtes nicht als erfunden gilt.
   Opus bekommt auch die Musterbriefe, das heutige Datum und die Liste «für den Brief fehlt» des Coachs
   (`fehlt`): Was dort steht, wird nicht ausgebaut; nur Eigenes des Schülers steht schlicht da, sonst eine Lücke.
   **Letzter Schliff** (`prompts/feilen.md`): Nach dem Schreiben liest Opus den Brief ein zweites Mal
@@ -80,7 +86,7 @@ Person, Datenbank.
   Profil und beim Brief an, spätestens nach 40 Antworten. Modell über `SCHUELER_MODEL`.
 - **Testdaten pro Testschüler** (Testansicht, `lib/testdaten.ts`): Beruf und Inserat, im Browser
   gespeichert, bleiben nach «Neu starten». Der Beruf ersetzt den Wunschberuf im Lebenslauf
-  (`mitBeruf` in `lib/daten.ts`) für Coach, KI-Schüler und Brief. Das Inserat wird eingefügt,
+  (`mitBeruf` in `lib/daten.ts`) und gilt für den KI-Schüler; der Coach erfragt den Beruf im Chat. Das Inserat wird eingefügt,
   sobald der Coach danach fragt (automatisch im Modus «KI antwortet als Schüler», sonst per Knopf).
 - **Lauf speichern** (Knopf in der Testansicht, `lib/lauf.ts`, `app/api/lauf`): schreibt Chatverlauf, Inserat,
   Unterlagen, Profil, Story-Plan, Brief und Prüfungen als eine JSON-Datei nach `data/laeufe/<Testschüler>/`
@@ -136,6 +142,7 @@ Person, Datenbank.
 | `lib/schema.ts` | Zod-Schemas: Profil, Änderungen, Antwort, Anfrage, 13 Themen |
 | `lib/coach.ts` | Anfrage bauen, Claude aufrufen, Antwort prüfen, Kosten schätzen |
 | `lib/profil.ts` | Änderungen anwenden, Belegprüfung |
+| `lib/ohneUnterlagen.test.ts` | Prüft, dass keine KI-Anfrage Lebenslauf oder Zeugnis enthält |
 | `lib/brief.ts` | Brief schreiben und ändern, Kopf zusammensetzen, Brief prüfen |
 | `components/BriefDokument.tsx` | Brief als A4-Seite, Text kopieren |
 | `app/page.tsx` | Schülersicht (Chat) |

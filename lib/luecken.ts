@@ -1,7 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { kosten, promptDatei, type Verbrauch } from "./coach";
 import { BRIEF_EFFORT, BRIEF_MODELL, chatFuerBrief, senden, textAus, zaehlen } from "./brief";
-import type { Testschueler } from "./daten";
 import type { Nachricht, Story } from "./schema";
 
 /**
@@ -9,12 +8,12 @@ import type { Nachricht, Story } from "./schema";
  * Inserat und nennt höchstens drei Lücken mit je einer Frage (prompts/luecken.md). Der Coach stellt die Fragen,
  * erst danach kommt der Brief. Gemessen im Optimierungs-Loop (scripts/loop/ergebnisse-schritt1-3.md).
  */
-export type LueckenAuftrag = { schueler: Testschueler; inserat: string; msgs: Nachricht[]; story?: Story | null; fehlt?: string[] };
+export type LueckenAuftrag = { inserat: string; msgs: Nachricht[]; story?: Story | null; fehlt?: string[] };
 
-/** Was Opus für die Rückfragen liest: Unterlagen, Inserat, Gespräch, Story-Plan und die Liste «fehlt» des Coachs. */
+/** Was Opus für die Rückfragen liest: Inserat, Gespräch, Story-Plan und die Liste «fehlt» des Coachs. */
 export function lueckenUnterlagen(a: LueckenAuftrag): string {
   return (
-    `LEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\nINSERAT:\n${a.inserat}\n\n` +
+    `INSERAT:\n${a.inserat}\n\n` +
     `GESPRÄCH MIT DEM SCHÜLER:\n${chatFuerBrief(a.msgs)}\n\nSTORY-PLAN DES COACHS: ${JSON.stringify(a.story ?? null)}\n` +
     (a.fehlt?.length ? `\nLAUT COACH FEHLT NOCH: ${a.fehlt.join(" · ")}\n` : "")
   );

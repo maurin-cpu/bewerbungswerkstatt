@@ -215,8 +215,8 @@ export function datumZeile(ort: string, heute = new Date()): string {
   return ort ? `${ort}, ${d}` : d;
 }
 
+/** Lebenslauf und Zeugnis fehlen hier absichtlich: Die KI bekommt sie nie, nur Gespräch, Profil und Inserat. */
 export type Auftrag = {
-  schueler: Testschueler;
   profil: Profil;
   inserat: string;
   brief?: BriefInhalt;
@@ -245,13 +245,12 @@ export function chatFuerBrief(msgs: Nachricht[]): string {
 }
 
 /**
- * Baut die Anfrage. Feste Teile zuerst (Schreib-Guideline, Unterlagen und Inserat), damit
+ * Baut die Anfrage. Feste Teile zuerst (Schreib-Guideline und Inserat), damit
  * Prompt-Caching greift; Profil, bisheriger Brief und Wunsch zuletzt.
  */
 export function briefAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStreaming {
   const cc = { type: "ephemeral" as const, ttl: TTL };
-  const unterlagen =
-    `LEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\nINSERAT:\n${a.inserat || "(kein Inserat)"}`;
+  const inserat = `INSERAT:\n${a.inserat || "(kein Inserat)"}`;
   const auftrag = a.brief
     ? `BISHERIGER BRIEF: ${JSON.stringify(a.brief)}\n\nNACHRICHT DES SCHÜLERS (Änderungswunsch oder neue Information): ${a.wunsch ?? ""}\n\nPasse den Brief an.`
     : "Schreib jetzt das Bewerbungsschreiben.";
@@ -262,7 +261,7 @@ export function briefAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStream
     output_config: { effort: BRIEF_EFFORT },
     system: [
       { type: "text", text: schreibPrompt(), cache_control: cc },
-      { type: "text", text: unterlagen, cache_control: cc },
+      { type: "text", text: inserat, cache_control: cc },
     ],
     tools: [{ name: WERKZEUG, description: "Das Bewerbungsschreiben im festen Schema.", input_schema: jsonSchema() as Anthropic.Tool.InputSchema }],
     // Neuere Modelle (z. B. claude-sonnet-5-5) lehnen ein erzwungenes Werkzeug ab. Der Prompt verlangt das
@@ -341,11 +340,11 @@ async function rufen<T = BriefAntwort>(
 export function lektoratAnfrage(a: Auftrag, entwurf: BriefAntwort, check: { woerter: number; floskeln: string[] }): Anthropic.MessageCreateParamsNonStreaming {
   const basis = briefAnfrage(a);
   const cc = { type: "ephemeral" as const, ttl: TTL };
-  const [schreiben, unterlagen] = basis.system as Anthropic.TextBlockParam[];
+  const [schreiben, inserat] = basis.system as Anthropic.TextBlockParam[];
   const pruefung = `PRÜFUNG IM CODE: ${check.woerter} Wörter (Ziel 150 bis 230). Floskeln: ${check.floskeln.length ? check.floskeln.join(", ") : "keine"}.`;
   return {
     ...basis,
-    system: [schreiben, { type: "text", text: promptDatei("pruefen.md"), cache_control: cc }, unterlagen],
+    system: [schreiben, { type: "text", text: promptDatei("pruefen.md"), cache_control: cc }, inserat],
     messages: [
       {
         role: "user",
@@ -493,10 +492,10 @@ function schlankPrompt(nachgefragt = false): string {
   );
 }
 
-/** Ein Opus-Aufruf: kurzer Auftrag, Unterlagen, Story-Plan und Profil, Antwort als freier Text. */
+/** Ein Opus-Aufruf: kurzer Auftrag, Inserat, Story-Plan und Profil, Antwort als freier Text. */
 export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStreaming {
   const cc = { type: "ephemeral" as const, ttl: TTL };
-  const unterlagen = `LEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\nINSERAT:\n${a.inserat || "(kein Inserat)"}`;
+  const inserat = `INSERAT:\n${a.inserat || "(kein Inserat)"}`;
   const bisher = a.brief
     ? `\n\nBISHERIGER BRIEF:\nBetreff: ${a.brief.betreff}\nAnrede: ${a.brief.anrede}\n\n${a.brief.absaetze.map((x) => x.text).join("\n\n")}` +
       `\n\nNACHRICHT DES SCHÜLERS (Änderungswunsch oder neue Information): ${a.wunsch ?? ""}\n\nPass den Brief entsprechend an und lass den Rest, wie er ist.`
@@ -507,7 +506,7 @@ export function schlankAnfrage(a: Auftrag): Anthropic.MessageCreateParamsNonStre
     output_config: { effort: BRIEF_EFFORT },
     system: [
       { type: "text", text: schlankPrompt(!!a.nachgefragt), cache_control: cc },
-      { type: "text", text: unterlagen, cache_control: cc },
+      { type: "text", text: inserat, cache_control: cc },
     ],
     messages: [
       {
@@ -583,7 +582,7 @@ export function strukturAnfrage(a: Auftrag, brief: { betreff: string; anrede: st
       {
         role: "user",
         content: [
-          { type: "text", text: `LEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\nINSERAT:\n${a.inserat}` },
+          { type: "text", text: `INSERAT:\n${a.inserat}` },
           { type: "text", text: `PROFIL MIT IDS: ${JSON.stringify(profilFuerBrief(a.profil))}\n\nSTORY-PLAN: ${a.story ? JSON.stringify(a.story) : "(keiner)"}` },
           // Hat Opus den Chat mitgelesen, braucht ihn auch dieser Schritt, sonst meldet er Aussagen des Schülers als unbelegt.
           ...(a.msgs?.length ? [{ type: "text" as const, text: `GESPRÄCH MIT DEM SCHÜLER:\n${chatFuerBrief(a.msgs)}` }] : []),
@@ -599,7 +598,7 @@ export function strukturAnfrage(a: Auftrag, brief: { betreff: string; anrede: st
               "«umformuliert» mit bis zu 6 Aussagen über den Schüler: was er gesagt hat und wie es jetzt im Brief steht; " +
               "«nachricht» auf Hochdeutsch in Du-Form: Bitte, diese Aussagen zu prüfen («Stimmt das so, wie du es gemeint hast?»), und bei Lücken eine Frage dazu " +
               "mit Ideen aus dem, was im Profil über ihn steht. " +
-              "Was im Lebenslauf oder im Zeugnis steht (Noten, Arbeits- und Lernverhalten, Absenzen, Schnupperlehren) oder was der Schüler im Gespräch selbst gesagt hat, gilt als belegt: Frag nicht danach und schreib dazu keinen Hinweis. " +
+              "Was der Schüler im Gespräch selbst gesagt hat, gilt als belegt: Frag nicht danach und schreib dazu keinen Hinweis. " +
               `Antworte ausschliesslich mit einem Aufruf des Werkzeugs «${ANGABEN}».`,
           },
         ],
@@ -796,7 +795,7 @@ export function nachbessernAnfrage(a: Omit<Auftrag, "brief"> & { brief: Pick<Bri
       {
         role: "user",
         content:
-          `INSERAT:\n${a.inserat}\n\nLEBENSLAUF:\n${a.schueler.lebenslauf}\n\nZEUGNIS:\n${a.schueler.zeugnis}\n\n` +
+          `INSERAT:\n${a.inserat}\n\n` +
           `FAKTEN AUS DEM GESPRÄCH: ${JSON.stringify({ story: a.story ?? null, profil: profilFuerBrief(a.profil) })}\n\n` +
           (a.msgs?.length ? `GESPRÄCH MIT DEM SCHÜLER (nur seine eigenen Aussagen sind Fakten):\n${chatFuerBrief(a.msgs)}\n\n` : "") +
           (a.fehlt?.length ? `LAUT COACH FEHLT NOCH ODER IST ZU DÜNN: ${a.fehlt.join(" · ")}\n\n` : "") +

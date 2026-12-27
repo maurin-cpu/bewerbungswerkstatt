@@ -57,7 +57,7 @@ const name = (wert("name") ?? "versuch").replace(/[^a-z0-9-]/gi, "-");
 const zweiterDurchgang = wert("nachbessern") === "an";
 
 async function einmal() {
-  const auftrag = { schueler, profil, inserat: lauf.inserat, story: lauf.story, fehlt: lauf.fehlt, msgs: mitChat ? lauf.msgs : undefined, plan: mitPlan, zwei: mitZwei, nachgefragt };
+  const auftrag = { profil, inserat: lauf.inserat, story: lauf.story, fehlt: lauf.fehlt, msgs: mitChat ? lauf.msgs : undefined, plan: mitPlan, zwei: mitZwei, nachgefragt };
   const erster = await briefSchreiben(auftrag);
   let { antwort, verbrauch } = erster;
   const plan = erster.plan;
@@ -70,7 +70,7 @@ async function einmal() {
     beurteilung = n2.beurteilung;
     verbrauch = { ...verbrauch, kostenUsd: verbrauch.kostenUsd + n2.verbrauch.kostenUsd };
   }
-  const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, lauf.msgs, schueler));
+  const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, lauf.msgs));
   return {
     text: briefAlsText(briefZusammensetzen(antwort.brief, schueler, 1)),
     woerter: pruefung.woerter,

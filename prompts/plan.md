@@ -15,7 +15,7 @@ Lücken: (wozu du nichts gefunden hast)
 (der ganze Brief, ab «Betreff:»)
 </entwurf>
 <pruefung>
-Wahrheit: (Geh den Entwurf Satz für Satz durch. Steht jede Aussage über den Schüler so in seinen eigenen Nachrichten oder in den Unterlagen? Nenn jede Stelle, die mehr behauptet, als er gesagt hat: eine Gewohnheit aus einem einzelnen Mal, eine Wertung, ein Gefühl, ein Grund, ein Detail. Verbessert wird durch Streichen oder genaueres Formulieren, nie durch Vorbehalte im Brief. Sonst «alles belegt».)
+Wahrheit: (Geh den Entwurf Satz für Satz durch. Steht jede Aussage über den Schüler so in seinen eigenen Nachrichten? Nenn jede Stelle, die mehr behauptet, als er gesagt hat: eine Gewohnheit aus einem einzelnen Mal, eine Wertung, ein Gefühl, ein Grund, ein Detail. Verbessert wird durch Streichen oder genaueres Formulieren, nie durch Vorbehalte im Brief. Sonst «alles belegt».)
 Sprache: (schiefe, kindliche oder zu erwachsene Wörter, Mundart, Wiederholungen, Sätze ohne Überleitung. Sonst «in Ordnung».)
 Auswahl: (Welche Anforderung aus dem Inserat kommt nicht vor, obwohl das Gespräch einen Beleg enthält? Welche Szene endet ohne Ergebnis? Welcher Satz ist nur angehängt und kann weg? Sonst «vollständig».)
 Länge: (Wörter zwischen Anrede und Gruss, gezählt)

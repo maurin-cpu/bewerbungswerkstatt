@@ -98,22 +98,20 @@ function enthalten(wort: string, text: Set<string>): boolean {
 }
 
 /**
- * Prüft, ob der Beleg wirklich in der genannten Quelle steht.
+ * Prüft, ob der Beleg wirklich in der genannten Schülernachricht steht. Andere Quellen gibt es nicht
+ * (Lebenslauf und Zeugnis bekommt die KI nicht), sie gelten als ungeprüft.
  * Mindestens 60 % der inhaltlichen Wörter des Belegs müssen in der Quelle vorkommen.
  */
 export function belegPruefen(
   beleg: string | undefined,
   quelle: string | undefined,
   msgs: Nachricht[],
-  unterlagen: { lebenslauf: string; zeugnis: string },
 ): Pruefung {
   const b = woerter(beleg ?? "");
   if (!b.length) return "ohne Beleg";
   const q = (quelle ?? "").trim().toLowerCase();
   let text = "";
   if (/^\d+$/.test(q)) text = msgs.find((m) => m.r === "s" && m.n === Number(q))?.t ?? "";
-  else if (q.startsWith("zeugnis")) text = unterlagen.zeugnis;
-  else if (q.startsWith("lebenslauf")) text = unterlagen.lebenslauf;
   if (!text) return "ungeprüft";
   const t = new Set(woerter(text));
   const treffer = b.filter((w) => enthalten(w, t)).length;
@@ -139,7 +137,6 @@ const BELEGFELD: Partial<Record<ListenName, string>> = {
 export function profilPruefen(
   profil: Profil,
   msgs: Nachricht[],
-  unterlagen: { lebenslauf: string; zeugnis: string },
 ): Record<string, Pruefung> {
   const r: Record<string, Pruefung> = {};
   for (const name of LISTEN_NAMEN) {
@@ -148,7 +145,7 @@ export function profilPruefen(
       if (name === "anforderungen" && (e.luecke || !e.beleg)) continue;
       const feld = BELEGFELD[name];
       if (!feld) continue;
-      r[`${name}:${e.id}`] = belegPruefen(e[feld] as string, e.quelle as string, msgs, unterlagen);
+      r[`${name}:${e.id}`] = belegPruefen(e[feld] as string, e.quelle as string, msgs);
     }
   }
   return r;

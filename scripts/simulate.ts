@@ -56,7 +56,7 @@ async function main() {
   const t0 = Date.now();
 
   for (let i = 0; i < MAX_RUNDEN && phase !== "fertig"; i++) {
-    const { antwort, verbrauch } = await runde({ schueler: schueler!, msgs, profil, check, phase, inserat: ins, hinweis, story }, client);
+    const { antwort, verbrauch } = await runde({ msgs, profil, check, phase, inserat: ins, hinweis, story }, client);
     story = antwort.story ?? story;
     hinweis = undefined;
     kosten += verbrauch.kostenUsd;
@@ -84,13 +84,13 @@ async function main() {
     console.log(`Schüler: ${t}`);
   }
 
-  const pruefung = profilPruefen(profil, msgs, schueler!);
+  const pruefung = profilPruefen(profil, msgs);
 
   // Bewerbung schreiben, wenn das Gespräch abgeschlossen ist
   let briefBericht: Record<string, unknown> | null = null;
   let briefText = "";
   if (phase === "fertig" && ins) {
-    const { antwort, entwurf, verbrauch } = await briefSchreiben({ schueler: schueler!, profil, inserat: ins, story }, client);
+    const { antwort, entwurf, verbrauch } = await briefSchreiben({ profil, inserat: ins, story }, client);
     kosten += verbrauch.kostenUsd;
     const brief = briefZusammensetzen(antwort.brief, schueler!, 1);
     const bp = briefPruefen(antwort.brief, profil, pruefung);

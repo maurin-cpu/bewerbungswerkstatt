@@ -143,7 +143,7 @@ function start() {
   mkdirSync(dir, { recursive: true });
   const leer: Stand = { msgs: [], profil: leeresProfil(), check: {}, phase: "A", story: null, ins: "", fehlt: [], sugg: [], fehlversuche: 0, ende: false };
   schreiben(leer);
-  const a = anfrageBauen({ schueler: s, msgs: [], profil: leer.profil, check: {}, phase: "A", inserat: "", story: null });
+  const a = anfrageBauen({ msgs: [], profil: leer.profil, check: {}, phase: "A", inserat: "", story: null });
   const schema = schemaFuerVariante((a.tools![0] as { input_schema: Schema }).input_schema);
   writeFileSync(
     join(dir, "coach.md"),
@@ -247,7 +247,7 @@ async function schueler() {
 function planAuftragSchreiben(x: Stand) {
   writeFileSync(
     join(dir, "plan-auftrag.md"),
-    `${readFileSync(join(hier, "fragenplan.md"), "utf8").trim()}\n\n===== UNTERLAGEN =====\n\nLEBENSLAUF:\n${s.lebenslauf}\n\nZEUGNIS:\n${s.zeugnis}\n\nINSERAT:\n${x.ins}\n\n` +
+    `${readFileSync(join(hier, "fragenplan.md"), "utf8").trim()}\n\n===== UNTERLAGEN =====\n\nINSERAT:\n${x.ins}\n\n` +
       `KENNENLERNEN (bisheriges Gespräch):\n${chatFuerBrief(x.msgs)}\n`,
   );
 }
@@ -289,7 +289,7 @@ function gabel() {
   x.phase = "B";
   schreiben(x);
   const hinweis = `Der Schüler hat das Inserat eingefügt. Starte Phase B.${planText()}`;
-  const a = anfrageBauen({ schueler: s, msgs: x.msgs, profil: x.profil, check: x.check, phase: "B", inserat: x.ins, story: x.story, hinweis });
+  const a = anfrageBauen({ msgs: x.msgs, profil: x.profil, check: x.check, phase: "B", inserat: x.ins, story: x.story, hinweis });
   const schema = (a.tools![0] as { input_schema: unknown }).input_schema;
   writeFileSync(join(dir, "coach-weiter.md"), `${texte(a.system)}\n\n---\nSCHEMA DES WERKZEUGS «antworten» (JSON):\n${JSON.stringify(schema)}\n\n---\n${texte(a.messages[0].content)}\n`);
   const verlauf = x.msgs.map((n) => (n.r === "c" ? `Coach: ${n.t}` : `Du: ${n.t}`)).join("\n");
@@ -313,7 +313,7 @@ function planSchreiben() {
   console.log("OK: Plan gespeichert. Du bist fertig.");
 }
 
-const auftrag = (x: Stand) => ({ schueler: s, profil: x.profil, inserat: x.ins, story: x.story, msgs: x.msgs, plan: true, fehlt: x.fehlt });
+const auftrag = (x: Stand) => ({ profil: x.profil, inserat: x.ins, story: x.story, msgs: x.msgs, plan: true, fehlt: x.fehlt });
 
 /** Rückfragen des Briefschreibers: Auftrag an Opus, vor dem Schreiben die grössten Lücken zu nennen. */
 function luecken() {
@@ -322,7 +322,7 @@ function luecken() {
     join(dir, "luecken-auftrag.md"),
     // Derselbe Auftrag wie in der App (lib/luecken.ts, prompts/luecken.md), hier als eine Datei für den Agenten.
     `${readFileSync(join(process.cwd(), "prompts", "luecken.md"), "utf8").trim()}\n\n===== UNTERLAGEN =====\n\n` +
-      lueckenUnterlagen({ schueler: s, inserat: x.ins, msgs: x.msgs, story: x.story, fehlt: x.fehlt }),
+      lueckenUnterlagen({ inserat: x.ins, msgs: x.msgs, story: x.story, fehlt: x.fehlt }),
   );
 }
 
@@ -337,7 +337,7 @@ function weiter() {
   x.phase = "B";
   schreiben(x);
   const hinweis = rueckfragenHinweis(m);
-  const a = anfrageBauen({ schueler: s, msgs: x.msgs, profil: x.profil, check: x.check, phase: "B", inserat: x.ins, story: x.story, hinweis });
+  const a = anfrageBauen({ msgs: x.msgs, profil: x.profil, check: x.check, phase: "B", inserat: x.ins, story: x.story, hinweis });
   const schema = (a.tools![0] as { input_schema: unknown }).input_schema;
   writeFileSync(join(dir, "coach-weiter.md"), `${texte(a.system)}\n\n---\nSCHEMA DES WERKZEUGS «antworten» (JSON):\n${JSON.stringify(schema)}\n\n---\n${texte(a.messages[0].content)}\n`);
   const verlauf = x.msgs.map((n) => (n.r === "c" ? `Coach: ${n.t}` : `Du: ${n.t}`)).join("\n");
@@ -368,7 +368,7 @@ function auswerten() {
   writeFileSync(join(dir, "brief.txt"), text);
   const gespraech = x.msgs.map((m) => (m.r === "c" ? `Coach: ${m.t}` : `Schüler (N${m.n}): ${m.t}`)).join("\n\n");
   writeFileSync(join(dir, "gespraech.txt"), gespraech);
-  const pr = profilPruefen(x.profil, x.msgs, s);
+  const pr = profilPruefen(x.profil, x.msgs);
   const bericht = {
     fall: id, runden: x.msgs.filter((m) => m.r === "s").length, fertig: x.phase === "fertig", fehlversuche: x.fehlversuche,
     woerter: b.absaetze.join(" ").split(/\s+/).filter(Boolean).length, luecken: (text.match(/\[[^\]]+\]/g) ?? []),

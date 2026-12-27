@@ -1,11 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { anfrageBauen } from "./coach";
-import { TESTSCHUELER } from "./daten";
 import { lueckenAnfrage, lueckenFinden, lueckenLesen, rueckfragenHinweis } from "./luecken";
 import { Anfrage, leeresProfil } from "./schema";
 
-const luca = TESTSCHUELER[0];
 const msgs = [
   { r: "c" as const, t: "Was hast du beim Schnuppern gemacht?" },
   { r: "s" as const, t: "zöpf gflochte", n: 1 },
@@ -22,12 +20,12 @@ test("lueckenLesen: Text zwischen den Tags; «keine» und Unlesbares ergeben nic
 });
 
 test("lueckenAnfrage: Auftrag als Systemprompt, Unterlagen mit Inserat, Gespräch, Story-Plan und «fehlt»", () => {
-  const a = lueckenAnfrage({ schueler: luca, inserat: "Bäckerei Keller sucht", msgs, story: { leitgedanke: "genau mit den Händen", belege: [] }, fehlt: ["Betrieb: kein Grund"] });
+  const a = lueckenAnfrage({ inserat: "Bäckerei Keller sucht", msgs, story: { leitgedanke: "genau mit den Händen", belege: [] }, fehlt: ["Betrieb: kein Grund"] });
   assert.ok(String(a.system).includes("höchstens drei Fragen") && String(a.system).includes("<luecken>"));
   const text = a.messages[0].content as string;
   assert.ok(text.includes("INSERAT:\nBäckerei Keller sucht") && text.includes("Schüler (N1): zöpf gflochte") && text.includes("Coach: Dein Profil ist bereit."));
   assert.ok(text.includes("genau mit den Händen") && text.includes("LAUT COACH FEHLT NOCH: Betrieb: kein Grund"));
-  assert.ok(!(lueckenAnfrage({ schueler: luca, inserat: "x", msgs }).messages[0].content as string).includes("LAUT COACH"));
+  assert.ok(!(lueckenAnfrage({ inserat: "x", msgs }).messages[0].content as string).includes("LAUT COACH"));
   if (!process.env.BRIEF_MODEL) assert.equal(a.model, "claude-opus-5-5");
 });
 
@@ -35,19 +33,19 @@ test("lueckenFinden: ein Aufruf, Lücken als Text, Verbrauch mit Kosten", async 
   const usage = { input_tokens: 1000, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
   const anfragen: unknown[] = [];
   const client = { messages: { create: async (req: unknown) => (anfragen.push(req), { content: [{ type: "text", text: `<luecken>\n${fund}\n</luecken>` }], usage }) } };
-  const r = await lueckenFinden({ schueler: luca, inserat: "x", msgs }, client as never);
+  const r = await lueckenFinden({ inserat: "x", msgs }, client as never);
   assert.equal(anfragen.length, 1);
   assert.equal(r.luecken, fund);
   assert.equal(r.verbrauch.input, 1000);
   assert.ok(r.verbrauch.kostenUsd > 0 && r.verbrauch.versuche === 1);
   const keine = { messages: { create: async () => ({ content: [{ type: "text", text: "<luecken>keine</luecken>" }], usage }) } };
-  assert.equal((await lueckenFinden({ schueler: luca, inserat: "x", msgs }, keine as never)).luecken, "");
+  assert.equal((await lueckenFinden({ inserat: "x", msgs }, keine as never)).luecken, "");
 });
 
 test("Rückfragen gehen als Hinweis an den Coach, im letzten Block und ohne die Reihenfolge der Anfrage zu ändern", () => {
   const hinweis = rueckfragenHinweis(fund);
   assert.ok(hinweis.includes(fund) && hinweis.includes("eine pro Nachricht") && hinweis.includes("«fertig»"));
-  const runde = { schueler: luca, msgs: msgs.slice(0, 2), profil: leeresProfil(), check: {}, phase: "B" as const, inserat: "x" };
+  const runde = { msgs: msgs.slice(0, 2), profil: leeresProfil(), check: {}, phase: "B" as const, inserat: "x" };
   const ohne = anfrageBauen(runde);
   const mit = anfrageBauen({ ...runde, hinweis });
   assert.deepEqual(mit.system, ohne.system);

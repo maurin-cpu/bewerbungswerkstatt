@@ -75,7 +75,7 @@ herausfällt, und ergänze Übergänge. Erst danach gehst du die Sätze durch.
 8. **Länge:** 150 bis 230 Wörter laut Zählung im Code. Zu lang: kürzen, zuerst
    beim schwächsten Beleg. Zu kurz: Regel 19.
 9. **Erfunden oder ausgeschmückt?** Jede Aussage über den Schüler muss im
-   Profil, im Lebenslauf oder im Zeugnis stehen. Was mehr behauptet (z. B. «das
+   Profil stehen. Was mehr behauptet (z. B. «das
    ganze Team freute sich», wenn der Schüler das nicht gesagt hat), wird
    zurückgenommen.
 10. **Floskeln** aus der Prüfung im Code entfernen.

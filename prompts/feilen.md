@@ -8,7 +8,7 @@ Lies den Brief einmal laut im Kopf und prüf dann der Reihe nach:
 4. **Szenen:** Endet jede mit ihrem Ergebnis, und zwar im Hauptsatz? Fehlt ein Ausgang oder eine Zahl, die der Schüler im Gespräch genannt hat, setz sie ein.
 5. **Beruf und Betrieb:** Ist klar ausgesprochen, was ihm am Beruf gefällt und was er gerade in diesem Betrieb tun möchte?
 6. **Lücke zum Inserat:** Fehlt eine wichtige Anforderung, zu der er im Gespräch etwas Starkes erzählt hat? Dann bau es ein, wenn es ohne gesuchten Übergang geht.
-7. **Wahrheit:** Behauptet der Brief irgendwo mehr, als der Schüler gesagt hat? Nimm es zurück. Fakten sind nur seine eigenen Aussagen und die Unterlagen, nicht die Deutungen des Coachs.
+7. **Wahrheit:** Behauptet der Brief irgendwo mehr, als der Schüler gesagt hat? Nimm es zurück. Fakten sind nur seine eigenen Aussagen, nicht die Deutungen des Coachs.
 8. **Sprache:** holprige Sätze, Wortwiederholungen, Amtsdeutsch, Kindliches, falsche Bezüge, Kommas. Schweizer Schreibweise (ss statt ß).
 9. **Länge:** 150 bis 220 Wörter zwischen Anrede und Gruss. Zähl nach. Ist er länger, streich zuerst das Schwächste.
 
@@ -20,7 +20,7 @@ So bleibt der Brief dabei wahr und rund:
 - Setz nichts Neues ein, das als loser Satz am Ende eines Absatzes hängen würde. Lieber weglassen.
 - Bist du unsicher, ob deine Fassung besser ist, lass den Satz, wie er war.
 
-Füg nichts hinzu, was nicht im Gespräch oder in den Unterlagen steht. Stehen Lücken in eckigen Klammern im Brief, lass sie stehen, ausser das Gespräch füllt sie.
+Füg nichts hinzu, was nicht im Gespräch oder im Inserat steht. Stehen Lücken in eckigen Klammern im Brief, lass sie stehen, ausser das Gespräch füllt sie.
 
 Antworte genau in diesem Format, ohne Fettschrift und ohne Text davor oder danach:
 

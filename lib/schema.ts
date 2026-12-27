@@ -26,7 +26,7 @@ export type Phase = z.infer<typeof Phase>;
 export const Status = z.enum(["offen", "teilweise", "belegt"]);
 export type Status = z.infer<typeof Status>;
 
-const quelle = z.string().max(40).describe('Nummer der Schülernachricht ("3"), oder "Zeugnis" oder "Lebenslauf"');
+const quelle = z.string().max(40).describe('Nummer der Schülernachricht, z. B. "3"');
 const kurz = z.string().max(300);
 
 /* ---------- Einträge des Profils ---------- */
@@ -48,7 +48,14 @@ export const Arbeitsstil = z.object({
   wert: z.number().min(0).max(100).describe("0 = ganz links, 100 = ganz rechts"),
   grund: kurz,
 });
-export const Schnuppern = z.object({ beruf: kurz, betrieb: kurz, gemacht: kurz, gefallen: kurz, quelle });
+export const Schnuppern = z.object({
+  beruf: kurz,
+  betrieb: kurz.describe("Betrieb und Ort, so weit der Schüler sie genannt hat"),
+  wann: kurz.optional().describe("wann und wie lange, z. B. «Oktober 2026, 3 Tage»"),
+  gemacht: kurz,
+  gefallen: kurz,
+  quelle,
+});
 export const Anforderung = z.object({
   anforderung: kurz,
   beleg: kurz.describe("leer lassen, wenn noch kein Beleg da ist"),
@@ -116,7 +123,7 @@ const listenAenderung = <N extends ListenName>(name: N) =>
 export const Aenderung = z.discriminatedUnion("bereich", [
   z.object({
     bereich: z.literal("basis"),
-    felder: z.object({ vorname: kurz.optional(), klasse: kurz.optional(), wunschberuf: kurz.optional() }),
+    felder: z.object({ vorname: kurz.optional(), klasse: kurz.optional().describe("Klasse, Stufe und Schulort, z. B. «3. Sek B, Beringen»"), wunschberuf: kurz.optional() }),
   }),
   z.object({
     bereich: z.literal("bewerbung"),
@@ -218,7 +225,6 @@ export const Anfrage = z.object({
   inserat: z.string().max(20000),
   hinweis: z.string().max(300).optional(),
   story: Story.nullish(),
-  beruf: z.string().max(120).nullish(),
   /** Testschalter «Rückfragen vor dem Brief»: die Lücken von Opus, solange der Coach sie abfragt. Der Server baut daraus den Hinweis. */
   rueckfragen: z.string().max(3000).optional(),
 });

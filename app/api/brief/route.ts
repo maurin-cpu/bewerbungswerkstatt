@@ -3,7 +3,7 @@ import { z } from "zod";
 import { angemeldet } from "@/lib/auth";
 import { BriefInhalt, briefPruefen, briefSchreiben, briefNachbessern, briefZusammensetzen, mitFortschritt, ZuLangsam, type ZweiteFassung } from "@/lib/brief";
 import { UngueltigeAntwort } from "@/lib/coach";
-import { findeSchueler, mitBeruf } from "@/lib/daten";
+import { findeSchueler } from "@/lib/daten";
 import { profilBereinigen, profilPruefen } from "@/lib/profil";
 import { Nachricht , Story } from "@/lib/schema";
 
@@ -22,7 +22,6 @@ const Anfrage = z.object({
   story: Story.nullish(),
   /** Was laut Coach für einen guten Brief noch fehlt («fuer_brief_fehlt»). */
   fehlt: z.array(z.string().max(200)).max(10).optional(),
-  beruf: z.string().max(120).nullish(),
   /** «nachbessern»: Opus beurteilt den Brief und schreibt ihn neu (Knopf in der Testansicht). */
   modus: z.enum(["schreiben", "nachbessern"]).optional(),
   /** Testschalter: Opus bekommt beim Schreiben den Chatverlauf als Hauptquelle. */
@@ -50,8 +49,7 @@ export async function POST(req: Request) {
     return Response.json({ fehler: "ungueltige_anfrage", detail }, { status: 400 });
   }
   if (!a.data.inserat.trim()) return Response.json({ fehler: "kein_inserat" }, { status: 400 });
-  const gefunden = findeSchueler(a.data.pid);
-  const schueler = gefunden && mitBeruf(gefunden, a.data.beruf);
+  const schueler = findeSchueler(a.data.pid);
   if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
   if (a.data.modus === "nachbessern" && !a.data.brief) return Response.json({ fehler: "ungueltige_anfrage", detail: "Kein Brief zum Nachbessern" }, { status: 400 });
   if (a.data.modus !== "nachbessern" && a.data.brief && !a.data.wunsch?.trim()) return Response.json({ fehler: "ungueltige_anfrage", detail: "Änderungswunsch fehlt" }, { status: 400 });
@@ -60,7 +58,7 @@ export async function POST(req: Request) {
   const daten = a.data;
   const arbeiten = async (): Promise<Record<string, unknown>> => {
   try {
-    const auftrag = { schueler, profil, inserat: daten.inserat, brief: daten.brief, wunsch: daten.wunsch, story: daten.story ?? null, fehlt: daten.fehlt, msgs: daten.mitChat ? daten.msgs : undefined, plan: !!daten.mitPlan, zwei: !!daten.zweiFassungen, nachgefragt: !!daten.nachgefragt };
+    const auftrag = { profil, inserat: daten.inserat, brief: daten.brief, wunsch: daten.wunsch, story: daten.story ?? null, fehlt: daten.fehlt, msgs: daten.mitChat ? daten.msgs : undefined, plan: !!daten.mitPlan, zwei: !!daten.zweiFassungen, nachgefragt: !!daten.nachgefragt };
     let antwort, verbrauch, entwurf: string[] = [], beurteilung: string | undefined, plan: string | undefined, zweite: ZweiteFassung | undefined;
     if (daten.modus === "nachbessern" && daten.brief) {
       ({ antwort, verbrauch, beurteilung } = await briefNachbessern({ ...auftrag, brief: daten.brief }));
@@ -69,7 +67,7 @@ export async function POST(req: Request) {
       ({ antwort, entwurf, verbrauch, plan, beurteilung, zweite } = await briefSchreiben(auftrag));
     }
     const brief = { ...briefZusammensetzen(antwort.brief, schueler, (daten.version ?? 0) + 1), entwurf, beurteilung, plan, zweite };
-    const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, daten.msgs, schueler));
+    const pruefung = briefPruefen(antwort.brief, profil, profilPruefen(profil, daten.msgs));
     return { nachricht: antwort.nachricht, vorschlaege: antwort.vorschlaege, brief, pruefung, verbrauch };
   } catch (e) {
     if (e instanceof UngueltigeAntwort) return { fehler: "antwort_ungueltig", http: 502 };

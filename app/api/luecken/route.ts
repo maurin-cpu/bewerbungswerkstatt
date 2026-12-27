@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { angemeldet } from "@/lib/auth";
 import { ZuLangsam } from "@/lib/brief";
-import { findeSchueler, mitBeruf } from "@/lib/daten";
+import { findeSchueler } from "@/lib/daten";
 import { lueckenFinden } from "@/lib/luecken";
 import { Nachricht, Story } from "@/lib/schema";
 
@@ -16,7 +16,6 @@ const Anfrage = z.object({
   inserat: z.string().max(20000),
   story: Story.nullish(),
   fehlt: z.array(z.string().max(200)).max(10).optional(),
-  beruf: z.string().max(120).nullish(),
 });
 
 /** Testschalter «Rückfragen vor dem Brief»: Opus nennt höchstens drei Lücken mit je einer Frage an den Schüler. */
@@ -27,12 +26,10 @@ export async function POST(req: Request) {
   const a = Anfrage.safeParse(await req.json().catch(() => null));
   if (!a.success) return Response.json({ fehler: "ungueltige_anfrage" }, { status: 400 });
   if (!a.data.inserat.trim()) return Response.json({ fehler: "kein_inserat" }, { status: 400 });
-  const gefunden = findeSchueler(a.data.pid);
-  const schueler = gefunden && mitBeruf(gefunden, a.data.beruf);
-  if (!schueler) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
+  if (!findeSchueler(a.data.pid)) return Response.json({ fehler: "unbekannter_schueler" }, { status: 400 });
 
   try {
-    const { luecken, verbrauch } = await lueckenFinden({ schueler, inserat: a.data.inserat, msgs: a.data.msgs, story: a.data.story ?? null, fehlt: a.data.fehlt });
+    const { luecken, verbrauch } = await lueckenFinden({ inserat: a.data.inserat, msgs: a.data.msgs, story: a.data.story ?? null, fehlt: a.data.fehlt });
     return Response.json({ luecken, verbrauch });
   } catch (e) {
     if (e instanceof ZuLangsam) return Response.json({ fehler: "schritt_zu_langsam", stand: e.stand }, { status: 504 });

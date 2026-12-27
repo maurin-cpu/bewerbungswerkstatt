@@ -46,7 +46,7 @@ test("Briefprüfung: Belege, fehlende IDs, vermutete Stärken, Floskeln", () => 
 });
 
 test("Anfrage: Schreib-Guideline zuerst, Caching, Werkzeug erzwungen, Wunsch am Schluss", () => {
-  const a = briefAnfrage({ schueler: luca, profil, inserat: "Bäckerei Keller", brief: inhalt, wunsch: "kürzer" });
+  const a = briefAnfrage({ profil, inserat: "Bäckerei Keller", brief: inhalt, wunsch: "kürzer" });
   const sys = a.system as Array<{ text: string; cache_control?: unknown }>;
   assert.ok(sys[0].text.includes("Bewerbungsschreiben") && sys[0].cache_control);
   assert.ok(sys[1].text.includes("INSERAT") && sys[1].cache_control);
@@ -82,7 +82,7 @@ test("Beleg «chat» zählt als aus dem Chat, nicht als fehlend", () => {
 
 test("Lektorat-Anfrage enthält Entwurf und Code-Prüfung; Redaktion ersetzt den Entwurf", async () => {
   const entwurf = { nachricht: "x", brief: inhalt, vorschlaege: [] };
-  const a = lektoratAnfrage({ schueler: luca, profil, inserat: "Bäckerei Keller" }, entwurf, { woerter: 242, floskeln: ["fällt mir leicht"] });
+  const a = lektoratAnfrage({ profil, inserat: "Bäckerei Keller" }, entwurf, { woerter: 242, floskeln: ["fällt mir leicht"] });
   const sys = a.system as Array<{ text: string }>;
   assert.equal(sys.length, 3);
   assert.ok(sys[1].text.includes("Lektor") && sys[2].text.includes("INSERAT"));
@@ -102,7 +102,7 @@ test("Lektorat-Anfrage enthält Entwurf und Code-Prüfung; Redaktion ersetzt den
   const anfragen: Array<Record<string, unknown>> = [];
   const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
   process.env.BRIEF_ABLAUF = "redaktion";
-  const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Keller" }, client as never);
+  const r = await briefSchreiben({ profil, inserat: "Bäckerei Keller" }, client as never);
   delete process.env.BRIEF_ABLAUF;
   assert.equal(anfragen.length, 3);
   assert.equal(typeof anfragen[1].system, "string", "Redaktion mit kurzem Prompt ohne Regelwerk");
@@ -115,7 +115,7 @@ test("Lektorat-Anfrage enthält Entwurf und Code-Prüfung; Redaktion ersetzt den
 });
 
 test("Musterbriefe werden an den Schreib-Prompt angehängt, LIESMICH nicht", () => {
-  const a = briefAnfrage({ schueler: luca, profil, inserat: "x" });
+  const a = briefAnfrage({ profil, inserat: "x" });
   const sys = (a.system as Array<{ text: string }>)[0].text;
   assert.ok(sys.includes("## Musterbriefe") && sys.includes("Lea Muster") && sys.includes("Jonas Beispiel") && sys.includes("Lara Beispiel"));
   assert.ok(!sys.includes("wird automatisch hinten"));
@@ -134,7 +134,7 @@ test("Ablauf schlank: Opus schreibt, Opus schleift, Sonnet füllt das Schema; oh
       if (a instanceof Error) throw a;
       return a;
     } } };
-    return { anfragen, r: await briefSchreiben({ schueler: luca, profil, inserat: "x" }, client as never) };
+    return { anfragen, r: await briefSchreiben({ profil, inserat: "x" }, client as never) };
   };
   const gut = await lauf({ content: [{ type: "text", text: "<beurteilung>\n- Füllsatz weg\n</beurteilung>\n<brief>\nBetreff: B\nAnrede: Sehr geehrter Herr Hügli\n\nErster Absatz, besser.\n\nZweiter Absatz.\n\nSchluss.\n</brief>" }], usage });
   assert.equal(gut.anfragen.length, 3);
@@ -162,12 +162,12 @@ test("Ablauf schlank ohne Schliff: ein Opus-Aufruf mit freiem Text, Sonnet füll
   ];
   const anfragen: Array<Record<string, unknown>> = [];
   const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
-  const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Hügli", story: { leitgedanke: "genau mit den Händen", belege: [] } }, client as never);
+  const r = await briefSchreiben({ profil, inserat: "Bäckerei Hügli", story: { leitgedanke: "genau mit den Händen", belege: [] } }, client as never);
   assert.equal(anfragen.length, 2);
   assert.ok(!("tools" in anfragen[0]), "Opus schreibt freien Text");
   assert.ok(JSON.stringify(anfragen[0].messages).includes("genau mit den Händen"), "Story-Plan geht an Opus");
   const sonnet = JSON.stringify(anfragen[1]);
-  assert.ok(sonnet.includes("ZEUGNIS:") && sonnet.includes("Absatz 1: Erster Absatz."), "Sonnet sieht Zeugnis und Brief");
+  assert.ok(sonnet.includes("INSERAT:") && sonnet.includes("Absatz 1: Erster Absatz."), "Sonnet sieht Inserat und Brief");
   assert.ok(!sonnet.includes('"absaetze"'), "Sonnet schreibt den Brief nicht ab");
   assert.equal(r.antwort.brief.gruss, "Freundliche Grüsse");
   assert.deepEqual(r.antwort.brief.absaetze.map((x) => x.text), ["Erster Absatz.", "Zweiter Absatz.", "Gerne zeige ich Ihnen, wie ich arbeite."]);
@@ -201,7 +201,7 @@ test("Nachbessern: Opus beurteilt und schreibt neu, Beurteilung und Brief werden
   ];
   const anfragen: Array<Record<string, unknown>> = [];
   const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
-  const r = await briefNachbessern({ schueler: luca, profil, inserat: "Inserat", brief: inhalt }, client as never);
+  const r = await briefNachbessern({ profil, inserat: "Inserat", brief: inhalt }, client as never);
   assert.ok(JSON.stringify(anfragen[0].messages).includes("Wie findest du dieses Schreiben?"));
   assert.deepEqual(r.antwort.brief.absaetze.map((x) => x.text), ["Neu eins.", "Neu zwei.", "Neu drei."]);
   assert.ok(r.beurteilung.includes("überladen"));
@@ -219,24 +219,24 @@ test("beurteilungLesen versteht Tags und fette Überschriften wie im echten Lauf
 });
 
 test("Unser Massstab (geschmack.md) geht beim Schreiben und beim Nachbessern mit", () => {
-  const sys = (schlankAnfrage({ schueler: luca, profil, inserat: "x" }).system as Array<{ text: string }>)[0].text;
+  const sys = (schlankAnfrage({ profil, inserat: "x" }).system as Array<{ text: string }>)[0].text;
   assert.ok(sys.includes("eine Stufe gehobener") && sys.includes("So wird ein Satz besser"));
-  const n = nachbessernAnfrage({ schueler: luca, profil, inserat: "x", brief: inhalt }).system as string;
+  const n = nachbessernAnfrage({ profil, inserat: "x", brief: inhalt }).system as string;
   assert.ok(n.includes("Formuliere jeden Satz neu") && n.includes("Streichen statt schönreden"));
 });
 
 test("Schalter «Opus liest den Chat mit»: Chatverlauf als Hauptquelle, sonst nicht", () => {
   const msgs = [{ r: "c" as const, t: "Was machst du gern?" }, { r: "s" as const, t: "fifa und so" }, { r: "s" as const, t: "(Inserat eingefügt)" }];
   const inhalt2 = (a: ReturnType<typeof schlankAnfrage>) => a.messages[0].content as string;
-  const mit = inhalt2(schlankAnfrage({ schueler: luca, profil, inserat: "x", msgs }));
+  const mit = inhalt2(schlankAnfrage({ profil, inserat: "x", msgs }));
   assert.ok(mit.includes("Schüler (N1): fifa und so") && mit.includes("Hauptquelle") && !mit.includes("Inserat eingefügt"));
-  assert.ok(!inhalt2(schlankAnfrage({ schueler: luca, profil, inserat: "x" })).includes("Hauptquelle"));
+  assert.ok(!inhalt2(schlankAnfrage({ profil, inserat: "x" })).includes("Hauptquelle"));
 });
 
 test("Schalter «Opus plant zuerst»: Gerüst im Auftrag, Plan und Brief werden getrennt", () => {
   const inh = (a: ReturnType<typeof schlankAnfrage>) => a.messages[0].content as string;
-  assert.ok(inh(schlankAnfrage({ schueler: luca, profil, inserat: "x", plan: true })).includes("<plan>"));
-  assert.ok(!inh(schlankAnfrage({ schueler: luca, profil, inserat: "x" })).includes("<plan>"));
+  assert.ok(inh(schlankAnfrage({ profil, inserat: "x", plan: true })).includes("<plan>"));
+  assert.ok(!inh(schlankAnfrage({ profil, inserat: "x" })).includes("<plan>"));
   const l = planLesen("<plan>\nBetrieb sucht: 1. Beratung\nZu 1: Neuer im Training (N13)\n</plan>\n<brief>\nBetreff: B\nAnrede: A\n\nEins.\n\nZwei.\n</brief>");
   assert.ok(l.plan.startsWith("Betrieb sucht") && l.plan.includes("N13"));
   assert.deepEqual(l.brief.absaetze, ["Eins.", "Zwei."]);
@@ -245,8 +245,8 @@ test("Schalter «Opus plant zuerst»: Gerüst im Auftrag, Plan und Brief werden 
 
 test("Was laut Coach fehlt, geht an Opus mit", () => {
   const inh = (a: ReturnType<typeof schlankAnfrage>) => a.messages[0].content as string;
-  assert.ok(inh(schlankAnfrage({ schueler: luca, profil, inserat: "x", fehlt: ["Betrieb: kein Grund"] })).includes("LAUT COACH FEHLT NOCH ODER IST ZU DÜNN: Betrieb: kein Grund"));
-  assert.ok(!inh(schlankAnfrage({ schueler: luca, profil, inserat: "x", fehlt: [] })).includes("LAUT COACH"));
+  assert.ok(inh(schlankAnfrage({ profil, inserat: "x", fehlt: ["Betrieb: kein Grund"] })).includes("LAUT COACH FEHLT NOCH ODER IST ZU DÜNN: Betrieb: kein Grund"));
+  assert.ok(!inh(schlankAnfrage({ profil, inserat: "x", fehlt: [] })).includes("LAUT COACH"));
 });
 
 test("planLesen: Entwurf wird übergangen, die Prüfung hängt am Plan, der fertige Brief zählt", () => {
@@ -259,8 +259,8 @@ test("planLesen: Entwurf wird übergangen, die Prüfung hängt am Plan, der fert
 
 test("Nach Rückfragen bekommt der Schreibauftrag den Zusatz «auswählen statt aufzählen», sonst bleibt er unverändert", () => {
   const sys = (a: ReturnType<typeof schlankAnfrage>) => (a.system as Array<{ text: string }>)[0].text;
-  const ohne = sys(schlankAnfrage({ schueler: luca, profil, inserat: "x" }));
-  const mit = sys(schlankAnfrage({ schueler: luca, profil, inserat: "x", nachgefragt: true }));
+  const ohne = sys(schlankAnfrage({ profil, inserat: "x" }));
+  const mit = sys(schlankAnfrage({ profil, inserat: "x", nachgefragt: true }));
   assert.ok(!ohne.includes("erst auf Nachfrage nachgereicht"));
   const i = mit.indexOf("erst auf Nachfrage nachgereicht");
   assert.ok(i > mit.indexOf("So wählst du aus:") && i < mit.indexOf("So baust du auf:"), "der Zusatz steht am Ende der Liste «So wählst du aus»");
@@ -296,7 +296,7 @@ test("Schalter «Zwei Fassungen»: zweimal schreiben und schleifen, ein Aufruf w
       if (++geschrieben === 2 && opt.zweiteScheitert) throw new Error("Netz");
       return { content: [{ type: "text", text: fassung(geschrieben) }], usage };
     } } };
-    const r = await briefSchreiben({ schueler: luca, profil, inserat: "Bäckerei Hügli", zwei: true, ...(opt.brief ? { brief: opt.brief, wunsch: "kürzer" } : {}) }, client as never);
+    const r = await briefSchreiben({ profil, inserat: "Bäckerei Hügli", zwei: true, ...(opt.brief ? { brief: opt.brief, wunsch: "kürzer" } : {}) }, client as never);
     return { art, r };
   };
   const b = await lauf("<wahl>B</wahl>\n<grund>Fassung B erzählt konkreter.</grund>");
@@ -329,7 +329,7 @@ test("Ohne Schalter «Zwei Fassungen» bleibt es bei einem Schreibaufruf und ohn
   ];
   const anfragen: Array<Record<string, unknown>> = [];
   const client = { messages: { create: async (req: Record<string, unknown>) => (anfragen.push(req), antworten[anfragen.length - 1]) } };
-  const r = await briefSchreiben({ schueler: luca, profil, inserat: "x" }, client as never);
+  const r = await briefSchreiben({ profil, inserat: "x" }, client as never);
   assert.equal(anfragen.length, 3);
   assert.equal(r.zweite, undefined);
 });

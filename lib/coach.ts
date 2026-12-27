@@ -2,7 +2,6 @@ import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Antwort, antwortJsonSchema, type Checkliste, type Nachricht, type Phase, type Profil, type Story } from "./schema";
-import type { Testschueler } from "./daten";
 
 export const MODELL = process.env.COACH_MODEL || "claude-sonnet-5-5";
 export const TTL: "5m" | "1h" = process.env.CACHE_TTL === "1h" ? "1h" : "5m";
@@ -27,7 +26,6 @@ export function promptDatei(name: string): string {
 export const guideline = () => promptDatei("guideline.md");
 
 export type Runde = {
-  schueler: Testschueler;
   msgs: Nachricht[];
   profil: Profil;
   check: Checkliste;
@@ -50,19 +48,17 @@ const WERKZEUG = "antworten";
 
 /**
  * Baut die Anfrage so, dass Prompt-Caching greift (Hebel 1):
- * zuerst die festen Teile (Guideline, Unterlagen, Inserat), dann der Verlauf
+ * zuerst die festen Teile (Guideline, Inserat), dann der Verlauf
  * (eine Nachricht pro Block, damit der Anfang gleich bleibt), zuletzt der aktuelle Stand.
+ * Lebenslauf und Zeugnis bekommt die KI nie: Was sie daraus braucht, erfragt sie im Chat.
  */
 export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreaming {
   const cc = { type: "ephemeral" as const, ttl: TTL };
-  const unterlagen =
-    `LEBENSLAUF (hinterlegt):\n${r.schueler.lebenslauf}\n\n` +
-    `ZEUGNIS (hinterlegt):\n${r.schueler.zeugnis}\n\n` +
-    `INSERAT: ${r.inserat || "(noch keines eingefügt)"}`;
+  const inserat = `INSERAT: ${r.inserat || "(noch keines eingefügt)"}`;
 
   const verlauf: Anthropic.TextBlockParam[] = [{ type: "text", text: "GESPRÄCH BISHER:" }];
   if (!r.msgs.length) {
-    verlauf.push({ type: "text", text: "(noch kein Gespräch: Begrüsse kurz mit Vornamen und beginne mit A1: Wunschberuf klären)" });
+    verlauf.push({ type: "text", text: "(noch kein Gespräch: Begrüsse kurz und beginne mit A1: Wunschberuf klären)" });
   }
   for (const m of r.msgs) {
     verlauf.push({ type: "text", text: m.r === "c" ? `Coach: ${m.t}` : `Schüler (Nachricht ${m.n}): ${m.t}` });
@@ -84,7 +80,7 @@ export function anfrageBauen(r: Runde): Anthropic.MessageCreateParamsNonStreamin
     output_config: { effort: "low" },
     system: [
       { type: "text", text: guideline(), cache_control: cc },
-      { type: "text", text: unterlagen, cache_control: cc },
+      { type: "text", text: inserat, cache_control: cc },
     ],
     tools: [
       {

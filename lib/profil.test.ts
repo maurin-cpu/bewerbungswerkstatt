@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { aenderungenAnwenden, belegPruefen, checklisteAnwenden, profilBereinigen, profilPruefen } from "./profil";
 import { Antwort, antwortJsonSchema, leeresProfil, type Nachricht } from "./schema";
 import { anfrageBauen } from "./coach";
-import { TESTSCHUELER } from "./daten";
 
 const msgs: Nachricht[] = [
   { r: "c", t: "Du hast eine 5.5 in Werken. Was hast du zuletzt gebaut?" },
@@ -11,7 +10,6 @@ const msgs: Nachricht[] = [
   { r: "c", t: "Stark! Und am Wochenende?" },
   { r: "s", t: "Ich trage am Samstag ab 6 Uhr Zeitungen aus", n: 2 },
 ];
-const luca = TESTSCHUELER[0];
 
 test("Änderungen werden angewendet: neu, ersetzen, löschen", () => {
   let { profil, neu } = aenderungenAnwenden(leeresProfil(), [
@@ -33,12 +31,12 @@ test("Änderungen werden angewendet: neu, ersetzen, löschen", () => {
 });
 
 test("Belegprüfung erkennt echte und erfundene Belege", () => {
-  assert.equal(belegPruefen("Dach dreimal neu gemacht", "1", msgs, luca), "geprüft");
-  assert.equal(belegPruefen("Zeitungen am Samstag ab 6 Uhr", "2", msgs, luca), "geprüft");
-  assert.equal(belegPruefen("Ist Captain im Fussballclub", "2", msgs, luca), "ungeprüft");
-  assert.equal(belegPruefen("Werken 5.5", "Zeugnis", msgs, luca), "geprüft");
-  assert.equal(belegPruefen("Dach dreimal neu gemacht", "9", msgs, luca), "ungeprüft");
-  assert.equal(belegPruefen("", "1", msgs, luca), "ohne Beleg");
+  assert.equal(belegPruefen("Dach dreimal neu gemacht", "1", msgs), "geprüft");
+  assert.equal(belegPruefen("Zeitungen am Samstag ab 6 Uhr", "2", msgs), "geprüft");
+  assert.equal(belegPruefen("Ist Captain im Fussballclub", "2", msgs), "ungeprüft");
+  assert.equal(belegPruefen("Werken 5.5", "Zeugnis", msgs), "ungeprüft", "nur Schülernachrichten zählen als Quelle");
+  assert.equal(belegPruefen("Dach dreimal neu gemacht", "9", msgs), "ungeprüft");
+  assert.equal(belegPruefen("", "1", msgs), "ohne Beleg");
 });
 
 test("profilPruefen markiert pro Eintrag", () => {
@@ -46,7 +44,7 @@ test("profilPruefen markiert pro Eintrag", () => {
     { bereich: "staerken", id: "s1", eintrag: { eigenschaft: "ausdauernd", beleg: "Dach dreimal neu gemacht", quelle: "1", stand: "vermutet" } },
     { bereich: "staerken", id: "s2", eintrag: { eigenschaft: "Teamplayer", beleg: "spielt im Orchester", quelle: "2", stand: "vermutet" } },
   ]);
-  const p = profilPruefen(profil, msgs, luca);
+  const p = profilPruefen(profil, msgs);
   assert.equal(p["staerken:s1"], "geprüft");
   assert.equal(p["staerken:s2"], "ungeprüft");
 });
@@ -69,11 +67,11 @@ test("Zod lehnt ungültige Antworten ab", () => {
 });
 
 test("Anfrage: feste Teile zuerst, Caching gesetzt, Werkzeug erzwungen", () => {
-  const a = anfrageBauen({ schueler: luca, msgs, profil: leeresProfil(), check: {}, phase: "A", inserat: "" });
+  const a = anfrageBauen({ msgs, profil: leeresProfil(), check: {}, phase: "A", inserat: "" });
   const sys = a.system as Array<{ text: string; cache_control?: unknown }>;
   assert.ok(sys[0].text.includes("Coach der Bewerbungswerkstatt"));
   assert.ok(sys[0].cache_control && sys[1].cache_control);
-  assert.ok(sys[1].text.includes("LEBENSLAUF") && sys[1].text.includes("ZEUGNIS"));
+  assert.ok(sys[1].text.startsWith("INSERAT:"));
   assert.deepEqual(a.tool_choice, { type: "auto" });
   const blocks = a.messages[0].content as Array<{ text: string; cache_control?: unknown }>;
   assert.ok(blocks.at(-2)?.cache_control, "letzter Verlaufsblock wird zwischengespeichert");
@@ -82,12 +80,12 @@ test("Anfrage: feste Teile zuerst, Caching gesetzt, Werkzeug erzwungen", () => {
   assert.equal(schema.type, "object");
 });
 
-test("Fach aus dem Zeugnis gilt als geprüft, Begründung der KI zählt nicht", () => {
+test("Fach aus einer Schülernachricht gilt als geprüft, Begründung der KI zählt nicht", () => {
   const { profil } = aenderungenAnwenden(leeresProfil(), [
-    { bereich: "faecher_gern", id: "f1", eintrag: { fach: "Werken", grund: "Note 5.5, baut gern", quelle: "Zeugnis" } },
-    { bereich: "faecher_gern", id: "f2", eintrag: { fach: "Chemie", grund: "mag Experimente", quelle: "Zeugnis" } },
+    { bereich: "faecher_gern", id: "f1", eintrag: { fach: "Werken", grund: "baut gern", quelle: "3" } },
+    { bereich: "faecher_gern", id: "f2", eintrag: { fach: "Chemie", grund: "mag Experimente", quelle: "3" } },
   ]);
-  const p = profilPruefen(profil, msgs, luca);
+  const p = profilPruefen(profil, [...msgs, { r: "s", t: "im werken bini am beste", n: 3 }]);
   assert.equal(p["faecher_gern:f1"], "geprüft");
   assert.equal(p["faecher_gern:f2"], "ungeprüft");
 });

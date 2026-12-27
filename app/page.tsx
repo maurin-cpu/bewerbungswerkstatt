@@ -9,6 +9,8 @@ import { testDaten, testDatenSpeichern, type TestDaten } from "@/lib/testdaten";
 import { laden, neuerZustand, speichern, type Verbrauch, type Zustand } from "@/lib/zustand";
 
 const PHASE_TEXT = { A: "Phase A: Kennenlernen", inserat: "Inserat einfügen", B: "Phase B: Bewerbung", fertig: "Profil bereit" } as const;
+/** Lebenslauf und Zeugnis sind nur zum Ansehen da und Beilagen des Briefs. An die KI gehen sie nicht. */
+const UNTERLAGEN_HINWEIS = "Erfundene Testdaten. Der Coach sieht dieses Dokument nicht, er fragt im Chat.";
 const BRIEF_VORSCHLAEGE = ["Mach den Brief etwas kürzer", "Der Einstieg soll persönlicher sein", "Passt so"];
 const BESTAETIGEN = ["Stimmt so", "Etwas stimmt nicht", "Mach den Brief etwas kürzer"];
 const FEHLER: Record<string, string> = {
@@ -92,7 +94,7 @@ async function lueckenHolen(stand: Zustand): Promise<{ luecken: string; verbrauc
       method: "POST",
       signal: AbortSignal.timeout(120_000),
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, inserat: stand.inserat, story: stand.story ?? null, fehlt: stand.fehlt ?? [], beruf: testDaten(stand.pid).beruf || null }),
+      body: JSON.stringify({ pid: stand.pid, msgs: stand.msgs, inserat: stand.inserat, story: stand.story ?? null, fehlt: stand.fehlt ?? [] }),
     });
     const d = await antwortLesen(r);
     if (!r.ok || d.fehler) return ohne(String(d.fehler ?? r.status));
@@ -191,7 +193,6 @@ export default function Seite() {
           inserat: stand.inserat,
           hinweis,
           story: stand.story ?? null,
-          beruf: testDaten(stand.pid).beruf || null,
           // Solange der Coach die Rückfragen stellt, gehen die Lücken bei jeder Runde mit.
           rueckfragen: stand.rueck?.stand === "laufend" ? stand.rueck.text : undefined,
         }),
@@ -252,7 +253,6 @@ export default function Seite() {
           inserat: stand.inserat,
           story: stand.story ?? null,
           fehlt: stand.fehlt ?? [],
-          beruf: testDaten(stand.pid).beruf || null,
           brief: (wunsch || modus) && stand.brief ? stand.brief : undefined,
           version: stand.brief?.version ?? 0,
           wunsch,
@@ -461,10 +461,10 @@ export default function Seite() {
           </button>
         </header>
         <div className="docs">
-          <button className="doc" onClick={() => setDoc({ titel: `Lebenslauf von ${schueler.name}`, hinweis: "Erfundene Testdaten für den Prototyp", text: schueler.lebenslauf })}>
+          <button className="doc" onClick={() => setDoc({ titel: `Lebenslauf von ${schueler.name}`, hinweis: UNTERLAGEN_HINWEIS, text: schueler.lebenslauf })}>
             ✓ Lebenslauf
           </button>
-          <button className="doc" onClick={() => setDoc({ titel: `Zeugnis von ${schueler.name}`, hinweis: "Erfundene Testdaten für den Prototyp", text: schueler.zeugnis })}>
+          <button className="doc" onClick={() => setDoc({ titel: `Zeugnis von ${schueler.name}`, hinweis: UNTERLAGEN_HINWEIS, text: schueler.zeugnis })}>
             ✓ Zeugnis
           </button>
           {z.inserat && (
@@ -617,7 +617,7 @@ export default function Seite() {
             if (window.innerWidth <= 1000) setTestOffen(false);
           }}
           zeigeUnterlage={(art) =>
-            setDoc({ titel: `${art === "lebenslauf" ? "Lebenslauf" : "Zeugnis"} von ${schueler.name}`, hinweis: "Erfundene Testdaten für den Prototyp", text: schueler[art] })
+            setDoc({ titel: `${art === "lebenslauf" ? "Lebenslauf" : "Zeugnis"} von ${schueler.name}`, hinweis: UNTERLAGEN_HINWEIS, text: schueler[art] })
           }
           zeigeNachricht={zeigeNachricht}
           briefJetzt={z.inserat && !busy ? briefStarten : undefined}
