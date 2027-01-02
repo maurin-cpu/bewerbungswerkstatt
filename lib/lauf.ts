@@ -1,20 +1,17 @@
 import { briefAlsText } from "./briefText";
-import { mitBeruf, type Testschueler } from "./daten";
+import type { Testschueler } from "./daten";
 import type { Zustand } from "./zustand";
 
 /** Schalter der Testansicht, wie sie beim Speichern stehen. */
 export type LaufSchalter = { kiSchueler: boolean; mitChat: boolean; mitPlan: boolean; rueckfragen?: boolean; zweiFassungen?: boolean };
 
-/** Alles zu einem Testlauf: Unterlagen, Inserat, Chat, Profil, Story-Plan, Brief und Prüfungen. */
+/** Alles zu einem Testlauf: Inserat, Chat, Profil, Story-Plan, Brief und Prüfungen. */
 export function laufDaten(z: Zustand, schueler: Testschueler, beruf: string, schalter: LaufSchalter, jetzt = new Date()) {
-  const s = mitBeruf(schueler, beruf);
   return {
     gespeichert: jetzt.toISOString(),
-    testschueler: { id: s.id, name: s.name, rolle: s.rolle },
+    testschueler: { id: schueler.id, name: schueler.name, rolle: schueler.rolle },
     beruf: beruf.trim() || null,
     schalter,
-    lebenslauf: s.lebenslauf,
-    zeugnis: s.zeugnis,
     inserat: z.inserat,
     phase: z.phase,
     msgs: z.msgs,

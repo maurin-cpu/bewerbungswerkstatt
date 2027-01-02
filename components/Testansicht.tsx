@@ -12,7 +12,6 @@ type Props = {
   schuelerWechseln: (pid: string) => void;
   neuStarten: () => void;
   phaseB: () => void;
-  zeigeUnterlage: (art: "lebenslauf" | "zeugnis") => void;
   zeigeNachricht: (n: string) => void;
   /** Bewerbung direkt schreiben lassen (nur wenn ein Inserat da ist). */
   briefJetzt?: () => void;
@@ -51,7 +50,7 @@ export function Testansicht(p: Props) {
   const belegt = THEMEN.filter(([id]) => z.check[id] === "belegt").length;
   const pr = z.profil;
   const [laufMeldung, setLaufMeldung] = useState("");
-  // Speichert nur auf Knopfdruck: Chat, Inserat, Unterlagen, Profil, Story-Plan, Brief und Prüfungen.
+  // Speichert nur auf Knopfdruck: Chat, Inserat, Profil, Story-Plan, Brief und Prüfungen.
   const laufSichern = async () => {
     const daten = laufDaten(z, schueler, p.testDaten.beruf, { kiSchueler: p.kiSchueler, mitChat: p.mitChat, mitPlan: p.mitPlan, rueckfragen: p.mitRueck, zweiFassungen: p.mitZwei });
     setLaufMeldung(await laufSpeichern(z.pid, laufDateiname(z, p.testDaten.beruf), daten));
@@ -114,15 +113,6 @@ export function Testansicht(p: Props) {
           </button>
         </div>
         <p className="persona">{schueler.rolle}</p>
-        <div className="ctrl">
-          <span>Unterlagen (die KI für Coach und Brief sieht sie nicht):</span>
-          <button className="sbtn" onClick={() => p.zeigeUnterlage("lebenslauf")}>
-            Lebenslauf ansehen
-          </button>
-          <button className="sbtn" onClick={() => p.zeigeUnterlage("zeugnis")}>
-            Zeugnis ansehen
-          </button>
-        </div>
         <div className="item">
           <div className="q">
             <b>Testdaten für {TESTSCHUELER.find((s) => s.id === p.z.pid)?.name}</b> (bleiben auch nach «Neu starten»)
@@ -132,7 +122,7 @@ export function Testansicht(p: Props) {
             <input
               type="text"
               value={p.testDaten.beruf}
-              placeholder={(TESTSCHUELER.find((s) => s.id === p.z.pid)?.lebenslauf.match(/^Wunschberuf:\s*(.*)$/m)?.[1] ?? "") + " (aus dem Lebenslauf)"}
+              placeholder="leer = Wunschberuf des Testschülers"
               onChange={(e) => p.testDatenAendern({ ...p.testDaten, beruf: e.target.value })}
               style={{ display: "block", width: "100%", marginTop: 2 }}
             />
@@ -152,7 +142,7 @@ export function Testansicht(p: Props) {
               Hinterlegtes Inserat jetzt einfügen
             </button>
           </div>
-          <p className="legend">Der Beruf ersetzt den Wunschberuf im Lebenslauf und gilt für den KI-Schüler; der Coach erfragt ihn im Chat. Wirkt ab der nächsten Nachricht; für einen sauberen Test «Neu starten».</p>
+          <p className="legend">Der Beruf gilt nur für den KI-Schüler; der Coach kennt ihn nicht und erfragt ihn im Chat. Wirkt ab der nächsten Nachricht; für einen sauberen Test «Neu starten».</p>
         </div>
         <div className="ctrl">
           <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }} title="Die KI spielt den gewählten Testschüler als mittelmässigen Realschüler und antwortet automatisch auf den Coach. Hält beim Inserat, beim fertigen Profil und beim Brief an, spätestens nach 40 Antworten.">
@@ -203,7 +193,7 @@ export function Testansicht(p: Props) {
         </div>
         <p className="legend">Das Inserat-Feld erscheint im Chat, sobald der Coach danach fragt. «Phase B jetzt» springt direkt dorthin. Füge dort ein echtes Inserat ein, z. B. von Yousty oder LENA.</p>
         <div className="ctrl">
-          <button className="sbtn" onClick={laufSichern} disabled={!z.msgs.length} title="Speichert Chatverlauf, Inserat, Unterlagen, Profil, Story-Plan, Brief und Prüfungen als eine Datei im Projekt, mit einem Unterordner pro Testschüler.">
+          <button className="sbtn" onClick={laufSichern} disabled={!z.msgs.length} title="Speichert Chatverlauf, Inserat, Profil, Story-Plan, Brief und Prüfungen als eine Datei im Projekt, mit einem Unterordner pro Testschüler.">
             Lauf speichern
           </button>
         </div>

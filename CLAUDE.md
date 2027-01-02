@@ -13,8 +13,8 @@ wie baut sie das Profil des Schülers auf?) und **das Bewerbungsschreiben** dara
 (seit 20.12.2026).
 
 **Im Prototyp:** nur Schülersicht. Ein Chat mit zwei Phasen: A Kennenlernen (einmal),
-B eine Bewerbung (der Schüler fügt ein echtes Inserat ein, es gibt keine Testinserate). Lebenslauf und Zeugnis sind als
-erfundene Testdaten hinterlegt und jederzeit einsehbar, gehen aber nicht an die KI. Ist das Profil fertig, schreibt
+B eine Bewerbung (der Schüler fügt ein echtes Inserat ein, es gibt keine Testinserate). Unterlagen wie
+Lebenslauf, Zeugnis oder Schnupperbericht gibt es in der App nicht, weder in der Schülersicht noch in der Testansicht. Ist das Profil fertig, schreibt
 der Coach das Bewerbungsschreiben. Der Schüler sieht es als A4-Seite (Fehlendes rot) und
 lässt es im Chat ändern («mach es kürzer»). Eine Testansicht nur fürs Team zeigt live
 Profil, Checkliste der 13 Themen, Brücken zum Inserat, Belegprüfung, Prüfung des Briefs
@@ -32,7 +32,8 @@ Person, Datenbank.
   Schliff sehen nur Chat, Profil und Inserat. Nötiges erfragt der Coach (`prompts/guideline.md`, «Was du statt der
   Unterlagen fragst»): Klasse, Stufe, Schulort und Schnupperlehren immer, Niveau und Noten nur, wenn das Inserat sie
   verlangt. Name, Wohnort und Beilagen setzt der Code. Einzige Ausnahme ist der KI-Schüler im Testmodus: Er spielt
-  den Schüler und kennt darum seine erfundenen Unterlagen. `lib/ohneUnterlagen.test.ts` prüft das; neue KI-Anfragen
+  den Schüler und kennt darum seine erfundenen Angaben (`lebenslauf` und `zeugnis` in `data/testschueler.json`). Angezeigt
+  oder mit dem Lauf gespeichert werden sie nicht (seit 2.1.2027). `lib/ohneUnterlagen.test.ts` prüft das; neue KI-Anfragen
   dort ergänzen.
 - **Nichts erfinden.** Jeder Profileintrag braucht als Quelle die Nummer der
   Schülernachricht. Stärken sind erst «bestätigt», wenn der
@@ -85,11 +86,11 @@ Person, Datenbank.
   `app/api/schueler`) und antwortet automatisch auf den Coach. Hält beim Inserat, beim fertigen
   Profil und beim Brief an, spätestens nach 40 Antworten. Modell über `SCHUELER_MODEL`.
 - **Testdaten pro Testschüler** (Testansicht, `lib/testdaten.ts`): Beruf und Inserat, im Browser
-  gespeichert, bleiben nach «Neu starten». Der Beruf ersetzt den Wunschberuf im Lebenslauf
-  (`mitBeruf` in `lib/daten.ts`) und gilt für den KI-Schüler; der Coach erfragt den Beruf im Chat. Das Inserat wird eingefügt,
+  gespeichert, bleiben nach «Neu starten». Der Beruf ersetzt den Wunschberuf des KI-Schülers
+  (`mitBeruf` in `lib/daten.ts`); der Coach erfragt den Beruf im Chat. Das Inserat wird eingefügt,
   sobald der Coach danach fragt (automatisch im Modus «KI antwortet als Schüler», sonst per Knopf).
 - **Lauf speichern** (Knopf in der Testansicht, `lib/lauf.ts`, `app/api/lauf`): schreibt Chatverlauf, Inserat,
-  Unterlagen, Profil, Story-Plan, Brief und Prüfungen als eine JSON-Datei nach `data/laeufe/<Testschüler>/`
+  Profil, Story-Plan, Brief und Prüfungen als eine JSON-Datei nach `data/laeufe/<Testschüler>/`
   (steht in `.gitignore`). Nur auf Knopfdruck und nur, wenn die App lokal läuft; auf Vercel lädt der Browser
   die Datei stattdessen herunter.
 - **Testschalter «Opus liest den Chat mit»** (Testansicht, standardmässig an seit 21.12.2026): Opus bekommt beim
@@ -142,7 +143,7 @@ Person, Datenbank.
 | `lib/schema.ts` | Zod-Schemas: Profil, Änderungen, Antwort, Anfrage, 13 Themen |
 | `lib/coach.ts` | Anfrage bauen, Claude aufrufen, Antwort prüfen, Kosten schätzen |
 | `lib/profil.ts` | Änderungen anwenden, Belegprüfung |
-| `lib/ohneUnterlagen.test.ts` | Prüft, dass keine KI-Anfrage Lebenslauf oder Zeugnis enthält |
+| `lib/ohneUnterlagen.test.ts` | Prüft, dass keine KI-Anfrage Lebenslauf oder Zeugnis enthält und die App sie nicht anzeigt |
 | `lib/brief.ts` | Brief schreiben und ändern, Kopf zusammensetzen, Brief prüfen |
 | `components/BriefDokument.tsx` | Brief als A4-Seite, Text kopieren |
 | `app/page.tsx` | Schülersicht (Chat) |

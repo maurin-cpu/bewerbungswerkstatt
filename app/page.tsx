@@ -9,8 +9,6 @@ import { testDaten, testDatenSpeichern, type TestDaten } from "@/lib/testdaten";
 import { laden, neuerZustand, speichern, type Verbrauch, type Zustand } from "@/lib/zustand";
 
 const PHASE_TEXT = { A: "Phase A: Kennenlernen", inserat: "Inserat einfügen", B: "Phase B: Bewerbung", fertig: "Profil bereit" } as const;
-/** Lebenslauf und Zeugnis sind nur zum Ansehen da und Beilagen des Briefs. An die KI gehen sie nicht. */
-const UNTERLAGEN_HINWEIS = "Erfundene Testdaten. Der Coach sieht dieses Dokument nicht, er fragt im Chat.";
 const BRIEF_VORSCHLAEGE = ["Mach den Brief etwas kürzer", "Der Einstieg soll persönlicher sein", "Passt so"];
 const BESTAETIGEN = ["Stimmt so", "Etwas stimmt nicht", "Mach den Brief etwas kürzer"];
 const FEHLER: Record<string, string> = {
@@ -460,24 +458,20 @@ export default function Seite() {
             Testansicht
           </button>
         </header>
-        <div className="docs">
-          <button className="doc" onClick={() => setDoc({ titel: `Lebenslauf von ${schueler.name}`, hinweis: UNTERLAGEN_HINWEIS, text: schueler.lebenslauf })}>
-            ✓ Lebenslauf
-          </button>
-          <button className="doc" onClick={() => setDoc({ titel: `Zeugnis von ${schueler.name}`, hinweis: UNTERLAGEN_HINWEIS, text: schueler.zeugnis })}>
-            ✓ Zeugnis
-          </button>
-          {z.inserat && (
-            <button className="doc" onClick={() => setDoc({ titel: "Inserat", hinweis: "Vom Schüler eingefügt", text: z.inserat })}>
-              ✓ Inserat
-            </button>
-          )}
-          {z.brief && briefFreigegeben && (
-            <button className="doc" onClick={() => setBriefOffen(true)}>
-              ✓ Bewerbung
-            </button>
-          )}
-        </div>
+        {(z.inserat || (z.brief && briefFreigegeben)) && (
+          <div className="docs">
+            {z.inserat && (
+              <button className="doc" onClick={() => setDoc({ titel: "Inserat", hinweis: "Vom Schüler eingefügt", text: z.inserat })}>
+                ✓ Inserat
+              </button>
+            )}
+            {z.brief && briefFreigegeben && (
+              <button className="doc" onClick={() => setBriefOffen(true)}>
+                ✓ Bewerbung
+              </button>
+            )}
+          </div>
+        )}
 
         {!z.started ? (
           <div className="start">
@@ -616,9 +610,6 @@ export default function Seite() {
             });
             if (window.innerWidth <= 1000) setTestOffen(false);
           }}
-          zeigeUnterlage={(art) =>
-            setDoc({ titel: `${art === "lebenslauf" ? "Lebenslauf" : "Zeugnis"} von ${schueler.name}`, hinweis: UNTERLAGEN_HINWEIS, text: schueler[art] })
-          }
           zeigeNachricht={zeigeNachricht}
           briefJetzt={z.inserat && !busy ? briefStarten : undefined}
           nachbessern={z.brief && z.inserat && !busy ? () => briefAnfordern(z, undefined, "nachbessern") : undefined}

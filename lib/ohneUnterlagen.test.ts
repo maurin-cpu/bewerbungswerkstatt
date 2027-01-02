@@ -49,3 +49,9 @@ test("Schnupperlehre: «wann» ist neu und freiwillig, ältere Profile bleiben g
   assert.ok(Antwort.safeParse(antwort(e)).success);
   assert.ok(Antwort.safeParse(antwort({ ...e, wann: "Oktober, 3 Tage" })).success);
 });
+
+test("Schülersicht und Testansicht zeigen Lebenslauf und Zeugnis nicht mehr", () => {
+  for (const f of ["app/page.tsx", "components/Testansicht.tsx", "lib/lauf.ts"]) {
+    assert.ok(!/lebenslauf|zeugnis/i.test(readFileSync(f, "utf8")), f);
+  }
+});

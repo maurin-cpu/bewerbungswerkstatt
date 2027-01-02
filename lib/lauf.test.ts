@@ -15,11 +15,12 @@ test("laufDateiname: Datum, Uhrzeit und Beruf ohne Umlaute und Sonderzeichen", (
   assert.equal(laufDateiname(z, "Logistiker EFZ", jetzt), "2026-12-21_19-40-05_baupraktiker-eba.json", "Beruf aus dem Profil geht vor");
 });
 
-test("laufDaten: enthält Chat, Inserat, Unterlagen mit gesetztem Beruf und die Schalter", () => {
+test("laufDaten: enthält Chat, Inserat, Beruf und die Schalter, aber weder Lebenslauf noch Zeugnis", () => {
   const z = { ...neuerZustand("noah"), inserat: "Baupraktiker EBA bei Muster AG", msgs: [{ r: "s" as const, t: "hoi", n: 1 }] };
   const d = laufDaten(z, findeSchueler("noah")!, "Baupraktiker EBA", schalter, jetzt);
   assert.equal(d.testschueler.id, "noah");
-  assert.match(d.lebenslauf, /^Wunschberuf: Baupraktiker EBA$/m);
+  assert.equal(d.beruf, "Baupraktiker EBA");
+  assert.ok(!("lebenslauf" in d) && !("zeugnis" in d));
   assert.equal(d.inserat, z.inserat);
   assert.deepEqual(d.msgs, z.msgs);
   assert.deepEqual(d.schalter, schalter);

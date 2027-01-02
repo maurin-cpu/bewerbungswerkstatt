@@ -1,5 +1,9 @@
 import testschueler from "@/data/testschueler.json";
 
+/**
+ * «lebenslauf» und «zeugnis» sind nur das Wissen, mit dem der KI-Schüler seine Rolle spielt (und der Wohnort für den
+ * Absender). Coach und Brief bekommen sie nicht, und die App zeigt sie nirgends an.
+ */
 export type Testschueler = { id: string; name: string; rolle: string; lebenslauf: string; zeugnis: string };
 
 export const TESTSCHUELER = testschueler as Testschueler[];
